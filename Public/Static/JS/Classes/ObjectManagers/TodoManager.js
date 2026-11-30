@@ -50,7 +50,7 @@ class TodoManager extends BaseManager
         }
     }
 
-    showCreateModal()
+    async showCreateModal()
     {
         const overlay = document.createElement('div');
         overlay.className = 'ToDoCreatorModal-Overlay';
@@ -62,7 +62,7 @@ class TodoManager extends BaseManager
             <div class="ToDoCreatorModal-Header">
                 <h2>New Todo</h2>
             </div>
-            
+
             <form id="todo-form" class="ToDoCreatorModal-Body">
                 <div>
                     <label>
@@ -75,7 +75,7 @@ class TodoManager extends BaseManager
                     <label>Description</label>
                     <textarea id="todo-description" rows="3" placeholder="Additional details..."></textarea>
                 </div>
-                
+
                 <div>
                     <label>Priority</label>
                     <select id="todo-priority">
@@ -93,9 +93,9 @@ class TodoManager extends BaseManager
 
                 <div class="user-assignment-container">
                     <label>
-                        Assign To 
+                        ${await Localisation.translate("Assign to")}
                         <span class="assign-to-me-link" id="assign-to-me" style="cursor: pointer; color: #0066cc; text-decoration: underline;">
-                            ${typeof Localisation !== 'undefined' ? Localisation.translate("Assign to me") : "Assign to me"}
+                            ${await Localisation.translate("Me")}
                         </span>
                     </label>
                     <div style="position: relative;">
@@ -201,6 +201,16 @@ class TodoManager extends BaseManager
         };
     }
 
+    escapeHtml(value)
+    {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     filterUsers(searchTerm = '')
     {
         const dropdown = document.getElementById('user-dropdown');
@@ -223,11 +233,11 @@ class TodoManager extends BaseManager
         }
 
         dropdown.innerHTML = filteredUsers.map(user => `
-            <div class="user-dropdown-item" data-user-id="${user.id}" tabindex="0">
-                <div class="user-avatar">${this.getInitials(user.fullName)}</div>
+            <div class="user-dropdown-item" data-user-id="${this.escapeHtml(user.id)}" tabindex="0">
+                <div class="user-avatar">${this.escapeHtml(this.getInitials(user.fullName))}</div>
                 <div class="user-info">
-                    <div class="user-name">${user.fullName}</div>
-                    <div class="user-email">${user.emailAddress}</div>
+                    <div class="user-name">${this.escapeHtml(user.fullName)}</div>
+                    <div class="user-email">${this.escapeHtml(user.emailAddress)}</div>
                 </div>
             </div>
         `).join('');
@@ -238,7 +248,7 @@ class TodoManager extends BaseManager
                 const user = this.users.find(u => u.id == userId);
                 if (user) {
                     this.selectUser(user);
-                    document.getElementById('todo-assigned-to').value = `${user.full_name} (${user.email_address})`;
+                    document.getElementById('todo-assigned-to').value = `${user.fullName} (${user.emailAddress})`;
                     dropdown.style.display = 'none';
                 }
             };

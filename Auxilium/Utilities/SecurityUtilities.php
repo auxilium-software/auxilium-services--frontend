@@ -61,7 +61,7 @@ final class SecurityUtilities
 
     public static function GetUserId(): ?string
     {
-        return self::fetchUserDetails()['Id'] ?? null;
+        return self::fetchUserDetails()['UserID'] ?? null;
     }
     public static function GetUserName(): ?string
     {
@@ -70,6 +70,17 @@ final class SecurityUtilities
     public static function GetLanguagePreference(): ?string
     {
         return self::fetchUserDetails()['LanguagePreference'] ?? null;
+    }
+
+    public static function NeedsOnboarding(): bool
+    {
+        $details = self::fetchUserDetails();
+
+        $isStaff = ($details['IsAdministrator'] ?? false)
+            || ($details['IsCaseWorker'] ?? false)
+            || ($details['IsCaseWorkerManager'] ?? false);
+
+        return !$isStaff && empty($details['OnboardingCompletedAt']);
     }
 
 
@@ -112,7 +123,10 @@ final class SecurityUtilities
             'EmailAddress'          => $response->Payload['emailAddress'],
             'FullName'              => $response->Payload['fullName'],
             'IsAdministrator'       => $response->Payload['isAdministrator'],
+            'IsCaseWorker'          => $response->Payload['isCaseWorker'] ?? false,
+            'IsCaseWorkerManager'   => $response->Payload['isCaseWorkerManager'] ?? false,
             'LanguagePreference'    => $response->Payload['languagePreference'],
+            'OnboardingCompletedAt' => $response->Payload['onboardingCompletedAt'] ?? null,
         ];
     }
 

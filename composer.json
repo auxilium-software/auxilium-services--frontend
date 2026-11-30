@@ -36,6 +36,7 @@
 
         "ext-zip": "*",
         "ext-simplexml": "*",
+        "ext-libxml": "*",
 
         "phpunit/phpunit": "11.5.50",
 

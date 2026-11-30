@@ -5,6 +5,7 @@ namespace Auxilium\FormHandling;
 use Auxilium\Auxilium\AuxiliumScript;
 use Auxilium\ServiceInteractions\APIInteractions;
 use Auxilium\Utilities\JWTUtilities;
+use Auxilium\Utilities\LocalisationUtilities;
 use JsonException;
 
 /**
@@ -90,7 +91,10 @@ final class FormSubmissionHandler
 
     private function buildVars(array $formData): array
     {
-        $vars = ['formData' => $formData['Data'] ?? []];
+        $vars = [
+            'formData' => $formData['Data'] ?? [],
+            'currentLocale' => LocalisationUtilities::GetActiveLocale(),
+        ];
 
         if($this->formSpec['requireAuthentication'] === 'true' && JWTUtilities::IsLoggedIn())
         {
@@ -121,9 +125,9 @@ final class FormSubmissionHandler
         );
 
         // add reCAPTCHA token if the form spec says so
-        if($this->formSpec['useReCAPTCHA'])
+        if(($this->formSpec['useReCAPTCHA'] ?? 'false') === 'true')
         {
-            $payloadToSend['recaptchaToken'] = $_POST['ReCAPTCHAToken'];
+            $payloadToSend['recaptchaToken'] = $_POST['ReCAPTCHAToken'] ?? '';
         }
 
         return APIInteractions::Post(

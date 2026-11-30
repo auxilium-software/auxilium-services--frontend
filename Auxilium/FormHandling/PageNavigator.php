@@ -91,17 +91,21 @@ final class PageNavigator
     }
 
     /**
-     * Finds the page index for a given page ID
      *
      * @param string $targetPageId The ID of the page to find
      * @param array $pages All pages from the form specification
      * @return int|null The page index if found, null otherwise
      */
-    public function findPageIndexById(string $targetPageId, array $pages): ?int
+    public function findPageIndexById(string $targetPageId, array $pages, ?array $vars = null): ?int
     {
         foreach($pages as $i => $page)
         {
-            if($page['id'] === $targetPageId)
+            if(($page['id'] ?? null) !== $targetPageId)
+            {
+                continue;
+            }
+
+            if($vars === null || AuxiliumScript::evaluate_expression($page['renderIf'] ?? 'true', $vars))
             {
                 return $i;
             }

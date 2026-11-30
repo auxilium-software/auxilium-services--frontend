@@ -1,0 +1,1539 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<auxForm>
+    <id>ClientOnboarding</id>
+    <title>
+        <translation xml:lang="en-GB">Finish setting up your account</translation>
+        <translation xml:lang="cy-GB"></translation>
+    </title>
+    <subtitle>
+        <translation xml:lang="en-GB">A few more questions to help us understand your situation.</translation>
+        <translation xml:lang="cy-GB"></translation>
+    </subtitle>
+    <useReCAPTCHA>false</useReCAPTCHA>
+    <requireAuthentication>true</requireAuthentication>
+    <showReviewPage>true</showReviewPage>
+
+
+
+
+
+    <pages>
+        <page>
+            <id>welcome</id>
+            <title>
+                <translation xml:lang="en-GB">Welcome to your account</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </title>
+            <description>
+                <translation xml:lang="en-GB">Before you get started, we'd like to know a bit more about you and your legal issue, so we can work out how best to help.
+
+                    This takes about 10 minutes. Your answers are confidential.</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </description>
+            <renderIf>true</renderIf>
+            <components>
+            </components>
+        </page>
+
+
+
+
+
+        <page>
+            <id>anybody_else_negatively_impacted</id>
+            <title>
+                <translation xml:lang="en-GB">Is there anyone else who is negatively affected by this legal issue, such as your partner, children, or others?</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </title>
+            <description>
+                <translation xml:lang="en-GB">Are there other people suffering as a direct result of these issues? Will someone else benefit from you having help?</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </description>
+            <renderIf>
+                true
+            </renderIf>
+            <components>
+                <component>
+                    <id>anybody_else_negatively_impacted_yes_no</id>
+                    <type>CHOICE_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Anyone Else Negatively Affected</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Yes</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>YES</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">No</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>NO</value>
+                        </option>
+                    </options>
+                </component>
+            </components>
+        </page>
+
+
+
+
+
+        <page>
+            <id>anybody_else_negatively_impacted_how_many_people</id>
+            <title>
+                <translation xml:lang="en-GB">How many people?</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </title>
+            <description>
+                <translation xml:lang="en-GB">These people may be supporting you, feeling stressed because of the issues affecting you, etc</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </description>
+            <renderIf>
+                equals($formData["anybody_else_negatively_impacted_yes_no"],"YES")
+            </renderIf>
+            <components>
+                <component>
+                    <id>anybody_else_negatively_impacted_how_many_people</id>
+                    <type>CHOICE_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Number of Other People Affected</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">One</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>1</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Two</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>2</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Three</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>3</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Four or more</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>FOUR_OR_MORE</value>
+                        </option>
+                    </options>
+                </component>
+            </components>
+        </page>
+
+
+
+
+
+        <page>
+            <id>service_details</id>
+            <title>
+                <translation xml:lang="en-GB">Your Service Details</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </title>
+            <description>
+                <translation xml:lang="en-GB">Tell us about your service details</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </description>
+            <renderIf>
+                true
+            </renderIf>
+            <components>
+                <component>
+                    <id>service_number</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Service Number</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Service Number</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>armed_forces</id>
+                    <type>CHECKBOX_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Armed Forces</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Armed Forces</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Army</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>ARMY</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Royal Air Force</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>ROYAL_AIR_FORCE</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Navy</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>NAVY</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Reserve</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>RESERVE</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I am the immediate family member or carer for a veteran</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>I_AM_FAMILY_MEMBER_OR_CARER_FOR_VETERAN</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I work for a veterans organisation</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>I_WORK_FOR_VETERAN_ORG</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I am Blue Light services only</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>BLUE_LIGHT_ONLY</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>OTHER</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>currently_still_serving_question</id>
+                    <type>CHOICE_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Currently Serving</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Are you currently still serving?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Yes</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>YES</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">No</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>NO</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Not Applicable</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>NOT_APPLICABLE</value>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>dates_of_service_question</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Dates of Service</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Dates of Service</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">For example, 2005 - 2011</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                </component>
+                <component>
+                    <id>role_in_armed_forces_question</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Role in the Armed Forces</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Your role in the armed forces</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>rank_upon_discharge_question</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Rank on Discharge</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Your rank on discharge</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>corps_regiment_unit_question</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Corps / Regiment / Unit</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Your Corps / Regiment / Unit</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>did_you_serve_overseas_question</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Served Overseas</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Did you serve overseas?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Please tell us when and where, including the dates if you recall.</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                </component>
+                <component>
+                    <id>blue_light_services</id>
+                    <type>CHECKBOX_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Blue Light Services</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Blue Light Services</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Please let us know if you have also been an employee of any of the following services.</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I have not served in a Blue Light Service</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>NOT_SERVED_BLUE_LIGHT</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Police Force</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>POLICE_FORCE</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Ambulance Service</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>AMBULANCE_SERVICE</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Search and Rescue</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>SAR</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">NHS - Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>NHS_OTHER</value>
+                        </option>
+                    </options>
+                </component>
+            </components>
+        </page>
+
+
+
+
+
+        <page>
+            <id>your_legal_problem</id>
+            <title>
+                <translation xml:lang="en-GB">Your Legal Problem</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </title>
+            <description>
+                <translation xml:lang="en-GB">Please tell us about the legal issue you would like help with. </translation>
+                <translation xml:lang="cy-GB"></translation>
+            </description>
+            <renderIf>exists($formData["case_id"])</renderIf>
+            <components>
+                <component>
+                    <id>about_the_issue_or_problem</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>cases</subject>
+                        <name>About the Issue</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Tell us about the issue or problem</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">In your own words, please tell us as much as you can about the issue</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                </component>
+                <component>
+                    <id>any_deadlines_or_due_in_court</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>cases</subject>
+                        <name>Deadlines or Court Dates</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Do you have any deadlines or are you due in court?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Please give us any information you have.</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                </component>
+                <component>
+                    <id>any_other_person_involved</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>cases</subject>
+                        <name>Other Person Involved</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Any other person involved</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">If another person is involved, such as an ex partner, please give their full name.</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                </component>
+                <component>
+                    <id>previous_legal_advice</id>
+                    <type>TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>cases</subject>
+                        <name>Previous Legal Advice</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Have you had legal advice about this issue before, or do you have a solicitor? If so, who</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>partake_in_trial</id>
+                    <type>CHOICE_FIELD</type>
+                    <additionalProperty>
+                        <subject>cases</subject>
+                        <name>Interested in Civil Claim Advice Trial</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">We are currently undertaking a trial to allow our beneficiaries to receive free one off advice in respect of their eligibility to make a civil claim for their injuries. If this is something you are interested in, please tell us. If so, a further form will be sent to you via email.</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Yes</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>yes</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">No</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>no</value>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>experienced_any_of_these_question</id>
+                    <type>CHECKBOX_FIELD</type>
+                    <additionalProperty>
+                        <subject>cases</subject>
+                        <name>Experienced During Service</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Have you experienced any of the below DURING YOUR FORCES SERVICE?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Have you been diagnosed with any issues, experienced any of the below due to service, etc</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Physical injuries to your body - e.g. knees, hands, back, etc</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>physical_injuries_to_body</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Noise Induced hearing loss (NIHL)</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>nihl</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Non-freezing cold injury (NFCI)</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>nfci</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Heat injuries</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>heat_injuries</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Vibration white finger</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>vibration_white_finger</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Exposure to toxic chemicals</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>exposure_to_toxic_chemicals</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Accidents abroad and on deployment</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>accidents_abroad_and_on_deployment</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Clinical negligence</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>clinical_negligence</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">PTSD claims and AFCS</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>ptsd_claims_and_afcs</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Bullying and harassment</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>bullying_and_harassment</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Discrimination</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>discrimination</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Service complaints</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>service_complaints</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Sexual assaults</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>sexual_assaults</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">None of these are relevant to me</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>none_are_relevant</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+            </components>
+        </page>
+
+
+
+
+
+        <page>
+            <id>your_circumstances</id>
+            <title>
+                <translation xml:lang="en-GB">About You</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </title>
+            <description>
+                <translation xml:lang="en-GB">Tell us about yourself - This information helps us understand the challenges you have faced and what support you have. This information is confidential.</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </description>
+            <renderIf>
+                true
+            </renderIf>
+            <components>
+                <component>
+                    <id>your_relationship_status</id>
+                    <type>DROPDOWN_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Relationship Status</name>
+                    </additionalProperty>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Your Relationship Status</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <required>true</required>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">In a relationship</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>in_a_relationship</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Married</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>married</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I am cohabiting</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>cohabiting</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Divorced or separated</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>divorced_or_separated</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Widowed</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>widowed</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Single</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>single</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>children</id>
+                    <type>DROPDOWN_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Children</name>
+                    </additionalProperty>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Children</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <required>true</required>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I have children under the age of 16</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>children_under_16</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I have children over the age of 16</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>children_over_16</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I have step children</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>has_step_children</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I do not have any children</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>no_children</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>mh_issues</id>
+                    <type>CHECKBOX_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Mental Health</name>
+                    </additionalProperty>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Do you have any mental health issues?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Tick all that apply</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                    <required>true</required>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I suffer with anxiety, stress or depression</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>anxiety_stress_or_depression</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I feel I have some issues but have not sought help</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>some_issue_not_saught_help</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I have tried to take my life or hurt myself in the past</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>suicide_attempt_or_dsh</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I have been diagnosed with PTSD or CPTSD</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>ptsd_or_cptsd</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">None</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>none</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>physical_disabilities</id>
+                    <type>LARGE_TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Physical Disabilities</name>
+                    </additionalProperty>
+                    <rows>4</rows>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Do you have any physical disabilities?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <required>true</required>
+                </component>
+                <component>
+                    <id>addiction_issues</id>
+                    <type>CHECKBOX_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Addiction</name>
+                    </additionalProperty>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Have you had any issues with addiction or used any of the below to help you cope in the past?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Please tick all that apply</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                    <required>true</required>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Alcohol</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>alcohol</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Drugs (prescription or otherwise)</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>drugs</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">None</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>none</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Gambling</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>gambling</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>debt</id>
+                    <type>CHECKBOX_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Debt</name>
+                    </additionalProperty>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Are you or have you ever been in debt?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Tick all that apply</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                    <required>true</required>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I have been made bankrupt</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>been_bankrupt</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I have been in debt in the past</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>debt_in_past</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">No</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>no</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I am currently in debt</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>currently_in_debt</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>criminal_convictions</id>
+                    <type>LARGE_TEXT_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Criminal Convictions</name>
+                    </additionalProperty>
+                    <rows>4</rows>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Do you have any criminal convictions?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Please tell us your convictions and the dates. This answer will not affect your ability to use the service.</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                    <required>true</required>
+                </component>
+                <component>
+                    <id>subject_to_bail_question</id>
+                    <type>CHOICE_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Bail or Probation</name>
+                    </additionalProperty>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Are you currently subject to bail restrictions or probation requirements?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <required>true</required>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Yes</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>yes</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">No</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>no</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+            </components>
+        </page>
+
+
+
+
+
+        <page>
+            <id>about_your_income</id>
+            <title>
+                <translation xml:lang="en-GB">Your Income Information</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </title>
+            <description>
+                <translation xml:lang="en-GB">Your income will not affect your eligibility for our service, but may help us determine your eligibility for other help such as Legal Aid</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </description>
+            <renderIf>
+                true
+            </renderIf>
+            <components>
+                <component>
+                    <id>paid_employment</id>
+                    <type>DROPDOWN_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Paid Employment</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Do you have any paid employment?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Full time employed</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>full_time_employed</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Part time employed</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>part_time_employed</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Zero hour or flexible contract</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>zero_hr_or_flexible</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Private pension</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>private_pension</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Self employed</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>self_employed</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">No paid income</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>no_paid_income</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>income_related_benefits</id>
+                    <type>CHECKBOX_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Income-Related Benefits</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Do you receive any income-related benefits?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Tick all that apply</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Universal Credit</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>uc</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Employment and Support Allowance</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>employment_and_support_allowance</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Jobseekers Allowance</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>jobseekers_allowance</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Income Support</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>income_support</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>financial_help_for_disabilities</id>
+                    <type>CHECKBOX_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Disability Benefits or Compensation</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Do you receive any disability benefits or compensation?</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <secondaryLabel>
+                        <translation xml:lang="en-GB">Tick all that apply</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </secondaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Personal Independent Payment (PIP)</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>pip</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">PIP Mobility Supplement (Motability)</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>motability</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">AFCS War Pension</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>afcs_war_pension</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Civil / private compensation</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>civil_private_compensation</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">None</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>none</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>your_housing</id>
+                    <type>DROPDOWN_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Housing</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Your housing</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I own my own home</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>own_a_house</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I own a house but I live elsewhere</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>own_a_house_but_live_elsewherer</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I live in a property owned by a Housing Association</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>owned_by_a_housing_association</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I live in the private rented sector</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>private_rented_sector</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I live with family</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>live_with_family</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I am currently homeless</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>currently_homeless</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Other</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>other</value>
+                            <hasTextBox>true</hasTextBox>
+                        </option>
+                    </options>
+                </component>
+            </components>
+        </page>
+
+
+
+
+
+        <page>
+            <id>wemwbs_page</id>
+            <title>
+                <translation xml:lang="en-GB">Warwick Wellbeing Survey - Part 1</translation>
+            </title>
+            <renderIf>true</renderIf>
+            <components>
+                <component>
+                    <id>wemwbs_grid</id>
+                    <type>LIKERT_GRID</type>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Help us to understand how you are feeling. Following completion, your results will be anonymous</translation>
+                    </primaryLabel>
+
+                    <scale>
+                        <option>
+                            <value type="integer">1</value>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">None of the time</translation>
+                            </primaryLabel>
+                        </option>
+                        <option>
+                            <value type="integer">2</value>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Rarely</translation>
+                            </primaryLabel>
+                        </option>
+                        <option>
+                            <value type="integer">3</value>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Some of the time</translation>
+                            </primaryLabel>
+                        </option>
+                        <option>
+                            <value type="integer">4</value>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Often</translation>
+                            </primaryLabel>
+                        </option>
+                        <option>
+                            <value type="integer">5</value>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">All of the time</translation>
+                            </primaryLabel>
+                        </option>
+                    </scale>
+
+                    <statements>
+                        <statement>
+                            <id>optimismScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been feeling optimistic about the future</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>usefulnessScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been feeling useful</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>relaxedScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been feeling relaxed</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>interestedInPeopleScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been feeling interested in other people</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>spareEnergyScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've had energy to spare</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>problemHandlingScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been dealing with problems well</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>clearThoughtScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been thinking clearly</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>feelingGoodSelfScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been feeling good about myself</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>feelingCloseToPeopleScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been feeling close to other people</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>confidenceScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been feeling confident</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>makingUpOwnMindScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been able to make up my own mind about things</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>feelingLovedScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been feeling loved</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>interestedInNewThingsScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been interested in new things</translation>
+                            </primaryLabel>
+                        </statement>
+                        <statement>
+                            <id>feelingCheerfulScore</id>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">I've been feeling cheerful</translation>
+                            </primaryLabel>
+                        </statement>
+                    </statements>
+                </component>
+                <component>
+                    <id>happy_to_complete_part_2_question</id>
+                    <type>CHOICE_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Happy to Complete Wellbeing Survey Part 2</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">We would like to send the second part of the survey to you via email in two weeks time. Are you happy for us to do this? Your results remain anonymous once completed.</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Yes - I am happy to complete Part 2</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>yes</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">No - I do not wish to</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>no</value>
+                        </option>
+                    </options>
+                </component>
+                <component>
+                    <id>consent_to_other_research</id>
+                    <type>CHOICE_FIELD</type>
+                    <additionalProperty>
+                        <subject>users</subject>
+                        <name>Research Consent</name>
+                    </additionalProperty>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Your consent to other research</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                    <options>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Yes, you can use my full case details, and can contact me for further research. I authorise the storing of my case details indefinitely* for the purposes of academic research. I am happy to be contacted for further research and feedback.</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>yes_full</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">Yes, you can use my anonymised case details, but don't contact me after my case is resolved. I authorise the storing of my case details indefinitely*, with the condition that any identifiable information be stripped from the record as soon as it is no longer required to provide legal assistance. I do not wish to be contacted by Veterans Legal Link or any affiliate once my case has been closed.</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>yes_anonymised_data</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">You can contact me for further research, but don't use my case details as part of a data set. I authorise the storing of my contact details for the purposes of conducting research and surveys. As soon as my particular case details are no longer required to provide legal assistance, please delete it from your systems entirely.</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>yes_contact_me_for_further_research</value>
+                        </option>
+                        <option>
+                            <primaryLabel>
+                                <translation xml:lang="en-GB">No, do not include me in any data set. As soon as my data is no longer required to provide legal assistance, please delete it from your systems entirely.</translation>
+                                <translation xml:lang="cy-GB"></translation>
+                            </primaryLabel>
+                            <value>no</value>
+                        </option>
+                    </options>
+                </component>
+            </components>
+        </page>
+    </pages>
+
+
+
+
+
+    <reviewPage>
+        <autoGenerate>true</autoGenerate>
+    </reviewPage>
+
+
+
+
+
+    <submissionActions>
+        <apiRequest>
+            <executeIf>true</executeIf>
+            <endpoint>/api/v3/me/onboarding</endpoint>
+            <method>POST</method>
+            <payload>
+                <caseId>$formData["case_id"]</caseId>
+                <userProperties>$collectAdditionalProperties("users")</userProperties>
+                <caseProperties>$collectAdditionalProperties("cases")</caseProperties>
+                <wemwbsResponses>$collectGridValues("wemwbs_grid")</wemwbsResponses>
+            </payload>
+        </apiRequest>
+    </submissionActions>
+    <afterSubmissionRedirect>
+        <target>/dashboard</target>
+    </afterSubmissionRedirect>
+</auxForm>

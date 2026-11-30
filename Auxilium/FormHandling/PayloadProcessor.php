@@ -3,6 +3,7 @@
 namespace Auxilium\FormHandling;
 
 use Auxilium\Auxilium\AuxiliumScript;
+use Auxilium\Enumerators\AdditionalPropertySubject;
 use JsonException;
 use SimpleXMLElement;
 
@@ -11,6 +12,12 @@ use SimpleXMLElement;
  */
 final class PayloadProcessor
 {
+    public function __construct(
+        private readonly ?array $formSpec = null,
+    )
+    {
+    }
+
     /**
      * Parses payload data from XML format into a PHP array
      *
@@ -71,6 +78,11 @@ final class PayloadProcessor
                     return $this->handleCheckboxFunction($payload, $vars);
                 }
 
+                if(str_contains($payload, 'collectAdditionalProperties'))
+                {
+                    return $this->handleAdditionalPropertiesFunction($payload, $vars);
+                }
+
                 if(str_contains($payload, 'collectGridValues'))
                 {
                     if(preg_match('/collectGridValues\(["\']([^"\']+)["\']\)/', $payload, $matches))
@@ -111,6 +123,27 @@ final class PayloadProcessor
         }
 
         return $payload;
+    }
+
+    private function handleAdditionalPropertiesFunction(string $expression, array $vars): array
+    {
+        if(!preg_match('/collectAdditionalProperties\(["\']([^"\']+)["\']\)/', $expression, $matches))
+        {
+            return [];
+        }
+
+        $subject = AdditionalPropertySubject::tryFrom($matches[1]);
+        if($subject === null)
+        {
+            throw new \InvalidArgumentException("Unknown additional property subject '{$matches[1]}' (expected users or cases)");
+        }
+
+        if($this->formSpec === null)
+        {
+            throw new \LogicException('collectAdditionalProperties needs the form definition - construct PayloadProcessor with it');
+        }
+
+        return (new AdditionalPropertyCollector($this->formSpec))->collect($subject, $vars['formData'] ?? []);
     }
 
     /**

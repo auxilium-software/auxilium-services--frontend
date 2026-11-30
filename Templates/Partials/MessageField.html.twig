@@ -15,20 +15,20 @@
 
             // Create message HTML
             const messageHTML = `
-                <div class="message-item ${messageData.is_urgent ? 'urgent' : ''} ${!messageData.is_read ? 'unread' : ''}">
+                <div class="message-item ${messageData.isUrgent ? 'urgent' : ''} ${!messageData.isRead ? 'unread' : ''}">
                     <div class="message-header">
                         <div class="message-sender-info">
                             <span class="sender-name">
-                                <a class="navigational-link" href="/users/${messageData.sender_id}">
+                                <a class="navigational-link" href="/users/${messageData.senderId}">
                                     <span class="inline-icon-shift-left inline-icon-low-margin account-box-icon" title="User account"></span>
                                     <span id="${senderFieldID}_name">Loading...</span>
                                 </a>
                             </span>
-                            <span class="message-date">${new Date(messageData.created_at).toLocaleString()}</span>
+                            <span class="message-date">${new Date(messageData.createdAt).toLocaleString()}</span>
                         </div>
                         <div>
-                            ${messageData.is_urgent ? '<span class="urgent-badge">{{ "URGENT"|translate }}</span>' : ''}
-                            ${!messageData.is_read ? '<span class="unread-badge">{{ "NEW"|translate }}</span>' : ''}
+                            ${messageData.isUrgent ? '<span class="urgent-badge">{{ "URGENT"|translate }}</span>' : ''}
+                            ${!messageData.isRead ? '<span class="unread-badge">{{ "NEW"|translate }}</span>' : ''}
                         </div>
                     </div>
 
@@ -42,7 +42,7 @@
 
                     <div class="message-meta">
                         {{ "Message ID"|translate }}: ${messageData.id}
-                        ${messageData.read_by && Object.keys(messageData.read_by).length > 0 ? `<br>Read by: ${Object.keys(messageData.read_by).length} user(s)` : ''}
+                        ${messageData.readBy && Object.keys(messageData.readBy).length > 0 ? `<br>Read by: ${Object.keys(messageData.readBy).length} user(s)` : ''}
                     </div>
                 </div>
             `;
@@ -50,15 +50,20 @@
             {{ _fieldID }}_msgContainer.innerHTML = messageHTML;
 
             // Load sender information
-            try {
-                const senderData = await (new UserController()).GetSingleUser(messageData.sender_id);
+            try
+            {
+                const senderData = await (new UserController()).GetSingleUser(messageData.senderId);
                 const senderNameElement = document.getElementById(`${senderFieldID}_name`);
 
-                if (senderData && senderData.fullName) {
+                if (senderData && senderData.fullName)
+                {
                     senderNameElement.textContent = senderData.fullName;
-                } else if (senderData && senderData.detail === 'User not found') {
+                }
+                else if (senderData && senderData.detail === 'User not found') {
                     senderNameElement.innerHTML = '<em>Deleted User</em>';
-                } else {
+                }
+                else
+                {
                     senderNameElement.textContent = `{${messageData.senderId}}`;
                 }
             } catch (error) {

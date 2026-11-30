@@ -1,174 +1,206 @@
 {% extends '/Bases/StandardWebPage.html.twig' %}
 
+
+{% macro question(component, forId, asLegend = false) %}
+    {% set label = component.primaryLabel|localise %}
+    {% set hint = component.secondaryLabel|localise %}
+    {% if label %}
+        {% if asLegend %}
+            <legend class="form-question">{{ label }}</legend>
+        {% else %}
+            <label class="form-question" for="{{ forId }}">{{ label }}</label>
+        {% endif %}
+    {% endif %}
+    {% if hint %}<p class="form-hint" id="{{ component.id }}-hint">{{ hint }}</p>{% endif %}
+{% endmacro %}
+
+{% macro optionLabel(option, forId) %}
+    {% set optionPrimary = option.primaryLabel|localise %}
+    {% set optionSecondary = option.secondaryLabel|localise %}
+    <label for="{{ forId }}">
+        <span class="form-option-primary">{{ optionPrimary ?: option.value }}</span>
+        {% if optionSecondary %}<span class="form-option-secondary">{{ optionSecondary }}</span>{% endif %}
+    </label>
+{% endmacro %}
+
+{% macro optionTextBox(option, textName, controllerId, isShown, isRequired, formData, selectValue = null) %}
+    {% set textLabel = option.textBoxLabel|localise ?: "Please specify"|translate %}
+    <div
+            class="form-option-text"
+            data-controller="{{ controllerId }}"
+            {% if selectValue is not null %}data-value="{{ selectValue }}"{% endif %}
+            data-required="{{ isRequired ? 'true' : 'false' }}"
+            {% if not isShown %}hidden{% endif %}
+    >
+        {# a box that's hidden (and so disabled) isn't posted - send an empty value first so an old answer is cleared #}
+        <input type="hidden" name="{{ textName }}" value="">
+        <input
+                type="text"
+                id="{{ textName }}"
+                name="{{ textName }}"
+                aria-label="{{ textLabel }}"
+                placeholder="{{ textLabel }}"
+                value="{{ formData[textName]|default('') }}"
+                {% if isShown and isRequired %}required{% endif %}
+        >
+    </div>
+{% endmacro %}
+
 {% block content %}
 
+    {% set currentPageSpec = FormSpec.pages.page[ActualPageIndex] %}
+
     <div class="inner-content">
-        <form id="{{ FormSpec.id }}" action="/form/{{ FormInstanceID }}" method="POST">
+        <form id="{{ FormSpec.id }}" class="aux-form" action="/form/{{ FormInstanceID }}" method="POST">
 
             <input type="hidden" id="FormInstanceID" name="FormInstanceID" value="{{ FormInstanceID }}">
             <input type="hidden" id="action" name="action" value="continue">
 
-            <h1 class="no-lower-margin">{{ FormSpec.pages.page[ActualPageIndex].title|localise }}</h1>
+            <h1 class="no-lower-margin">{{ currentPageSpec.title|localise }}</h1>
 
-            {% set pageDescription = FormSpec.pages.page[ActualPageIndex].description|localise %}
-            {% if pageDescription %}<p>{{ pageDescription }}</p>{% endif %}
+            {% set pageDescription = currentPageSpec.description|localise %}
+            {% if pageDescription %}
+                {% for paragraph in pageDescription|split("\n\n") %}
+                    <p>{{ paragraph }}</p>
+                {% endfor %}
+            {% endif %}
 
-            {% for componentDetails in FormSpec.pages.page[ActualPageIndex].components.component %}
+            {% set answers = FormData.Data|default({}) %}
 
-                {% if componentDetails.type == 'TEXT_FIELD' %}
-                    <label for="{{ componentDetails.id }}">{{ componentDetails.primaryLabel|localise }}</label>
-                    <input
-                            id="{{ componentDetails.id }}"
-                            name="{{ componentDetails.id }}"
-                            type="text"
-                            value="{{ FormData.Data[componentDetails.id]|default('') }}"
-                            {% if componentDetails.required and componentDetails.required == "true" %}required{% endif %}
-                    >
+            {% for componentDetails in currentPageSpec.components.component|default([]) %}
 
-                {% elseif componentDetails.type == 'EMAIL_FIELD' %}
-                    <label for="{{ componentDetails.id }}">{{ componentDetails.primaryLabel|localise }}</label>
-                    <input
-                            id="{{ componentDetails.id }}"
-                            name="{{ componentDetails.id }}"
-                            type="email"
-                            value="{{ FormData.Data[componentDetails.id]|default('') }}"
-                            {% if componentDetails.required %}required{% endif %}
-                    >
+                {% set fieldId = componentDetails.id %}
+                {% set isRequired = componentDetails.required|default('false') == 'true' %}
+                {% set hasHint = (componentDetails.secondaryLabel|localise) is not empty %}
+                {% set describedBy = hasHint ? ('aria-describedby="' ~ fieldId ~ '-hint"') : '' %}
 
-                {% elseif componentDetails.type == 'PASSWORD_FIELD' %}
-                    <label for="{{ componentDetails.id }}">{{ componentDetails.primaryLabel|localise }}</label>
-                    <input
-                            id="{{ componentDetails.id }}"
-                            name="{{ componentDetails.id }}"
-                            type="password"
-                            value=""
-                            {% if componentDetails.required %}required{% endif %}
-                    >
-
-                {% elseif componentDetails.type == 'DATE_FIELD' %}
-                    <label for="{{ componentDetails.id }}">{{ componentDetails.primaryLabel|localise }}</label>
-                    <input
-                            id="{{ componentDetails.id }}"
-                            name="{{ componentDetails.id }}"
-                            type="date"
-                            value="{{ FormData.Data[componentDetails.id]|default('') }}"
-                            {% if componentDetails.required %}required{% endif %}
-                    >
-
-                {% elseif componentDetails.type == 'MULTILINE_TEXT_FIELD' %}
-                    <label for="{{ componentDetails.id }}">{{ componentDetails.primaryLabel|localise }}</label>
-                    <textarea
-                            id="{{ componentDetails.id }}"
-                            name="{{ componentDetails.id }}"
-                            rows="4"
-                            {% if componentDetails.required %}required{% endif %}
-                    >{{ FormData.Data[componentDetails.id]|default('') }}</textarea>
-
-                {% elseif componentDetails.type == 'LARGE_TEXT_FIELD' %}
-                    <label for="{{ componentDetails.id }}">{{ componentDetails.primaryLabel|localise }}</label>
-                    <textarea
-                            id="{{ componentDetails.id }}"
-                            name="{{ componentDetails.id }}"
-                            class="fullwidth-text-input"
-                            rows="{{ componentDetails.rows }}"
-                            {% if componentDetails.required %}required{% endif %}
-                    >{{ FormData.Data[componentDetails.id]|default('') }}</textarea>
-
-                {% elseif componentDetails.type == 'CHOICE_FIELD' %}
-                    <label>{{ componentDetails.primaryLabel|localise }}</label>
-                    {% for optionDetails in componentDetails.options.option %}
-                        {% set optionPrimary = optionDetails.primaryLabel|localise %}
-                        {% set optionSecondary = optionDetails.secondaryLabel|localise %}
-                        <div class="radio-button-holder">
-                            <input
-                                    type="radio"
-                                    id="{{ componentDetails.id }}-{{ optionDetails.value }}"
-                                    name="{{ componentDetails.id }}"
-                                    value="{{ optionDetails.value }}"
-                                    {% if FormData.Data[componentDetails.id] == optionDetails.value %}checked{% endif %}
-                                    {% if componentDetails.required and loop.first %}required{% endif %}
-                            >
-                            <label for="{{ componentDetails.id }}-{{ optionDetails.value }}" class="long-form-label-for-radio-button">
-                                <p>
-                                    {% if optionPrimary %}<strong>{{ optionPrimary }}</strong><br/>{% endif %}
-                                    {% if optionSecondary %}<span>{{ optionSecondary }}</span>{% endif %}
-                                </p>
-                            </label>
-                        </div>
-                    {% endfor %}
-
-                {% elseif componentDetails.type == 'CHECKBOX_FIELD' %}
-                    <div class="form-group">
-                        <div class="checkbox-holder">
-                            {% for optionDetails in componentDetails.options.option %}
-                                {% set optionPrimary = optionDetails.primaryLabel|localise %}
-                                {% set optionSecondary = optionDetails.secondaryLabel|localise %}
-                                <input
-                                        type="checkbox"
-                                        id="{{ componentDetails.id }}-{{ optionDetails.value }}"
-                                        name="{{ componentDetails.id }}-{{ optionDetails.value }}"
-                                        value="{{ optionDetails.value }}"
-                                >
-                                <label for="{{ componentDetails.id }}-{{ optionDetails.value }}" class="long-form-label-for-radio-button">
-                                    <p>
-                                        {% if optionPrimary %}<strong>{{ optionPrimary }}</strong><br/>{% endif %}
-                                        {% if optionSecondary %}<span>{{ optionSecondary }}</span>{% endif %}
-                                    </p>
-                                </label>
-                            {% endfor %}
-                            {% if componentDetails.haveOtherOption == "true" %}
-                                <input
-                                        type="checkbox"
-                                        id="{{ componentDetails.id }}-other"
-                                        name="{{ componentDetails.id }}-other"
-                                        value="TRUE"
-                                >
-                                <label for="{{ componentDetails.id }}-other" class="long-form-label-for-radio-button">
-                                    <p>
-                                        <strong>{{ "Other"|translate }}</strong><br/>
-                                        <span>{{ "Please specify"|translate }}</span>
-                                    </p>
-                                </label>
-                                <input
-                                        type="text"
-                                        id="{{ componentDetails.id }}-other-text"
-                                        name="{{ componentDetails.id }}-other-text"
-                                        class="other-text-input"
-                                >
-                            {% endif %}
-                        </div>
+                {% if componentDetails.type in ['TEXT_FIELD', 'EMAIL_FIELD', 'PASSWORD_FIELD', 'DATE_FIELD'] %}
+                    {% set inputType = {
+                        'TEXT_FIELD': 'text',
+                        'EMAIL_FIELD': 'email',
+                        'PASSWORD_FIELD': 'password',
+                        'DATE_FIELD': 'date',
+                    }[componentDetails.type] %}
+                    <div class="form-field">
+                        {{ _self.question(componentDetails, fieldId) }}
+                        <input
+                                id="{{ fieldId }}"
+                                name="{{ fieldId }}"
+                                type="{{ inputType }}"
+                                value="{{ inputType == 'password' ? '' : answers[fieldId]|default('') }}"
+                                {{ describedBy|raw }}
+                                {% if isRequired %}required{% endif %}
+                        >
                     </div>
 
-                {% elseif componentDetails.type == 'SELECT_FIELD' %}
-                    <div class="form-group">
-                        {% set selectLabel = componentDetails.primaryLabel|localise %}
-                        {% if selectLabel %}
-                            <label for="{{ componentDetails.id }}">{{ selectLabel }}</label>
-                        {% endif %}
+                {% elseif componentDetails.type in ['MULTILINE_TEXT_FIELD', 'LARGE_TEXT_FIELD'] %}
+                    <div class="form-field">
+                        {{ _self.question(componentDetails, fieldId) }}
+                        <textarea
+                                id="{{ fieldId }}"
+                                name="{{ fieldId }}"
+                                {% if componentDetails.type == 'LARGE_TEXT_FIELD' %}class="fullwidth-text-input"{% endif %}
+                                rows="{{ componentDetails.rows|default(4) }}"
+                                {{ describedBy|raw }}
+                                {% if isRequired %}required{% endif %}
+                        >{{ answers[fieldId]|default('') }}</textarea>
+                    </div>
+
+                {% elseif componentDetails.type == 'CHOICE_FIELD' %}
+                    <fieldset class="form-fieldset" {{ describedBy|raw }}>
+                        {{ _self.question(componentDetails, fieldId, true) }}
+                        {% for optionDetails in componentDetails.options.option|default([]) %}
+                            {% set optionId = fieldId ~ '-' ~ optionDetails.value %}
+                            {% set isChecked = answers[fieldId] is defined and answers[fieldId] == optionDetails.value %}
+                            <div class="form-option">
+                                <input
+                                        type="radio"
+                                        id="{{ optionId }}"
+                                        name="{{ fieldId }}"
+                                        value="{{ optionDetails.value }}"
+                                        {% if isChecked %}checked{% endif %}
+                                        {% if isRequired and loop.first %}required{% endif %}
+                                >
+                                {{ _self.optionLabel(optionDetails, optionId) }}
+                            </div>
+                            {% if optionDetails.hasTextBox|default('false') == 'true' %}
+                                {{ _self.optionTextBox(optionDetails, optionId ~ '-text', optionId, isChecked, isRequired, answers) }}
+                            {% endif %}
+                        {% endfor %}
+                    </fieldset>
+
+                {% elseif componentDetails.type == 'CHECKBOX_FIELD' %}
+                    {% set checkboxOptions = componentDetails.options.option|default([]) %}
+
+                    {# legacy <haveOtherOption>: an extra "Other" option with a text box, stored as `{fieldId}-other` / `{fieldId}-other-text` #}
+                    {% if componentDetails.haveOtherOption|default('false') == 'true' %}
+                        {% set checkboxOptions = checkboxOptions|merge([{
+                            'value': 'other',
+                            'primaryLabel': "Other"|translate,
+                            'hasTextBox': 'true',
+                        }]) %}
+                    {% endif %}
+
+                    {% set isSingleCheckbox = checkboxOptions|length == 1 %}
+                    <fieldset
+                            class="form-fieldset"
+                            {{ describedBy|raw }}
+                            {% if isRequired and not isSingleCheckbox %}data-require-one-checked="true"{% endif %}
+                    >
+                        {{ _self.question(componentDetails, fieldId, true) }}
+                        {% for optionDetails in checkboxOptions %}
+                            {% set optionName = fieldId ~ '-' ~ optionDetails.value %}
+                            {% set isChecked = answers[optionName] is defined and answers[optionName] == optionDetails.value %}
+                            {# unchecked boxes aren't posted, so send an empty value first - a ticked box comes later and wins #}
+                            <input type="hidden" name="{{ optionName }}" value="">
+                            <div class="form-option">
+                                <input
+                                        type="checkbox"
+                                        id="{{ optionName }}"
+                                        name="{{ optionName }}"
+                                        value="{{ optionDetails.value }}"
+                                        {% if isChecked %}checked{% endif %}
+                                        {% if isRequired and isSingleCheckbox %}required{% endif %}
+                                >
+                                {{ _self.optionLabel(optionDetails, optionName) }}
+                            </div>
+                            {% if optionDetails.hasTextBox|default('false') == 'true' %}
+                                {{ _self.optionTextBox(optionDetails, optionName ~ '-text', optionName, isChecked, isRequired, answers) }}
+                            {% endif %}
+                        {% endfor %}
+                    </fieldset>
+
+                {% elseif componentDetails.type in ['SELECT_FIELD', 'DROPDOWN_FIELD'] %}
+                    {% set selectOptions = componentDetails.options.option|default([]) %}
+                    <div class="form-field">
+                        {{ _self.question(componentDetails, fieldId) }}
                         <select
-                                id="{{ componentDetails.id }}"
-                                name="{{ componentDetails.id }}"
-                                {% if componentDetails.required %}required{% endif %}
+                                id="{{ fieldId }}"
+                                name="{{ fieldId }}"
+                                {{ describedBy|raw }}
+                                {% if isRequired %}required{% endif %}
                         >
                             <option value="">{{ "-- Select --"|translate }}</option>
-                            {% for optionDetails in componentDetails.options.option %}
+                            {% for optionDetails in selectOptions %}
                                 {% set optionPrimary = optionDetails.primaryLabel|localise %}
                                 <option
                                         value="{{ optionDetails.value }}"
-                                        {% if FormData.Data[componentDetails.id] == optionDetails.value %}selected{% endif %}
-                                >
-                                    {{ optionPrimary ?: optionDetails.value }}
-                                </option>
+                                        {% if answers[fieldId] is defined and answers[fieldId] == optionDetails.value %}selected{% endif %}
+                                >{{ optionPrimary ?: optionDetails.value }}</option>
                             {% endfor %}
                         </select>
+                        {% for optionDetails in selectOptions %}
+                            {% if optionDetails.hasTextBox|default('false') == 'true' %}
+                                {% set isSelected = answers[fieldId] is defined and answers[fieldId] == optionDetails.value %}
+                                {{ _self.optionTextBox(optionDetails, fieldId ~ '-' ~ optionDetails.value ~ '-text', fieldId, isSelected, isRequired, answers, optionDetails.value) }}
+                            {% endif %}
+                        {% endfor %}
                     </div>
 
                 {% elseif componentDetails.type == 'LIKERT_GRID' %}
-                    {% set gridId = componentDetails.id %}
-                    {% set scaleOptions = componentDetails.scale.option %}
-                    <fieldset class="likert-grid">
-                        {% set gridLabel = componentDetails.primaryLabel|localise %}
-                        {% if gridLabel %}<legend>{{ gridLabel }}</legend>{% endif %}
+                    {% set scaleOptions = componentDetails.scale.option|default([]) %}
+                    <fieldset class="likert-grid" {{ describedBy|raw }}>
+                        {{ _self.question(componentDetails, fieldId, true) }}
 
                         <div class="likert-grid-rows">
 
@@ -181,8 +213,8 @@
                             </div>
 
                             {# statement rows - just the circles #}
-                            {% for statement in componentDetails.statements.statement %}
-                                {% set rowName = gridId ~ '-' ~ statement.id %}
+                            {% for statement in componentDetails.statements.statement|default([]) %}
+                                {% set rowName = fieldId ~ '-' ~ statement.id %}
                                 <div class="likert-row" role="radiogroup" aria-labelledby="{{ rowName }}-label">
                                     <span class="likert-statement" id="{{ rowName }}-label">{{ statement.primaryLabel|localise }}</span>
                                     {% for scaleOption in scaleOptions %}
@@ -190,8 +222,8 @@
                                             <input type="radio"
                                                    name="{{ rowName }}"
                                                    value="{{ scaleOption.value }}"
-                                                   {% if FormData.Data[rowName] == scaleOption.value %}checked{% endif %}
-                                                    {% if componentDetails.required and loop.first %}required{% endif %}>
+                                                   {% if answers[rowName] is defined and answers[rowName] == scaleOption.value %}checked{% endif %}
+                                                    {% if isRequired and loop.first %}required{% endif %}>
                                             <span class="likert-cell-label">{{ scaleOption.primaryLabel|localise }}</span>
                                         </label>
                                     {% endfor %}
@@ -200,6 +232,11 @@
 
                         </div>
                     </fieldset>
+
+                {% else %}
+                    <div class="alert alert-warning">
+                        <strong>{{ "Unknown form component type:"|translate }}</strong> {{ componentDetails.type }}
+                    </div>
                 {% endif %}
             {% endfor %}
 
@@ -219,7 +256,7 @@
                 {% endif %}
             </div>
 
-            {% if FormSpec.useReCAPTCHA %}
+            {% if FormSpec.useReCAPTCHA == 'true' %}
                 <div class="recaptcha-info">
                     {{ "This site is protected by reCAPTCHA and the Google {privacy_link} and {terms_link} apply."|translate({
                         '{privacy_link}': '<a href="https://policies.google.com/privacy">' ~ "Privacy Policy"|translate ~ '</a>',
@@ -231,11 +268,75 @@
         </form>
     </div>
 
-    {% if FormSpec.useReCAPTCHA %}
+    <noscript><style>.aux-form .form-option-text[hidden] { display: block; }</style></noscript>
+
+    {% if FormSpec.useReCAPTCHA == 'true' %}
         <script src="https://www.google.com/recaptcha/api.js?render={{ GetUserConfiguration("ReCAPTCHA", "SiteKey")|raw }}"></script>
     {% endif %}
 
     <script>
+        (function ()
+        {
+            const message = {{ "Please select at least one option."|translate|json_encode|raw }};
+
+            document.querySelectorAll('fieldset[data-require-one-checked="true"]').forEach(group =>
+            {
+                const boxes = group.querySelectorAll('input[type="checkbox"]');
+                if (boxes.length === 0)
+                {
+                    return;
+                }
+
+                const update = () =>
+                {
+                    const anyChecked = Array.from(boxes).some(box => box.checked);
+                    boxes[0].setCustomValidity(anyChecked ? '' : message);
+                };
+
+                boxes.forEach(box => box.addEventListener('change', update));
+                update();
+            });
+        })();
+
+        (function ()
+        {
+            document.querySelectorAll('.form-option-text').forEach(box =>
+            {
+                const controller = document.getElementById(box.dataset.controller);
+                const textInput = box.querySelector('input[type="text"]');
+                if (!controller || !textInput)
+                {
+                    return;
+                }
+
+                const isPicked = () => controller.tagName === 'SELECT'
+                        ? controller.value === box.dataset.value
+                        : controller.checked;
+
+                const sync = (fromUser) =>
+                {
+                    const picked = isPicked();
+                    const wasHidden = box.hidden;
+
+                    box.hidden = !picked;
+                    textInput.disabled = !picked;
+                    textInput.required = picked && box.dataset.required === 'true';
+
+                    if (fromUser && picked && wasHidden)
+                    {
+                        textInput.focus();
+                    }
+                };
+
+                const triggers = controller.type === 'radio'
+                        ? controller.form.querySelectorAll('input[type="radio"][name="' + CSS.escape(controller.name) + '"]')
+                        : [controller];
+
+                triggers.forEach(el => el.addEventListener('change', () => sync(true)));
+                sync(false);
+            });
+        })();
+
         async function submitFormWithAction(action)
         {
             const actionInput = document.getElementById('action');
@@ -250,8 +351,8 @@
                 });
             }
 
-            {% if FormSpec.useReCAPTCHA %}
-                document.getElementById('ReCAPTCHAToken').value = await grecaptcha.execute('{{ GetUserConfiguration("ReCAPTCHA", "SiteKey")|raw }}', {action: 'register'});
+            {% if FormSpec.useReCAPTCHA == 'true' %}
+            document.getElementById('ReCAPTCHAToken').value = await grecaptcha.execute('{{ GetUserConfiguration("ReCAPTCHA", "SiteKey")|raw }}', {action: 'register'});
             {% endif %}
             form.submit();
         }

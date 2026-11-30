@@ -579,7 +579,18 @@
             </payload>
         </apiRequest>
     </submissionActions>
+
+
+
+
+
+
+
+
+
+
     <afterSubmissionRedirect>
-        <target>/cases/$formData["case_id"]</target>
+        <!--<target>/cases/$formData["case_id"]</target>-->
+        <target>/cases</target>
     </afterSubmissionRedirect>
 </auxForm>

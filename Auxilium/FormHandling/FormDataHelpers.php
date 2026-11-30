@@ -29,27 +29,32 @@ final class FormDataHelpers
                 continue;
             }
 
-            // handle the optional "other" option with text
+            if(self::isOptionTextKey($key, $formData))
+            {
+                continue;
+            }
+
+            $text = $formData[$key . '-text'] ?? '';
+            $text = is_string($text) ? trim($text) : '';
+
             if($key === $prefix . 'other')
             {
-                $otherTextKey = $prefix . 'other-text';
-                if(!empty($formData[$otherTextKey]))
-                {
-                    $selected[] = $formData[$otherTextKey];
-                }
-                else
-                {
-                    $selected[] = 'Other';
-                }
+                $selected[] = $text !== '' ? $text : 'Other';
             }
-            // skip the optional "other-text" field and boolean TRUE values
-            elseif($key !== $prefix . 'other-text' && $value !== 'TRUE' && $value !== true)
+            // skip boolean TRUE values
+            elseif($value !== 'TRUE' && $value !== true)
             {
-                $selected[] = $value;
+                $selected[] = $text !== '' ? $text : $value;
             }
         }
 
         return $selected;
+    }
+
+    public static function isOptionTextKey(string $key, array $formData): bool
+    {
+        return str_ends_with($key, '-text')
+            && array_key_exists(substr($key, 0, -strlen('-text')), $formData);
     }
 
     /**

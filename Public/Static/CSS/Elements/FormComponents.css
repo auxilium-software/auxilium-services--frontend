@@ -1,0 +1,135 @@
+
+.aux-form .form-field,
+.aux-form .form-option,
+.aux-form .form-option-text,
+.aux-form .form-navigation,
+.aux-form .recaptcha-info {
+    padding: 0;
+    overflow: visible;
+}
+
+
+
+/* ==================================================
+   QUESTIONS
+   ================================================== */
+
+.aux-form .form-field,
+.aux-form .form-fieldset {
+    margin: 0 0 1.75rem 0;
+}
+
+.aux-form .form-fieldset {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+/* the question itself - same look whether it's a <label> (single input) or a <legend> (group of options) */
+.aux-form .form-question {
+    display: block;
+    float: none;
+    width: auto;
+    margin: 0 0 0.4rem 0;
+    padding: 0;
+    font-size: 1.05rem;
+    font-weight: bold;
+    line-height: 1.35;
+}
+
+/* a field's secondaryLabel - extra guidance shown under the question */
+.aux-form .form-hint {
+    margin: -0.2rem 0 0.6rem 0;
+    padding: 0;
+    opacity: 0.8;
+}
+
+/* single inputs sit straight under their question */
+.aux-form .form-field > input,
+.aux-form .form-field > select,
+.aux-form .form-field > textarea {
+    margin: 0;
+}
+
+
+
+/* ==================================================
+   RADIO BUTTONS AND CHECKBOXES
+   (replaces the floated-label layout of .radio-button-holder / .checkbox-holder for forms)
+   ================================================== */
+
+.aux-form .form-option {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 2.5rem;
+    margin: 0 0 0.6rem 0;
+}
+
+.aux-form .form-option > input[type=radio],
+.aux-form .form-option > input[type=checkbox] {
+    float: none;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.aux-form .form-option > label {
+    display: block;
+    float: none;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    line-height: 1.35;
+}
+
+.aux-form .form-option-primary {
+    display: block;
+    font-weight: bold;
+}
+
+.aux-form .form-option-secondary {
+    display: block;
+    font-weight: normal;
+}
+
+
+
+/* ==================================================
+   "OTHER (PLEASE SPECIFY)" TEXT BOXES
+   ================================================== */
+
+/* lines up with the option's label text: checkbox width (2.5rem) + gap (0.9rem) */
+.aux-form .form-option-text {
+    margin: 0 0 0.8rem 3.4rem;
+}
+
+/* a text box under a dropdown sits under the dropdown instead */
+.aux-form .form-field > .form-option-text {
+    margin: 0.6rem 0 0 0;
+}
+
+.aux-form .form-option-text > input[type=text] {
+    margin: 0;
+    width: var(--form-max-width-small);
+    max-width: 100%;
+}
+
+.aux-form .form-option-text[hidden] {
+    display: none;
+}
+
+
+
+/* ==================================================
+   NAVIGATION
+   ================================================== */
+
+.aux-form .form-navigation {
+    margin: 2rem 0 1rem 0;
+}
+
+.aux-form .recaptcha-info {
+    margin: 0 0 1rem 0;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}

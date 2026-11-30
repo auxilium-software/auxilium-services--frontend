@@ -105,7 +105,7 @@ final class FormHandler
     private function initializeDependencies(): void
     {
         $this->navigator = new PageNavigator();
-        $this->payloadProcessor = new PayloadProcessor();
+        $this->payloadProcessor = new PayloadProcessor($this->formSpec);
         $this->reviewPageBuilder = new ReviewPageBuilder();
 
         $this->submissionHandler = new FormSubmissionHandler(
@@ -191,7 +191,8 @@ final class FormHandler
     {
         $pageIndex = $this->navigator->findPageIndexById(
             $targetPageId,
-            $this->formSpec['pages']['page']
+            $this->formSpec['pages']['page'],
+            $this->getExpressionVariables()
         );
 
         if($pageIndex !== null)

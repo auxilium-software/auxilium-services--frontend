@@ -9,6 +9,10 @@ use Auxilium\Auxilium\AuxiliumScript;
  */
 final class ReviewPageBuilder
 {
+    private const FIELD_REFERENCE_PATTERN = '/^\$formData\[(["\'])([^"\']+)\1\]$/';
+
+    private array $componentIndex = [];
+
     /**
      * Retrieves and processes components for the review page
      *
@@ -18,12 +22,20 @@ final class ReviewPageBuilder
      */
     public function getVisibleComponents(array $formSpec, array $vars): array
     {
-        if(!isset($formSpec['reviewPage']['components']['component']))
+        $this->buildComponentIndex($formSpec);
+
+        if(($formSpec['reviewPage']['autoGenerate'] ?? 'false') === 'true')
+        {
+            $components = $this->generateComponents($formSpec, $vars);
+        }
+        elseif(isset($formSpec['reviewPage']['components']['component']))
+        {
+            $components = $this->normalizeToList($formSpec['reviewPage']['components']['component']);
+        }
+        else
         {
             return [];
         }
-
-        $components = $this->normalizeToList($formSpec['reviewPage']['components']['component']);
         $visibleComponents = [];
 
         foreach($components as $component)
@@ -37,14 +49,13 @@ final class ReviewPageBuilder
 
             $processedComponent = $component;
 
-            // evaluate dynamic values
-            if(isset($component['value']) && !is_array($component["value"]) && str_contains($component['value'], '$'))
+            if(isset($component['value']) && is_string($component['value']) && str_contains($component['value'], '$'))
             {
                 $processedComponent['value'] = AuxiliumScript::evaluate_expression($component['value'], $vars);
             }
 
             // handle DESCRIPTION_LISTs
-            if($component['type'] === 'DESCRIPTION_LIST' && isset($component['dictionary']['item']))
+            if(($component['type'] ?? '') === 'DESCRIPTION_LIST' && isset($component['dictionary']['item']))
             {
                 $processedComponent['dictionary']['item'] = $this->processDescriptionListItems(
                     $component['dictionary']['item'],
@@ -58,9 +69,92 @@ final class ReviewPageBuilder
         return $visibleComponents;
     }
 
+    private function generateComponents(array $formSpec, array $vars): array
+    {
+        $visible = (new PageNavigator())->buildVisiblePagesList($formSpec['pages']['page'] ?? [], $vars);
+        $formData = $vars['formData'] ?? [];
+        $generated = [];
+
+        foreach($visible['visiblePages'] as $page)
+        {
+            if(($page['abandonForm'] ?? 'false') === 'true')
+            {
+                continue;
+            }
+
+            $items = [];
+            foreach($this->normalizeToList($page['components']['component'] ?? []) as $component)
+            {
+                if(($component['type'] ?? '') === 'PASSWORD_FIELD' || ($component['hideOnReviewPage'] ?? 'false') === 'true')
+                {
+                    continue;
+                }
+
+                $label = !empty($component['primaryLabel']) ? $component['primaryLabel'] : ($page['title'] ?? $component['id']);
+
+                if(($component['type'] ?? '') === 'LIKERT_GRID')
+                {
+                    // one line per statement, answered with the scale's label
+                    foreach($this->normalizeToList($component['statements']['statement'] ?? []) as $statement)
+                    {
+                        $answer = (string)($formData[$component['id'] . '-' . ($statement['id'] ?? '')] ?? '');
+                        $scaleLabel = '';
+                        foreach($this->normalizeToList($component['scale']['option'] ?? []) as $scaleOption)
+                        {
+                            if($answer !== '' && (string)($scaleOption['value'] ?? '') === $answer)
+                            {
+                                $scaleLabel = $scaleOption['primaryLabel'] ?? $answer;
+                            }
+                        }
+                        $items[] = ['key' => $statement['primaryLabel'] ?? $statement['id'], 'value' => $scaleLabel];
+                    }
+                    continue;
+                }
+
+                $items[] = ['key' => $label, 'value' => '$formData["' . $component['id'] . '"]'];
+            }
+
+            if($items === [])
+            {
+                continue;
+            }
+
+            $generated[] = [
+                'type'       => 'SUBHEADING',
+                'value'      => $page['title'] ?? $page['id'],
+                'jumpToPage' => $page['id'],
+                'if'         => 'true',
+            ];
+            $generated[] = [
+                'type'       => 'DESCRIPTION_LIST',
+                'if'         => 'true',
+                'dictionary' => ['item' => $items],
+            ];
+        }
+
+        return $generated;
+    }
+
+    private function buildComponentIndex(array $formSpec): void
+    {
+        $this->componentIndex = [];
+
+        foreach($formSpec['pages']['page'] ?? [] as $page)
+        {
+            foreach($this->normalizeToList($page['components']['component'] ?? []) as $component)
+            {
+                $id = $component['id'] ?? null;
+                if(is_string($id) && !isset($this->componentIndex[$id]))
+                {
+                    $this->componentIndex[$id] = $component;
+                }
+            }
+        }
+    }
+
     private function normalizeToList(mixed $value): array
     {
-        if(!is_array($value))
+        if(!is_array($value) || $value === [])
         {
             return [];
         }
@@ -88,12 +182,11 @@ final class ReviewPageBuilder
         }
 
         // single key-value pair
-        if(isset($items['key'], $items['value']))
+        if(array_key_exists('key', $items) && array_key_exists('value', $items))
         {
             return [$this->processDescriptionListItem($items, $vars)];
         }
 
-        // array of items
         if(!isset($items[0]))
         {
             return [];
@@ -102,14 +195,14 @@ final class ReviewPageBuilder
         // array of objects
         if(is_array($items[0]))
         {
-            return array_filter(
+            return array_values(array_filter(
                 array_map(
-                    fn($item) => isset($item['key'], $item['value'])
+                    fn($item) => is_array($item) && array_key_exists('key', $item) && array_key_exists('value', $item)
                         ? $this->processDescriptionListItem($item, $vars)
                         : null,
                     $items
                 )
-            );
+            ));
         }
 
         // flat array (alternating keys and values)
@@ -122,7 +215,6 @@ final class ReviewPageBuilder
     }
 
     /**
-     * Processes a single description list item
      *
      * @param array $item The item with 'key' and 'value'
      * @param array $vars Variables for expression evaluation
@@ -131,27 +223,119 @@ final class ReviewPageBuilder
     private function processDescriptionListItem(array $item, array $vars): array
     {
         $key = $item['key'];
-        $value = $item['value'];
+        $expression = is_string($item['value']) ? trim($item['value']) : '';
+        $formData = $vars['formData'] ?? [];
 
-        if(str_contains($value, '$'))
+        $fieldId = null;
+        if(preg_match(self::FIELD_REFERENCE_PATTERN, $expression, $matches))
         {
-            $value = str_replace(['$formData["', '"]'], ['$formData[\'', '\']'], $value);
-            $value = AuxiliumScript::evaluate_expression($value, $vars);
+            $fieldId = $matches[2];
+        }
+        elseif($expression !== '' && !str_contains($expression, '$') && isset($this->componentIndex[$expression]))
+        {
+            $fieldId = $expression;
         }
 
-        // figure out if this might be a checkbox field by checking if the value is a string that matches multiple keys in `formData`
-        if(is_string($value) && $this->looksLikeCheckboxField($value, $vars['formData']))
+        $component = $fieldId !== null ? ($this->componentIndex[$fieldId] ?? null) : null;
+
+        if(($component['type'] ?? null) === 'CHECKBOX_FIELD')
         {
-            $value = $this->collectCheckboxValues($value, $vars['formData']);
+            return [
+                'key'    => $key,
+                'values' => $this->collectCheckboxAnswers($component, $formData),
+            ];
         }
 
-        // format the arrays nicely for display
-        if(is_array($value))
+        if($fieldId !== null && $component === null && $this->looksLikeCheckboxField($fieldId, $formData))
         {
-            $value = $this->formatArrayValue($value);
+            return [
+                'key'    => $key,
+                'values' => array_map(
+                    fn($value) => ['label' => $value, 'detail' => null],
+                    $this->collectCheckboxValues($fieldId, $formData)
+                ),
+            ];
         }
 
-        return ['key' => $key, 'value' => $value];
+        $value = str_contains($expression, '$')
+            ? AuxiliumScript::evaluate_expression($expression, $vars)
+            : $item['value'];
+
+        if(is_array($value) && !isset($value['translation']))
+        {
+            $value = array_values(array_filter($value, fn($v) => $v !== '' && $v !== null && $v !== 'TRUE' && $v !== true));
+            return [
+                'key'    => $key,
+                'values' => array_map(fn($v) => ['label' => $v, 'detail' => null], $value),
+            ];
+        }
+
+        $detail = null;
+        if(is_string($value) && $component !== null)
+        {
+            $option = $this->findOption($component, $value);
+            if($option !== null)
+            {
+                $detail = $this->optionDetail($option, $fieldId . '-' . $value, $formData);
+                $value = !empty($option['primaryLabel']) ? $option['primaryLabel'] : $value;
+            }
+        }
+
+        return ['key' => $key, 'value' => $value, 'detail' => $detail];
+    }
+
+    private function collectCheckboxAnswers(array $component, array $formData): array
+    {
+        $fieldId = $component['id'];
+        $answers = [];
+
+        foreach($this->normalizeToList($component['options']['option'] ?? []) as $option)
+        {
+            $optionValue = $option['value'] ?? '';
+            $optionKey = $fieldId . '-' . $optionValue;
+
+            if($optionValue === '' || ($formData[$optionKey] ?? null) !== $optionValue)
+            {
+                continue;
+            }
+
+            $answers[] = [
+                'label'  => !empty($option['primaryLabel']) ? $option['primaryLabel'] : $optionValue,
+                'detail' => $this->optionDetail($option, $optionKey, $formData),
+            ];
+        }
+
+        if(($component['haveOtherOption'] ?? 'false') === 'true' && !empty($formData[$fieldId . '-other']))
+        {
+            $text = trim((string)($formData[$fieldId . '-other-text'] ?? ''));
+            $answers[] = ['label' => 'Other', 'detail' => $text !== '' ? $text : null];
+        }
+
+        return $answers;
+    }
+
+    private function findOption(array $component, string $value): ?array
+    {
+        foreach($this->normalizeToList($component['options']['option'] ?? []) as $option)
+        {
+            if(($option['value'] ?? null) === $value)
+            {
+                return $option;
+            }
+        }
+
+        return null;
+    }
+
+    private function optionDetail(array $option, string $optionKey, array $formData): ?string
+    {
+        if(($option['hasTextBox'] ?? 'false') !== 'true')
+        {
+            return null;
+        }
+
+        $text = trim((string)($formData[$optionKey . '-text'] ?? ''));
+        return $text !== '' ? $text : null;
     }
 
     /**
@@ -196,58 +380,30 @@ final class ReviewPageBuilder
         foreach($formData as $key => $value)
         {
             // check if this key belongs to our checkbox field
-            if(!empty($value) && str_starts_with($key, $prefix))
+            if(empty($value) || !str_starts_with($key, $prefix))
             {
-                // handle the optional "other" option specially
-                if($key === $prefix . 'other')
-                {
-                    // check if the user's entered in text for the option
-                    $otherTextKey = $prefix . 'other-text';
-                    if(!empty($formData[$otherTextKey]))
-                    {
-                        $selected[] = 'Other: ' . $formData[$otherTextKey];
-                    }
-                    else
-                    {
-                        $selected[] = 'Other';
-                    }
-                }
-                // skip the `other-text` field as it's handled above
-                elseif($key !== $prefix . 'other-text')
-                {
-                    // only add if it's not a boolean `TRUE` string
-                    if($value !== 'TRUE' && $value !== true)
-                    {
-                        $selected[] = $value;
-                    }
-                }
+                continue;
+            }
+
+            if($key !== $prefix . 'other-text' && FormDataHelpers::isOptionTextKey($key, $formData))
+            {
+                continue;
+            }
+
+            if($key === $prefix . 'other')
+            {
+                $otherTextKey = $prefix . 'other-text';
+                $selected[] = !empty($formData[$otherTextKey])
+                    ? 'Other: ' . $formData[$otherTextKey]
+                    : 'Other';
+            }
+            elseif($key !== $prefix . 'other-text' && $value !== 'TRUE' && $value !== true)
+            {
+                $selected[] = $value;
             }
         }
 
         return $selected;
-    }
-
-    /**
-     * Formats an array value for display
-     *
-     * @param array $value The array to format
-     * @return string Formatted string
-     */
-    private function formatArrayValue(array $value): string
-    {
-        // filter out empty values and boolean TRUE strings
-        $filtered = array_filter($value, fn($v) => !empty($v) && $v !== 'TRUE' && $v !== true);
-
-        if(empty($filtered))
-        {
-            return 'None selected';
-        }
-
-        // format the list with bullet points (won't be formatted cleanly, but hey ho)
-        return '• ' . implode("\n• ", $filtered);
-
-        // TODO: make the below work
-        // return '<ul><li>' . implode("</li><li>", $filtered) . '</li></ul>';
     }
 
     /**

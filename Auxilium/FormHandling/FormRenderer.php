@@ -98,6 +98,8 @@ final class FormRenderer
         $shouldUserBeLoggedIn = $formSpec['requireAuthentication'] === 'true';
         $isAbandonPage = ($currentPage['abandonForm'] ?? 'false') === 'true';
 
+        $allowBack = ($currentPage['allowBack'] ?? 'false') === 'true';
+
         $vars = ['formData' => $formData['Data'] ?? []];
         $hasPreviousPage = $this->navigator->findNextVisiblePage(
                 $formSpec['pages']['page'],
@@ -120,7 +122,7 @@ final class FormRenderer
             "IsLastPage" => $isLastPage,
             "IsReviewPage" => false,
             "IsAbandonPage" => $isAbandonPage,
-            "ShowBackButton" => $hasPreviousPage && !$isAbandonPage,
+            "ShowBackButton" => $hasPreviousPage && (!$isAbandonPage || $allowBack),
             "ShowNextButton" => !$isAbandonPage,
             "ShowReviewButton" => false,
         ];

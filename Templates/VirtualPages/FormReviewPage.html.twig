@@ -3,13 +3,17 @@
 {% block content %}
 
     <div class="inner-content">
-        <form id="{{ FormSpec.id }}-review" action="/form/{{ FormInstanceID }}" method="POST">
+        <form id="{{ FormSpec.id }}-review" class="aux-form" action="/form/{{ FormInstanceID }}" method="POST">
 
             <input type="hidden" id="FormInstanceID" name="FormInstanceID" value="{{ FormInstanceID }}">
             <input type="hidden" id="action" name="action" value="continue">
 
-            <h1 class="no-lower-margin">Review Your Information</h1>
-            <p>Please review the information below before submitting your application.</p>
+            <h1 class="no-lower-margin">{{ "Review Your Information"|translate }}</h1>
+            <p>{{ "Please review the information below before submitting your application."|translate }}</p>
+
+            {% if SubmissionError %}
+                <div class="alert alert-warning">{{ SubmissionError }}</div>
+            {% endif %}
 
             {% for component in ReviewComponents %}
                 {% if component.type == 'SUBHEADING' %}
@@ -18,7 +22,7 @@
                             {{ component.value|localise }}
                             {% if component.jumpToPage %}
                                 <button type="submit" name="jumpToPage" value="{{ component.jumpToPage }}" class="edit-button">
-                                    Edit
+                                    {{ "Edit"|translate }}
                                 </button>
                             {% endif %}
                         </h2>
@@ -28,8 +32,22 @@
                     <div class="review-description-list">
                         <dl>
                             {% for item in component.dictionary.item %}
-                                <dt>{{ item.key }}</dt>
-                                <dd>{{ item.value|localise|default('Not provided') }}</dd>
+                                <dt>{{ item.key|localise }}</dt>
+                                {% if item.values is defined %}
+                                    <dd>
+                                        {% if item.values is empty %}
+                                            {{ "None selected"|translate }}
+                                        {% else %}
+                                            <ul>
+                                                {% for selectedValue in item.values %}
+                                                    <li>{{ selectedValue.label|localise }}{% if selectedValue.detail %}: {{ selectedValue.detail }}{% endif %}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% endif %}
+                                    </dd>
+                                {% else %}
+                                    <dd>{{ item.value|localise|default("Not provided"|translate)|nl2br }}{% if item.detail|default(null) %}: {{ item.detail|nl2br }}{% endif %}</dd>
+                                {% endif %}
                             {% endfor %}
                         </dl>
                     </div>
@@ -56,7 +74,7 @@
                 </div>
             </div>
 
-            {% if FormSpec.useReCAPTCHA %}
+            {% if FormSpec.useReCAPTCHA == 'true' %}
                 <div class="recaptcha-info">
                     {{ "This site is protected by reCAPTCHA and the Google {privacy_link} and {terms_link} apply."|translate({
                         '{privacy_link}': '<a href="https://policies.google.com/privacy">' ~ "Privacy Policy"|translate ~ '</a>',
@@ -68,7 +86,7 @@
         </form>
     </div>
 
-    {% if FormSpec.useReCAPTCHA %}
+    {% if FormSpec.useReCAPTCHA == 'true' %}
         <script src="https://www.google.com/recaptcha/api.js?render={{ GetUserConfiguration("ReCAPTCHA", "SiteKey")|raw }}"></script>
     {% endif %}
 
@@ -77,11 +95,11 @@
             const actionInput = document.getElementById('action');
             actionInput.value = action;
 
-            {% if FormSpec.useReCAPTCHA %}
-                const token = await grecaptcha.execute('{{ GetUserConfiguration("ReCAPTCHA", "SiteKey")|raw }}', {
-                    action: action === 'submit' ? 'submit' : 'form_interaction'
-                });
-                document.getElementById('ReCAPTCHAToken').value = token;
+            {% if FormSpec.useReCAPTCHA == 'true' %}
+            const token = await grecaptcha.execute('{{ GetUserConfiguration("ReCAPTCHA", "SiteKey")|raw }}', {
+                action: action === 'submit' ? 'submit' : 'form_interaction'
+            });
+            document.getElementById('ReCAPTCHAToken').value = token;
             {% endif %}
             document.querySelector('form').submit();
 

@@ -1,4 +1,3 @@
-
 @import url("/Static/CSS/Unorganised/Main.css");
 @import url("/Static/CSS/Unorganised/Auxiliary.css");
 
@@ -9,6 +8,7 @@
 @import url("/Static/CSS/Elements/Bulletins.css");
 /*@import url("/Static/CSS/Elements/Calendar.css");*/
 @import url("/Static/CSS/Elements/DescriptionLists.css");
+@import url("/Static/CSS/Elements/FormComponents.css");
 @import url("/Static/CSS/Elements/Inputs.css");
 @import url("/Static/CSS/Elements/LikertGrid.css");
 @import url("/Static/CSS/Elements/LinkList.css");
