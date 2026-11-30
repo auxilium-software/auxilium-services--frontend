@@ -81,6 +81,44 @@ class FormBuilderFormDataHelpersTest extends TestCase
         $this->assertContains('Other', $result);
     }
 
+    public function testCollectCheckboxValuesWithOptionTextBox(): void
+    {
+        $formData = [
+            'forces-ARMY' => 'ARMY',
+            'forces-OTHER' => 'OTHER',
+            'forces-OTHER-text' => 'Merchant Navy',
+        ];
+
+        $result = FormDataHelpers::collectCheckboxValues('forces', $formData);
+
+        $this->assertSame(['ARMY', 'Merchant Navy'], $result);
+    }
+
+    public function testCollectCheckboxValuesWithOptionTextBoxLeftEmpty(): void
+    {
+        $formData = [
+            'forces-OTHER' => 'OTHER',
+            'forces-OTHER-text' => '',
+        ];
+
+        $result = FormDataHelpers::collectCheckboxValues('forces', $formData);
+
+        $this->assertSame(['OTHER'], $result);
+    }
+
+    public function testCollectCheckboxValuesIgnoresTextOfUncheckedOption(): void
+    {
+        $formData = [
+            'forces-ARMY' => 'ARMY',
+            'forces-OTHER' => '',
+            'forces-OTHER-text' => 'Left over from earlier',
+        ];
+
+        $result = FormDataHelpers::collectCheckboxValues('forces', $formData);
+
+        $this->assertSame(['ARMY'], $result);
+    }
+
     public function testCollectCheckboxValuesNoMatches(): void
     {
         $formData = [

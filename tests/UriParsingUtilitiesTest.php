@@ -70,5 +70,14 @@ class UriParsingUtilitiesTest extends TestCase
         $result = URIParsingUtilities::GetUUIDFromURI(0);
         $this->assertSame('00000000-0000-0000-0000-000000000000', $result);
     }
+
+    public function testGetUuidFromUriWithQueryString(): void
+    {
+        $_SERVER['REQUEST_URI'] = '/form/00000000-0000-0000-0000-000000000000?tab=details';
+
+        $result = URIParsingUtilities::GetUUIDFromURI(0);
+
+        $this->assertNull($result);
+    }
     // </editor-fold>
 }
