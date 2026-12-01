@@ -55,9 +55,13 @@ final class PageBuilder
             $this->twig->addGlobal('_IS_LOGGED_IN_', false);
         }
 
-        if (isset($_COOKIE['style']))
+        if (isset($_COOKIE['theme']))
         {
-            $this->twig->addGlobal('head_asset_options', explode(' ', $_COOKIE['style']));
+            $this->twig->addGlobal('_THEME_', $_COOKIE['theme']);
+        }
+        if (isset($_COOKIE['large_fonts']) && $_COOKIE['large_fonts'] === "yes")
+        {
+            $this->twig->addGlobal('_USE_LARGE_FONTS_', true);
         }
 
 
