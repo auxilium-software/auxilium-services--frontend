@@ -180,9 +180,10 @@ class CaseManager extends BaseManager {
             return;
         }
 
-        const filteredUsers = this.users.filter(user => {
+        const filteredUsers = this.users.filter(async user =>
+        {
             const search = searchTerm.toLowerCase();
-            return user.fullName.toLowerCase().includes(search) || user.emailAddress.toLowerCase().includes(search);
+            return user.fullName.toLowerCase().includes(search) || user.emailAddress.toLowerCase().includes(search) || await Localisation.translate("Unknown email address");
         });
 
         if (filteredUsers.length === 0) {
