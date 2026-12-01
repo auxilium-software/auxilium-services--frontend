@@ -246,7 +246,7 @@ class FileManager extends BaseManager
         {
             const fileID = (new FileController()).ExtractFileIDFromAuxLFSURL(auxLFSURL);
 
-            await this.makeRequest('DELETE', `/files/${fileID}`);
+            await this.makeRequest('DELETE', `${this.basePath}/${fileID}`);
             this.showSuccess('File deleted');
 
             // remove from local cache
