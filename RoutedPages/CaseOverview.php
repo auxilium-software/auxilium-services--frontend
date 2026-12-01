@@ -16,9 +16,20 @@ try
 
     $caseId = URIParsingUtilities::GetUUIDFromURI(index: 0);
 
-    $caseData = APIInteractions::Get(
+    $response = APIInteractions::Get(
         endpoint: '/api/v3/cases/' . $caseId,
-    )->Payload;
+    );
+
+    $caseData = $response->Payload;
+
+    if ($response->StatusCode === 404)
+    {
+        PageBuilder::Render404();
+    }
+    if ($response->StatusCode !== 200)
+    {
+        die;
+    }
 
     $propertyGroups = AdditionalPropertyGroupingUtilities::GetGroups(AdditionalPropertySubject::CASES);
     $properties = is_array($caseData['additionalProperties'] ?? null) ? $caseData['additionalProperties'] : [];
@@ -29,7 +40,7 @@ try
     )
     {
         PageBuilder::Render(
-            template: '/VirtualPages/CaseOverviewPage-CaseWorker.html.twig',
+            template: '/VirtualPages/CaseOverviewPage/CaseWorker.html.twig',
             variables: [
                 "is_admin" => SecurityUtilities::IsAdmin(),
                 "CaseID" => $caseId,
@@ -44,7 +55,7 @@ try
     }
 
     PageBuilder::Render(
-        template: '/VirtualPages/CaseOverviewPage-Client.html.twig',
+        template: '/VirtualPages/CaseOverviewPage/Client.html.twig',
         variables: [
             "is_admin" => SecurityUtilities::IsAdmin(),
             "CaseID" => $caseId,

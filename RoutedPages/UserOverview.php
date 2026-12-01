@@ -20,7 +20,7 @@ try
     $properties = is_array($userData['additionalProperties'] ?? null) ? $userData['additionalProperties'] : [];
 
     PageBuilder::Render(
-        template: '/VirtualPages/UserOverviewPage.html.twig',
+        template: '/VirtualPages/UserOverviewPage/CaseWorker.html.twig',
         variables: [
             "UserDetails" => $userData,
             "PropertySections" => AdditionalPropertyGroupingUtilities::BuildSections(
