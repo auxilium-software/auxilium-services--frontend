@@ -72,37 +72,55 @@
                             <input type="tel" class="form-input field-edit" data-field="telephoneNumber" style="display:none; width:100%;">
                         </dd>
 
-                        <dt>{{ "Full Address"|translate }}</dt>
-                        <dd>
-                            <span class="field-display" data-field="fullAddress">-</span>
-                            <input type="text" class="form-input field-edit" data-field="fullAddress" style="display:none; width:100%;">
-                        </dd>
-
-                        <dt>{{ "Gender"|translate }}</dt>
-                        <dd>
-                            <span class="field-display" data-field="gender">-</span>
-                            <input type="text" class="form-input field-edit" data-field="gender" style="display:none; width:100%;">
-                        </dd>
-
                         <dt>{{ "Date of Birth"|translate }}</dt>
                         <dd>
                             <span class="field-display" data-field="dateOfBirth">-</span>
-                            <input type="date" class="form-input field-edit" data-field="dateOfBirth" style="display:none; width:100%;">
+                            <input type="date" class="form-input field-edit" data-field="dateOfBirth" min="1900-01-01" style="display:none; width:100%;">
+                        </dd>
+
+                        <dt>{{ "Address Line 1"|translate }}</dt>
+                        <dd>
+                            <span class="field-display" data-field="addressLine1">-</span>
+                            <input type="text" class="form-input field-edit" data-field="addressLine1" style="display:none; width:100%;">
+                        </dd>
+
+                        <dt>{{ "Address Line 2"|translate }}</dt>
+                        <dd>
+                            <span class="field-display" data-field="addressLine2">-</span>
+                            <input type="text" class="form-input field-edit" data-field="addressLine2" style="display:none; width:100%;">
+                        </dd>
+
+                        <dt>{{ "Town"|translate }}</dt>
+                        <dd>
+                            <span class="field-display" data-field="town">-</span>
+                            <input type="text" class="form-input field-edit" data-field="town" style="display:none; width:100%;">
+                        </dd>
+
+                        <dt>{{ "County"|translate }}</dt>
+                        <dd>
+                            <span class="field-display" data-field="county">-</span>
+                            <input type="text" class="form-input field-edit" data-field="county" style="display:none; width:100%;">
+                        </dd>
+
+                        <dt>{{ "Postcode"|translate }}</dt>
+                        <dd>
+                            <span class="field-display" data-field="postcode">-</span>
+                            <input type="text" class="form-input field-edit" data-field="postcode" style="display:none; width:100%;">
+                        </dd>
+
+                        <dt>{{ "Country"|translate }}</dt>
+                        <dd>
+                            <span class="field-display" data-field="country">-</span>
+                            <input type="text" class="form-input field-edit" data-field="country" style="display:none; width:100%;">
                         </dd>
 
                         <dt>{{ "Language"|translate }}</dt>
                         <dd>
                             <span class="field-display" data-field="languagePreference">-</span>
                             <select class="form-select field-edit" data-field="languagePreference" style="display:none; width:100%;">
-                                <option value="en">English</option>
-                                <option value="cy">Cymraeg</option>
+                                <option value="en-GB">English</option>
+                                <option value="cy-GB">Cymraeg</option>
                             </select>
-                        </dd>
-
-                        <dt>{{ "Referral Source"|translate }}</dt>
-                        <dd>
-                            <span class="field-display" data-field="howDidYouFindOutAboutOurService">-</span>
-                            <input type="text" class="form-input field-edit" data-field="howDidYouFindOutAboutOurService" style="display:none; width:100%;">
                         </dd>
                     </div>
                 </div>
@@ -437,12 +455,19 @@
                 fullName: user.fullName,
                 emailAddress: user.emailAddress,
                 telephoneNumber: user.telephoneNumber,
-                fullAddress: user.fullAddress,
-                gender: user.gender,
                 dateOfBirth: user.dateOfBirth ? formatDate(user.dateOfBirth) : null,
+                addressLine1: user.addressLine1,
+                addressLine2: user.addressLine2,
+                town: user.town,
+                county: user.county,
+                postcode: user.postcode,
+                country: user.country,
                 languagePreference: user.languagePreference,
-                howDidYouFindOutAboutOurService: user.howDidYouFindOutAboutOurService,
             };
+
+            const dobInput = document.querySelector('.field-edit[data-field="dateOfBirth"]');
+            if (dobInput)
+                dobInput.max = new Date().toISOString().slice(0, 10);
 
             for (const key in fields)
             {
@@ -622,7 +647,10 @@
 
             edits.forEach(function(el) {
                 const field = el.dataset.field;
-                data[field] = el.value;
+                // email can't be changed through this endpoint, and redacted values must never be written back
+                if (field === 'emailAddress' || el.value === '[REDACTED]')
+                    return;
+                data[field] = el.value.trim();
             });
 
             const result = await api.UpdateUser(userId, data, totpCode);
@@ -964,3 +992,4 @@
         });
     </script>
 {% endblock %}
+

@@ -78,7 +78,7 @@
     <div class="toolbar">
         <div class="toolbar__group">
             <span class="toolbar__label">{{ "Search"|translate }}:</span>
-            <input type="text" class="form-input form-input--search" placeholder="{{ "Name, email or ID..."|translate }}" id="userSearch">
+            <input type="text" class="form-input form-input--search" placeholder="{{ "Name, email, telephone or postcode..."|translate }}" id="userSearch">
             <button class="form-btn" onclick="filterUsers()"><i class="ph-duotone ph-magnifying-glass"></i> {{ "Find"|translate }}</button>
         </div>
 
@@ -466,7 +466,7 @@
         function getRoleBadges(user)
         {
             let builder = '';
-            if (user.isAdmin)
+            if (user.isAdministrator)
             {
                 builder += '<span class="badge badge--admin">{{ "Admin"|translate }}</span>';
             }
@@ -487,7 +487,7 @@
 
         function getAvatarClass(user)
         {
-            if (user.isAdmin) return 'user-avatar user-avatar--admin';
+            if (user.isAdministrator) return 'user-avatar user-avatar--admin';
             if (user.isCaseWorkerManager) return 'user-avatar user-avatar--caseworker-manager';
             if (user.isCaseWorker) return 'user-avatar user-avatar--caseworker';
             return 'user-avatar';
@@ -542,10 +542,10 @@
                 filtered = users.filter(function(user)
                 {
                     switch (currentRoleFilter) {
-                        case 'admin':      return user.isAdmin === true;
+                        case 'admin':      return user.isAdministrator === true;
                         case 'caseworker': return user.isCaseWorker === true;
                         case 'caseworker-manager': return user.isCaseWorkerManager === true;
-                        case 'user':       return !user.isAdmin && !user.isCaseWorkerManager && !user.isCaseWorker;
+                        case 'user':       return !user.isAdministrator && !user.isCaseWorkerManager && !user.isCaseWorker;
                         default:           return true;
                     }
                 });
@@ -555,7 +555,7 @@
             {
                 const emptyRow = document.createElement('tr');
                 const emptyCell = document.createElement('td');
-                emptyCell.colSpan = 8;
+                emptyCell.colSpan = 9;
                 emptyCell.style.textAlign = 'center';
                 emptyCell.style.padding = '20px';
                 emptyCell.style.color = '#666';
