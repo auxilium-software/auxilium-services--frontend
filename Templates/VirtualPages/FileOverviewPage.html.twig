@@ -56,6 +56,18 @@
                             });
                         </script>
 
+                    {% elseif FileDetails.contentType starts with 'message' %}
+                        <pre>
+                            <code id="text-preview" style="max-width: 100%; overflow-x: auto; white-space: pre-wrap;">
+                            </code>
+                        </pre>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', async function() {
+                                const response = await fetch('/{{ ParentType }}/{{ ParentId }}/files/{{ FileDetails.id }}/render');
+                                document.getElementById('text-preview').textContent = await response.text();
+                            });
+                        </script>
+
                     {% else %}
                         <p>{{ "Preview not available for this file type" | translate }}</p>
                         <p>{{ "File type" | translate }}: {{ FileDetails.contentType }}</p>
