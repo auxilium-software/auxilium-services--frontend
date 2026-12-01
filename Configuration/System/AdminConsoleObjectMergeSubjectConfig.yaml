@@ -137,7 +137,7 @@ user-management:
     Title: Merge Users
     Subtitle: Combine a duplicate account into the account you keep
     StepSelect: Select Users
-    SearchPlaceholder: Name, email or ID...
+    SearchPlaceholder: Name, email, telephone or postcode...
     TableCaption: Tick the two accounts that belong to the same person
     MergeSetHeading: Accounts to Merge
     MergeSetFooter: The primary account is kept, with its own password and two-factor setup. Everything else about the other account is moved into it.
@@ -157,6 +157,7 @@ user-management:
     - { Label: User,            Key: fullName,        Format: Name,     Sort: fullName }
     - { Label: Telephone,       Key: telephoneNumber, Format: Text,     Class: cell-number }
     - { Label: Date of Birth,   Key: dateOfBirth,     Format: Date }
+    - { Label: Postcode,        Key: postcode,        Format: Text }
     - { Label: "Can Sign In?",  Key: allowLogin,      Format: YesNo }
     - { Label: Created At,      Key: createdAt,       Format: DateTime, Sort: createdAt,  DefaultOrder: desc }
 
@@ -167,11 +168,14 @@ user-management:
   Fields:
     fullName:                        { Label: Full Name }
     emailAddress:                    { Label: Email Address }
-    fullAddress:                     { Label: Address }
     telephoneNumber:                 { Label: Telephone }
-    gender:                          { Label: Gender }
     dateOfBirth:                     { Label: Date of Birth,  Format: Date }
-    howDidYouFindOutAboutOurService: { Label: How they found out about the service }
+    addressLine1:                    { Label: Address Line 1 }
+    addressLine2:                    { Label: Address Line 2 }
+    town:                            { Label: Town }
+    county:                          { Label: County }
+    postcode:                        { Label: Postcode }
+    country:                         { Label: Country }
     languagePreference:
       Label: Language
       ValueLabels:
@@ -183,7 +187,7 @@ user-management:
 
   # badges shown next to a name in the list and on the merge-set cards, when the list item's key is true
   FlagBadges:
-    - { Key: isAdmin,             Label: Admin,               Class: badge--admin }
+    - { Key: isAdministrator,     Label: Admin,               Class: badge--admin }
     - { Key: isCaseWorkerManager, Label: Case Worker Manager, Class: badge--caseworker-manager }
     - { Key: isCaseWorker,        Label: Case Worker,         Class: badge--caseworker }
 
