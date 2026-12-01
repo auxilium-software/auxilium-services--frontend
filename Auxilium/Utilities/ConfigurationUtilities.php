@@ -59,50 +59,81 @@ final class ConfigurationUtilities
     }
 
 
+    private const FORM_LIST_ELEMENTS = ['page', 'component', 'option', 'statement', 'item', 'apiRequest', 'translation'];
+
+    private const XML_NAMESPACE = 'http://www.w3.org/XML/1998/namespace';
+
     public static function GetFormDefinition(string $target): array
     {
-        $temp = file_get_contents(__DIR__ . "/../../Configuration/FormDefinitions/" . $target . ".aux3form");
-        $temp = new SimpleXMLElement($temp);
-        $temp = json_decode(json_encode($temp), true);
+        $filePath = __DIR__ . "/../../Configuration/FormDefinitions/" . $target . ".aux3form";
+        if(!file_exists($filePath))
+        {
+            throw new Exception("Form definition not found: " . $target);
+        }
+
+        $xml = new SimpleXMLElement(file_get_contents($filePath));
+        $temp = self::ConvertFormNode($xml);
 
         $temp["id"] = "AuxiliumFormDefinition" . $temp["id"];
 
-        // if there's only one wizard page
-        if(!array_is_list($temp["pages"]["page"]))
-        {
-            $temp["pages"]["page"] = [$temp["pages"]["page"]];
-        }
-
-        foreach($temp["pages"]["page"] as &$page)
-        {
-            // Ensure components.component is a list
-            if(
-                isset($page["components"]["component"]) &&
-                !array_is_list($page["components"]["component"])
-            )
-            {
-                $page["components"]["component"] = [$page["components"]["component"]];
-            }
-        }
-        unset($page);
-
-
-        // sorts out the options
-        foreach($temp["pages"]["page"] as $iValue)
-        {
-            if(
-                array_key_exists("components", $iValue)
-                && array_key_exists("component", $iValue['components'])
-                && is_array($iValue["components"]["component"])
-            )
-            {
-                for($ii = 0, $iiMax = count($iValue["components"]["component"]); $ii < $iiMax; $ii++)
-                {
-                }
-            }
-        }
-
         return $temp;
+    }
+
+    private static function ConvertFormNode(SimpleXMLElement $node): array|string
+    {
+        $children = [];
+        foreach($node->children() as $child)
+        {
+            $children[] = $child;
+        }
+
+        if($children === [])
+        {
+            return trim((string)$node);
+        }
+
+        $result = [];
+        foreach($children as $child)
+        {
+            $name = $child->getName();
+
+            $value = $name === 'translation'
+                ? self::ConvertTranslationNode($child)
+                : self::ConvertFormNode($child);
+
+            if(in_array($name, self::FORM_LIST_ELEMENTS, true))
+            {
+                $result[$name][] = $value;
+            }
+            elseif(array_key_exists($name, $result))
+            {
+                if(!is_array($result[$name]) || !array_is_list($result[$name]))
+                {
+                    $result[$name] = [$result[$name]];
+                }
+                $result[$name][] = $value;
+            }
+            else
+            {
+                $result[$name] = $value;
+            }
+        }
+
+        return $result;
+    }
+
+    private static function ConvertTranslationNode(SimpleXMLElement $node): array
+    {
+        $lang = trim((string)($node->attributes(self::XML_NAMESPACE)['lang'] ?? ''));
+        if($lang === '')
+        {
+            $lang = trim((string)($node->attributes()['lang'] ?? ''));
+        }
+
+        return [
+            'lang'  => $lang,
+            '#text' => (string)$node,
+        ];
     }
 
     public static function GetAdminConsoleNavigationTree(): array
