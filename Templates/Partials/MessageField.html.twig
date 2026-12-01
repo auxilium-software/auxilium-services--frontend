@@ -1,75 +1,154 @@
-
 {% if _data|is_auxmsg_url %}
-    {% set _fieldID = GeneratePseudoRandomCharacters(16) %}
+    {% set _largeTextID = GeneratePseudoRandomCharacters(16) %}
+    {% set _fieldID = 'Message-' ~ _largeTextID %}
 
-    <div id="MessageContainer-{{ _fieldID }}"></div>
 
-    <script>
-        const {{ _fieldID }}_msgURL = '{{ _data }}';
-        const {{ _fieldID }}_msgContainer = document.getElementById('MessageContainer-{{ _fieldID }}');
+    <li class="message-item message-loading" id="{{ _fieldID }}">
+        <div class="message-header">
+            <span class="message-subject" data-field="subject">{{ "Loading..." | translate }}</span>
+            <span class="message-badges">
+                <span class="message-badge message-badge-urgent" data-field="urgent" hidden>{{ "Urgent" | translate }}</span>
+                <span class="message-badge message-badge-new" data-field="new" hidden>{{ "New" | translate }}</span>
+            </span>
+        </div>
 
-        document.addEventListener('DOMContentLoaded', async function()
-        {
-            const messageData = await (new MessageController()).GetSingleMessageFromAuxMSGURL('{{ CaseDetails.id }}', '{{ _data }}');
-            const senderFieldID = '{{ _fieldID }}_sender_' + Math.random().toString(36).substring(7);
+        <div class="message-byline">
+            <a class="navigational-link" data-field="sender" hidden></a>
+            <time class="message-date" data-field="date"></time>
+        </div>
 
-            // Create message HTML
-            const messageHTML = `
-                <div class="message-item ${messageData.isUrgent ? 'urgent' : ''} ${!messageData.isRead ? 'unread' : ''}">
-                    <div class="message-header">
-                        <div class="message-sender-info">
-                            <span class="sender-name">
-                                <a class="navigational-link" href="/users/${messageData.senderId}">
-                                    <span class="inline-icon-shift-left inline-icon-low-margin account-box-icon" title="User account"></span>
-                                    <span id="${senderFieldID}_name">Loading...</span>
-                                </a>
-                            </span>
-                            <span class="message-date">${new Date(messageData.createdAt).toLocaleString()}</span>
-                        </div>
-                        <div>
-                            ${messageData.isUrgent ? '<span class="urgent-badge">{{ "URGENT"|translate }}</span>' : ''}
-                            ${!messageData.isRead ? '<span class="unread-badge">{{ "NEW"|translate }}</span>' : ''}
-                        </div>
-                    </div>
+        <div class="message-content"><span id="large_text_{{ _largeTextID }}_preview" style="display: none;"><span data-field="content-preview"></span><a href="javascript:expand_large_text('{{ _largeTextID }}');" class="inline-icon more-icon" title="{{ "Show full text" | translate }}"></a></span><span id="large_text_{{ _largeTextID }}_full"><span data-field="content"></span><a href="javascript:hide_large_text('{{ _largeTextID }}');" class="inline-icon close-fullscreen-icon" title="{{ "Hide full text" | translate }}" data-field="collapse" hidden></a></span></div>
 
-                    <div class="message-subject">
-                        <strong>${messageData.subject}</strong>
-                    </div>
+        <div class="message-meta">
+            <span data-field="read-by" hidden></span>
+            <span>{{ "Message ID" | translate }}: <span class="message-id" data-field="id"></span></span>
+        </div>
 
-                    <div class="message-content">
-                        ${messageData.content}
-                    </div>
-
-                    <div class="message-meta">
-                        {{ "Message ID"|translate }}: ${messageData.id}
-                        ${messageData.readBy && Object.keys(messageData.readBy).length > 0 ? `<br>Read by: ${Object.keys(messageData.readBy).length} user(s)` : ''}
-                    </div>
-                </div>
-            `;
-
-            {{ _fieldID }}_msgContainer.innerHTML = messageHTML;
-
-            // Load sender information
-            try
+        <script>
+            document.addEventListener('DOMContentLoaded', async function()
             {
-                const senderData = await (new UserController()).GetSingleUser(messageData.senderId);
-                const senderNameElement = document.getElementById(`${senderFieldID}_name`);
+                const container = document.getElementById('{{ _fieldID }}');
+                const field = (name) => container.querySelector(`[data-field="${name}"]`);
 
-                if (senderData && senderData.fullName)
+                const pick = (data, ...keys) => {
+                    for (const key of keys)
+                    {
+                        if (data[key] !== undefined && data[key] !== null) return data[key];
+                    }
+                    return null;
+                };
+
+                let messageData = null;
+                try
                 {
-                    senderNameElement.textContent = senderData.fullName;
+                    messageData = await (new MessageController()).GetSingleMessageFromAuxMSGURL('{{ CaseDetails.id }}', '{{ _data|e('js') }}');
                 }
-                else if (senderData && senderData.detail === 'User not found') {
-                    senderNameElement.innerHTML = '<em>Deleted User</em>';
-                }
-                else
+                catch (error)
                 {
-                    senderNameElement.textContent = `{${messageData.senderId}}`;
+                    console.error('Failed to load message:', error);
                 }
-            } catch (error) {
-                console.error('Failed to load sender information:', error);
-                document.getElementById(`${senderFieldID}_name`).textContent = 'Unknown User';
-            }
-        });
-    </script>
+
+                container.classList.remove('message-loading');
+
+                if (!messageData)
+                {
+                    container.classList.add('message-failed');
+                    field('subject').textContent = '{{ "Failed to load message" | translate | e('js') }}';
+                    return;
+                }
+
+                const senderId = pick(messageData, 'sender_id', 'senderId');
+                const createdAt = pick(messageData, 'created_at', 'createdAt');
+                const isUrgent = pick(messageData, 'is_urgent', 'isUrgent') === true;
+                const isRead = pick(messageData, 'is_read', 'isRead');
+                const readBy = pick(messageData, 'read_by', 'readBy') || {};
+                const readCount = Object.keys(readBy).length;
+
+                field('subject').textContent = messageData.subject || '{{ "(no subject)" | translate | e('js') }}';
+                const content = messageData.content || '';
+                field('content').textContent = content;
+
+                const maxCharacters = 500;
+                const maxLines = 8;
+                let previewLength = Math.min(content.length, maxCharacters);
+                let lineBreaksSeen = 0;
+                for (let i = 0; i < previewLength; i++)
+                {
+                    if (content[i] === '\n' && ++lineBreaksSeen >= maxLines)
+                    {
+                        previewLength = i;
+                        break;
+                    }
+                }
+
+                if (previewLength < content.trimEnd().length)
+                {
+                    field('content-preview').textContent = content.slice(0, previewLength).trimEnd() + '…';
+                    field('collapse').hidden = false;
+                    hide_large_text('{{ _largeTextID }}');
+                }
+                field('id').textContent = messageData.id;
+
+                if (isUrgent)
+                {
+                    container.classList.add('urgent');
+                    field('urgent').hidden = false;
+                }
+
+                // only flag as new when the API explicitly says so
+                if (isRead === false)
+                {
+                    container.classList.add('unread');
+                    field('new').hidden = false;
+                }
+
+                if (createdAt)
+                {
+                    const date = new Date(createdAt);
+                    const dateElement = field('date');
+                    dateElement.dateTime = date.toISOString();
+                    dateElement.textContent = date.toLocaleString(document.documentElement.lang || 'en-GB', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                    });
+                }
+
+                if (readCount > 0)
+                {
+                    const readByElement = field('read-by');
+                    readByElement.textContent = await Localisation.translate('Read by {count} user(s)', { 'count': readCount });
+                    readByElement.hidden = false;
+                }
+
+                if (senderId)
+                {
+                    const senderElement = field('sender');
+                    senderElement.href = `/users/${encodeURIComponent(senderId)}`;
+                    senderElement.textContent = senderId;
+                    senderElement.hidden = false;
+
+                    try
+                    {
+                        const senderData = await (new UserController()).GetSingleUser(senderId);
+
+                        if (senderData && senderData.fullName)
+                        {
+                            senderElement.textContent = senderData.fullName;
+                        }
+                        else if (senderData && senderData.detail === 'User not found')
+                        {
+                            senderElement.textContent = '{{ "Deleted User" | translate | e('js') }}';
+                        }
+                    }
+                    catch (error)
+                    {
+                        console.error('Failed to load sender information:', error);
+                    }
+                }
+            });
+        </script>
+    </li>
 {% endif %}

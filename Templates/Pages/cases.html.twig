@@ -3,6 +3,19 @@
 {% block title %}{{ "all cases" | translate }}{% endblock %}
 
 {% block content %}
+    {% set CaseStatuses = {
+        open:     { Label: "Open" | translate,     FilterLabel: "Open cases only" | translate,     Tone: "positive" },
+        staging:  { Label: "Staging" | translate,  FilterLabel: "Staging cases only" | translate,  Tone: "neutral" },
+        closed:   { Label: "Closed" | translate,   FilterLabel: "Closed cases only" | translate,   Tone: "negative" },
+        archived: { Label: "Archived" | translate, FilterLabel: "Archived cases only" | translate, Tone: "quiet" }
+    } %}
+
+    {% set CaseSensitivities = {
+        public:       { Label: "Public" | translate,       Tone: "quiet",    Icon: "lock-icon" },
+        internal:     { Label: "Internal" | translate,     Tone: "outline",  Icon: "lock-icon" },
+        confidential: { Label: "Confidential" | translate, Tone: "neutral",  Icon: "lock-icon-black" },
+        restricted:   { Label: "Restricted" | translate,   Tone: "negative", Icon: "lock-icon-white" }
+    } %}
 
     <div>
         <div class="inner-content">
@@ -16,87 +29,204 @@
             <div class="separator"></div>
 
             <div class="filters-container logical-box" style="margin-bottom: 20px;">
-                <input type="text" id="CaseFilter-Search" placeholder="{{ 'search cases' | translate }}" class="search-input">
-                <select id="CaseFilter-Status" class="status-select">
+                <input type="text" id="CaseFilter-Search" placeholder="{{ 'search cases' | translate }}" aria-label="{{ 'search cases' | translate }}" class="search-input">
+                <select id="CaseFilter-Status" class="status-select" aria-label="{{ 'Status' | translate }}">
                     <option value="">{{ 'All cases' | translate }}</option>
-                    <option value="open">{{ 'Open cases only' | translate }}</option>
-                    <option value="closed">{{ 'Closed cases only' | translate }}</option>
-                    <option value="staging">{{ 'Staging cases only' | translate }}</option>
-                    <option value="archived">{{ 'Archived cases only' | translate }}</option>
+                    {% for StatusKey, Status in CaseStatuses %}
+                        <option value="{{ StatusKey }}">{{ Status.FilterLabel }}</option>
+                    {% endfor %}
                 </select>
                 <button id="apply-filters" class="button">{{ 'apply filters' | translate }}</button>
             </div>
 
-            <div class="logical-box" id="AllCasesContainer">
+            <div class="logical-box result-card-collection" id="AllCasesContainer">
                 {# cases load here #}
             </div>
 
+            <template id="CaseCardTemplate">
+                <article class="result-card result-card--case">
+                    <div class="result-card__main">
+                        <div class="result-card__eyebrow">
+                            <span class="result-card__reference" data-slot="reference"></span>
+                            <span class="result-card__badges" data-slot="badges"></span>
+                        </div>
+                        <h3 class="result-card__title" data-slot="title">
+                            <a class="result-card__link" data-slot="link"></a>
+                        </h3>
+                        <p class="result-card__description" data-slot="description"></p>
+                        <dl class="result-card__meta">
+                            <div class="result-card__meta-item" data-slot="created">
+                                <span class="inline-icon-low-margin event-icon" aria-hidden="true"></span>
+                                <dt>{{ "Created" | translate }}</dt>
+                                <dd></dd>
+                            </div>
+                            <div class="result-card__meta-item" data-slot="updated">
+                                <span class="inline-icon-low-margin update-icon" aria-hidden="true"></span>
+                                <dt>{{ "Updated" | translate }}</dt>
+                                <dd></dd>
+                            </div>
+                            <div class="result-card__meta-item" data-slot="clients">
+                                <span class="inline-icon-low-margin group-icon" aria-hidden="true"></span>
+                                <dt>{{ "Clients" | translate }}</dt>
+                                <dd></dd>
+                            </div>
+                            <div class="result-card__meta-item" data-slot="workers">
+                                <span class="inline-icon-low-margin cases-icon" aria-hidden="true"></span>
+                                <dt>{{ "Case Workers" | translate }}</dt>
+                                <dd></dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <span class="inline-icon-low-margin chevron-right-icon result-card__chevron" aria-hidden="true"></span>
+                </article>
+            </template>
+
             <script>
+                const CaseStatuses = {{ CaseStatuses | json_encode | raw }};
+                const CaseSensitivities = {{ CaseSensitivities | json_encode | raw }};
+                const CaseCardTemplate = document.getElementById('CaseCardTemplate');
+
+                const BASE_PARAMS = {
+                    sort: 'created_at',
+                    order: 'desc',
+                };
+
+                function buildCaseBadge(definitions, value)
+                {
+                    if (!value)
+                    {
+                        return null;
+                    }
+
+                    const definition = definitions[String(value).toLowerCase()];
+
+                    const badge = document.createElement('span');
+                    badge.classList.add('result-badge');
+                    badge.dataset.tone = definition?.Tone ?? 'quiet';
+                    if (definition?.Icon)
+                    {
+                        const icon = document.createElement('span');
+                        icon.classList.add('inline-icon', definition.Icon);
+                        icon.setAttribute('aria-hidden', 'true');
+                        badge.appendChild(icon);
+                    }
+                    badge.appendChild(document.createTextNode(definition?.Label ?? value));
+
+                    return badge;
+                }
+
+                function setCaseMeta(card, slot, value)
+                {
+                    const item = card.querySelector(`[data-slot="${slot}"]`);
+                    if (value === null || value === undefined || value === '')
+                    {
+                        item.hidden = true;
+                        return item;
+                    }
+
+                    item.querySelector('dd').textContent = value;
+                    return item;
+                }
+
                 const infiniteScroller = new InfiniteScroller({
                     endpoint: '/api/v3/cases',
-                    params: {
-                        sort: 'created_at',
-                        order: 'desc'
-                    },
+                    params: { ...BASE_PARAMS },
                     target: document.getElementById('AllCasesContainer'),
                     pageSize: 8,
                     compact: false,
                     dataField: 'cases',
+                    emptyMessage: {{ "No cases match your search." | translate | json_encode | raw }},
 
                     renderItem: (caseItem) => {
-                        const caseDiv = document.createElement('div');
-                        caseDiv.classList.add('case-item', 'logical-box');
-                        caseDiv.style.marginBottom = '15px';
-                        caseDiv.style.padding = '15px';
+                        const card = CaseCardTemplate.content.firstElementChild.cloneNode(true);
+                        const caseUrl = `/cases/${encodeURIComponent(caseItem.id)}`;
 
-                        caseDiv.innerHTML = `
-                            <div class="case-header">
-                                <h3 class="case-title">
-                                    <a href="/cases/${caseItem.id}">
-                                        ${caseItem.title || 'Case #' + caseItem.id}
-                                    </a>
-                                </h3>
-                                <span class="case-status status-${caseItem.status.toLowerCase()}">
-                                    ${caseItem.status}
-                                </span>
-                                <span class="case-sensitivity sensitivity-${caseItem.sensitivity.toLowerCase()}">
-                                    ${caseItem.sensitivity}
-                                </span>
-                            </div>
-                            <div class="case-body">
-                                <p class="case-description">
-                                    ${caseItem.description  || 'No description available'}
-                                </p>
-                                <div class="case-meta">
-                                    <span class="case-date">
-                                        <strong>{{ 'created' | translate }}:</strong> ${new Date(caseItem.createdAt).toLocaleDateString()}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="case-actions">
-                                <a href="/cases/${caseItem.id}" class="btn-primary btn-small">
-                                    {{ 'view details' | translate }}
-                                </a>
-                            </div>
-                        `;
+                        // status drives the coloured edge, so open / staging / closed reads before anything else
+                        const status = CaseStatuses[String(caseItem.status ?? '').toLowerCase()];
+                        card.dataset.tone = status?.Tone ?? 'quiet';
 
-                        return caseDiv;
+                        // short reference: the first block of the id, full id on hover
+                        const reference = card.querySelector('[data-slot="reference"]');
+                        reference.textContent = '#' + String(caseItem.id).split('-')[0].toUpperCase();
+                        reference.title = String(caseItem.id);
+
+                        const badges = card.querySelector('[data-slot="badges"]');
+                        [
+                            buildCaseBadge(CaseStatuses, caseItem.status),
+                            buildCaseBadge(CaseSensitivities, caseItem.sensitivity),
+                        ].forEach(badge => badge && badges.appendChild(badge));
+
+                        const link = card.querySelector('[data-slot="link"]');
+                        link.href = caseUrl;
+                        if (caseItem.title)
+                        {
+                            link.textContent = caseItem.title;
+                        }
+                        else
+                        {
+                            link.textContent = {{ "Untitled case" | translate | json_encode | raw }};
+                            card.querySelector('[data-slot="title"]').classList.add('result-card__title--placeholder');
+                        }
+
+                        const description = card.querySelector('[data-slot="description"]');
+                        if (caseItem.description)
+                        {
+                            description.textContent = caseItem.description;
+                        }
+                        else
+                        {
+                            description.textContent = {{ "No description provided" | translate | json_encode | raw }};
+                            description.classList.add('result-card__description--empty');
+                        }
+
+                        setCaseMeta(card, 'created', Localisation.formatDate(caseItem.createdAt));
+
+                        // only worth showing when it says something the created date doesn't
+                        const updatedItem = setCaseMeta(
+                                card,
+                                'updated',
+                                caseItem.lastUpdatedAt && caseItem.lastUpdatedAt !== caseItem.createdAt
+                                        ? Localisation.formatRelativeTime(caseItem.lastUpdatedAt)
+                                        : null
+                        );
+                        if (!updatedItem.hidden)
+                        {
+                            updatedItem.title = Localisation.formatDate(caseItem.lastUpdatedAt, { dateStyle: 'long', timeStyle: 'short' });
+                        }
+
+                        setCaseMeta(card, 'clients', Array.isArray(caseItem.clients) ? caseItem.clients.length : null);
+                        setCaseMeta(card, 'workers', Array.isArray(caseItem.workers) ? caseItem.workers.length : null);
+
+                        return card;
                     },
                 });
 
-                document.getElementById('apply-filters').addEventListener('click', () => {
-                    const searchTerm = document.getElementById('CaseFilter-Search').value;
+                function applyCaseFilters()
+                {
+                    const searchTerm = document.getElementById('CaseFilter-Search').value.trim();
                     const status = document.getElementById('CaseFilter-Status').value;
 
-                    const newParams = {};
-                    if (searchTerm) {
+                    const newParams = { ...BASE_PARAMS };
+                    if (searchTerm)
+                    {
                         newParams.search = searchTerm;
                     }
-                    if (status) {
+                    if (status)
+                    {
                         newParams.status = status;
                     }
 
                     infiniteScroller.updateParams(newParams);
+                }
+
+                document.getElementById('apply-filters').addEventListener('click', applyCaseFilters);
+                document.getElementById('CaseFilter-Status').addEventListener('change', applyCaseFilters);
+                document.getElementById('CaseFilter-Search').addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter')
+                    {
+                        event.preventDefault();
+                        applyCaseFilters();
+                    }
                 });
             </script>
         </div>

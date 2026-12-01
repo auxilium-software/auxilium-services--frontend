@@ -180,10 +180,9 @@ class CaseManager extends BaseManager {
             return;
         }
 
-        const filteredUsers = this.users.filter(async user =>
-        {
+        const filteredUsers = this.users.filter(user => {
             const search = searchTerm.toLowerCase();
-            return user.fullName.toLowerCase().includes(search) || user.emailAddress.toLowerCase().includes(search) || await Localisation.translate("Unknown email address");
+            return user.fullName.toLowerCase().includes(search) || user.emailAddress.toLowerCase().includes(search);
         });
 
         if (filteredUsers.length === 0) {
@@ -417,6 +416,209 @@ class CaseManager extends BaseManager {
         }
         catch (error) {
             this.showError(await Localisation.translate('Failed to load case description'));
+        }
+    }
+
+    static CASE_STATUSES = ['Staging', 'Open', 'Closed', 'Archived'];
+    static CASE_SENSITIVITIES = ['Public', 'Internal', 'Confidential', 'Restricted'];
+
+    async modifyCoreProperties()
+    {
+        let caseData;
+        try
+        {
+            caseData = await this.makeRequest('GET', this.basePath);
+        }
+        catch (error)
+        {
+            this.showError(await Localisation.translate('Failed to load case details'));
+            return;
+        }
+
+        const original = {
+            title: caseData.title || '',
+            customReference: caseData.customReference || '',
+            status: caseData.status || '',
+            sensitivity: caseData.sensitivity || '',
+        };
+
+        const buildOptions = async (values) => {
+            const options = [];
+            for (const value of values)
+            {
+                options.push(`<option value="${value}">${this.escapeHtml(await Localisation.translate(value))}</option>`);
+            }
+            return options.join('');
+        };
+
+        const inputStyle = 'width: 100%; padding: 0.75em; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;';
+
+        const overlay = document.createElement('div');
+        overlay.className = 'ToDoCreatorModal-Overlay';
+
+        const modal = document.createElement('div');
+        modal.className = 'ToDoCreatorModal';
+
+        modal.innerHTML = `
+            <div class="ToDoCreatorModal-Header">
+                <h2>${await Localisation.translate('Edit Case Details')}</h2>
+                <p style="font-size: 0.9em; color: #666; margin-top: 0.5em;">
+                    ${await Localisation.translate('Update the core properties for this case.')}
+                </p>
+            </div>
+
+            <form id="modify-core-properties-form" class="ToDoCreatorModal-Body">
+                <div>
+                    <label for="case-title">
+                        ${await Localisation.translate('Title')} <span class="asterisk-hidden-text">(${await Localisation.translate('required')})</span>
+                    </label>
+                    <input type="text" id="case-title" required maxlength="255" style="${inputStyle}">
+                </div>
+
+                <div>
+                    <label for="case-custom-reference">
+                        ${await Localisation.translate('Custom Reference')}
+                    </label>
+                    <input type="text" id="case-custom-reference" maxlength="255" style="${inputStyle}">
+                </div>
+
+                <div>
+                    <label for="case-status">
+                        ${await Localisation.translate('Status')}
+                    </label>
+                    <select id="case-status" style="${inputStyle}">
+                        ${await buildOptions(CaseManager.CASE_STATUSES)}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="case-sensitivity">
+                        ${await Localisation.translate('Sensitivity')}
+                    </label>
+                    <select id="case-sensitivity" style="${inputStyle}">
+                        ${await buildOptions(CaseManager.CASE_SENSITIVITIES)}
+                    </select>
+                </div>
+
+                <div class="todo-modal-buttons">
+                    <button type="button" id="cancel-btn" class="button todo-cancel-btn">
+                        ${await Localisation.translate('Cancel')}
+                    </button>
+                    <button type="submit" id="save-btn" class="button todo-save-btn">
+                        ${await Localisation.translate('Save Changes')}
+                    </button>
+                </div>
+            </form>
+        `;
+
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+        this.modalElement = overlay;
+
+        // values are set through the DOM rather than interpolated, so quotes in titles can't break the markup
+        const titleInput = document.getElementById('case-title');
+        const referenceInput = document.getElementById('case-custom-reference');
+        const statusSelect = document.getElementById('case-status');
+        const sensitivitySelect = document.getElementById('case-sensitivity');
+
+        titleInput.value = original.title;
+        referenceInput.value = original.customReference;
+        statusSelect.value = original.status;
+        sensitivitySelect.value = original.sensitivity;
+
+        document.getElementById('cancel-btn').onclick = () => this.closeModal();
+        overlay.onclick = (e) => {
+            if (e.target === overlay) this.closeModal();
+        };
+
+        document.getElementById('modify-core-properties-form').onsubmit = async (e) => {
+            e.preventDefault();
+
+            const title = titleInput.value.trim();
+            if (!title)
+            {
+                this.showError(await Localisation.translate('Please enter a title'));
+                return;
+            }
+
+            // PATCH semantics: only send what actually changed
+            const changes = {};
+            if (title !== original.title) changes.title = title;
+            if (referenceInput.value.trim() !== original.customReference) changes.customReference = referenceInput.value.trim();
+            if (statusSelect.value && statusSelect.value !== original.status) changes.status = statusSelect.value;
+            if (sensitivitySelect.value && sensitivitySelect.value !== original.sensitivity) changes.sensitivity = sensitivitySelect.value;
+
+            if (Object.keys(changes).length === 0)
+            {
+                this.closeModal();
+                return;
+            }
+
+            const submitBtn = document.getElementById('save-btn');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = await Localisation.translate('Saving...');
+
+            try
+            {
+                await this.makeRequest('PATCH', this.basePath, changes);
+
+                this.showSuccess(await Localisation.translate('Case details updated successfully.'));
+                this.closeModal();
+
+                if (this.onSuccess) {
+                    this.onSuccess();
+                } else {
+                    setTimeout(() => window.location.reload(), 500);
+                }
+            }
+            catch (error)
+            {
+                this.showError(await Localisation.translate('Failed to update case details: {error_message}', {
+                    'error_message': error.message,
+                }));
+
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        };
+
+        titleInput.focus();
+    }
+
+    async setStatus(newStatus, confirmFirst = true)
+    {
+        if (!CaseManager.CASE_STATUSES.includes(newStatus))
+        {
+            this.showError(await Localisation.translate('Invalid case status: {status}', { 'status': newStatus }));
+            return false;
+        }
+
+        if (confirmFirst && !confirm(await Localisation.translate('Change the status of this case to {status}?', {
+            'status': await Localisation.translate(newStatus),
+        })))
+        {
+            return false;
+        }
+
+        try
+        {
+            await this.makeRequest('PATCH', this.basePath, { status: newStatus });
+            this.showSuccess(await Localisation.translate('Case status updated.'));
+
+            if (this.onSuccess) {
+                this.onSuccess();
+            } else {
+                setTimeout(() => window.location.reload(), 500);
+            }
+            return true;
+        }
+        catch (error)
+        {
+            this.showError(await Localisation.translate('Failed to update case status: {error_message}', {
+                'error_message': error.message,
+            }));
+            return false;
         }
     }
 

@@ -73,4 +73,97 @@ class Localisation
 
         await Promise.all(promises);
     }
+
+    // ==================================================
+
+    static get locale()
+    {
+        return document.documentElement.lang || undefined;
+    }
+
+    static #toDate(value)
+    {
+        if (value === null || value === undefined || value === '')
+        {
+            return null;
+        }
+
+        const date = value instanceof Date ? value : new Date(value);
+        return isNaN(date.getTime()) ? null : date;
+    }
+
+    static formatDate(value, options = { day: 'numeric', month: 'short', year: 'numeric' })
+    {
+        const date = Localisation.#toDate(value);
+        if (date === null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return new Intl.DateTimeFormat(Localisation.locale, options).format(date);
+        }
+        catch
+        {
+            return date.toLocaleDateString(undefined, options);
+        }
+    }
+
+    static formatRelativeTime(value)
+    {
+        const date = Localisation.#toDate(value);
+        if (date === null)
+        {
+            return null;
+        }
+
+        let formatter;
+        try
+        {
+            formatter = new Intl.RelativeTimeFormat(Localisation.locale, { numeric: 'auto' });
+        }
+        catch
+        {
+            formatter = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+        }
+
+        const seconds = (date.getTime() - Date.now()) / 1000;
+        const units = [
+            ['year',   31536000],
+            ['month',  2592000],
+            ['week',   604800],
+            ['day',    86400],
+            ['hour',   3600],
+            ['minute', 60],
+        ];
+
+        for (const [unit, size] of units)
+        {
+            if (Math.abs(seconds) >= size)
+            {
+                return formatter.format(Math.round(seconds / size), unit);
+            }
+        }
+
+        return formatter.format(Math.round(seconds), 'second');
+    }
+
+    static languageName(code)
+    {
+        if (!code)
+        {
+            return null;
+        }
+
+        try
+        {
+            const language = String(code).split(/[-_]/)[0];
+            return new Intl.DisplayNames([Localisation.locale], { type: 'language' }).of(language) ?? code;
+        }
+        catch
+        {
+            return code;
+        }
+    }
 }

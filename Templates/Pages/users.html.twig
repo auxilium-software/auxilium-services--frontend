@@ -4,6 +4,18 @@
 
 {% block content %}
 
+    {% set UserRoles = [
+        { Key: "isAdmin",             Label: "Admin" | translate,               Tone: "brand" },
+        { Key: "isCaseWorkerManager", Label: "Case Worker Manager" | translate, Tone: "brand-alternate" },
+        { Key: "isCaseWorker",        Label: "Case Worker" | translate,         Tone: "outline" }
+    ] %}
+
+    {% set UserAccountFlags = [
+        { Key: "isLockedOut",     When: true,  Label: "Locked out" | translate,         Tone: "negative" },
+        { Key: "allowLogin",      When: false, Label: "Login disabled" | translate,     Tone: "negative" },
+        { Key: "isEmailVerified", When: false, Label: "Email not verified" | translate, Tone: "neutral" }
+    ] %}
+
     <div>
         <div class="inner-content">
             <div class="navigation-breadcrumb-container">
@@ -16,20 +28,72 @@
             <div class="separator"></div>
 
             <div class="filters-container logical-box" style="margin-bottom: 20px;">
-                <input type="text" id="UserFilter-Search" placeholder="{{ 'search users by name or email' | translate }}" class="search-input">
+                <input type="text" id="UserFilter-Search" placeholder="{{ 'search users by name or email' | translate }}" aria-label="{{ 'search users by name or email' | translate }}" class="search-input">
 
                 <button id="apply-filters" class="button">{{ 'apply filters' | translate }}</button>
             </div>
 
-            <div class="logical-box" id="AllUsersContainer">
+            <div class="logical-box result-card-collection result-card-collection--grid" id="AllUsersContainer">
                 {# users load here #}
             </div>
 
+            <template id="UserCardTemplate">
+                <article class="result-card result-card--user">
+                    <div class="result-card__main">
+                        <h3 class="result-card__title" data-slot="title">
+                            <a class="result-card__link" data-slot="link"></a>
+                        </h3>
+                        <p class="result-card__subtitle" data-slot="email"></p>
+                        <div class="result-card__badges" data-slot="badges"></div>
+                        <dl class="result-card__meta">
+                            <div class="result-card__meta-item" data-slot="joined">
+                                <span class="inline-icon-low-margin event-icon" aria-hidden="true"></span>
+                                <dt>{{ "Joined" | translate }}</dt>
+                                <dd></dd>
+                            </div>
+                            <div class="result-card__meta-item" data-slot="language">
+                                <span class="inline-icon-low-margin chat-icon" aria-hidden="true"></span>
+                                <dt>{{ "Language" | translate }}</dt>
+                                <dd></dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <span class="inline-icon-low-margin chevron-right-icon result-card__chevron" aria-hidden="true"></span>
+                </article>
+            </template>
+
             <script>
+                const UserRoles = {{ UserRoles | json_encode | raw }};
+                const UserAccountFlags = {{ UserAccountFlags | json_encode | raw }};
+                const UserCardTemplate = document.getElementById('UserCardTemplate');
+
                 const BASE_PARAMS = {
                     sort: 'createdAt',
                     order: 'desc',
                 };
+
+                function buildUserBadge(definition)
+                {
+                    const badge = document.createElement('span');
+                    badge.classList.add('result-badge');
+                    badge.dataset.tone = definition.Tone;
+                    badge.textContent = definition.Label;
+
+                    return badge;
+                }
+
+                function setUserMeta(card, slot, value)
+                {
+                    const item = card.querySelector(`[data-slot="${slot}"]`);
+                    if (value === null || value === undefined || value === '')
+                    {
+                        item.hidden = true;
+                        return item;
+                    }
+
+                    item.querySelector('dd').textContent = value;
+                    return item;
+                }
 
                 const infiniteScroller = new InfiniteScroller({
                     endpoint: '/api/v3/users',
@@ -38,44 +102,71 @@
                     pageSize: 8,
                     compact: false,
                     dataField: 'users',
+                    emptyMessage: {{ "No users match your search." | translate | json_encode | raw }},
 
                     renderItem: (userItem) => {
-                        const userDiv = document.createElement('div');
-                        userDiv.classList.add('user-item', 'logical-box');
-                        userDiv.style.marginBottom = '15px';
-                        userDiv.style.padding = '15px';
+                        const card = UserCardTemplate.content.firstElementChild.cloneNode(true);
 
-                        userDiv.innerHTML = `
-                            <div class="case-header">
-                                <h3 class="case-title">
-                                    <a href="/users/${userItem.id}">
-                                        ${userItem.fullName || 'User #' + userItem.id}
-                                    </a>
-                                </h3>
-                            </div>
-                            <div class="case-actions">
-                                <a href="/users/${userItem.id}" class="btn-primary btn-small">
-                                    {{ 'view details' | translate }}
-                                </a>
-                            </div>
-                        `;
+                        const roles = UserRoles.filter(role => userItem[role.Key] === true);
 
-                        return userDiv;
+
+                        const link = card.querySelector('[data-slot="link"]');
+                        link.href = `/users/${encodeURIComponent(userItem.id)}`;
+                        if (userItem.fullName)
+                        {
+                            link.textContent = userItem.fullName;
+                        }
+                        else
+                        {
+                            link.textContent = {{ "Unnamed user" | translate | json_encode | raw }};
+                            card.querySelector('[data-slot="title"]').classList.add('result-card__title--placeholder');
+                        }
+
+                        const email = card.querySelector('[data-slot="email"]');
+                        if (userItem.emailAddress)
+                        {
+                            email.textContent = userItem.emailAddress;
+                        }
+                        else
+                        {
+                            email.remove();
+                        }
+
+                        const badges = card.querySelector('[data-slot="badges"]');
+                        roles.forEach(role => badges.appendChild(buildUserBadge(role)));
+                        UserAccountFlags
+                                .filter(flag => userItem[flag.Key] === flag.When)
+                                .forEach(flag => badges.appendChild(buildUserBadge(flag)));
+
+                        setUserMeta(card, 'joined', Localisation.formatDate(userItem.createdAt));
+                        setUserMeta(card, 'language', Localisation.languageName(userItem.languagePreference));
+
+                        return card;
                     },
                 });
 
-                document.getElementById('apply-filters').addEventListener('click', () => {
+                function applyUserFilters()
+                {
                     const searchTerm = document.getElementById('UserFilter-Search').value.trim();
 
                     const newParams = { ...BASE_PARAMS };
-                    if (searchTerm) {
+                    if (searchTerm)
+                    {
                         newParams.search = searchTerm;
                     }
 
                     infiniteScroller.updateParams(newParams);
+                }
+
+                document.getElementById('apply-filters').addEventListener('click', applyUserFilters);
+                document.getElementById('UserFilter-Search').addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter')
+                    {
+                        event.preventDefault();
+                        applyUserFilters();
+                    }
                 });
             </script>
         </div>
     </div>
 {% endblock %}
-
