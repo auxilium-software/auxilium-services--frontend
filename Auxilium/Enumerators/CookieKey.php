@@ -9,7 +9,8 @@ enum CookieKey: string
 {
     case LANGUAGE = "language";
     case SESSION_KEY = "session_key";
-    case STYLE = "style";
+    case THEME = "theme";
+    case LARGE_FONTS = "large_fonts";
 
 
     case ACCESS_TOKEN = "access_token";

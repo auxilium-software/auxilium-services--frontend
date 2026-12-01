@@ -8,13 +8,13 @@
             <style>@import url("/Static/CSS/StandardWebPage.css");</style>
             <link rel="stylesheet" href="/Static/CSS/ThirdParty/Calendar.css">
             <style>@import url("/Static/CSS/Elements/Calendar.css");</style>
-            {% if "dark-mode" in head_asset_options %}
+            {% if _THEME_ == "dark-mode" %}
                 <link rel="{# shortcut #}icon" type="image/png" href="/Static/Images/Logos/{{ _LOGO_PATH_ }}" />
                 <style>@import url("/Static/CSS/Themes/DarkMode.css");</style>
             {% else %}
                 <link rel="{# shortcut #}icon" type="image/png" href="/Static/Images/Logos/{{ _LOGO_CONTRAST_PATH_ }}" />
             {% endif %}
-            {% if "large-fonts" in head_asset_options %}
+            {% if _USE_LARGE_FONTS_ %}
                 <style>@import url("/Static/CSS/Accessibility/LargeFonts.css");</style>
             {% endif %}
         {% endblock %}
@@ -194,6 +194,7 @@
                     {% else %}
                         <li><a href="/lang?switch=en-GB" lang="en-GB">Switch language to English (Newid iaith i'r Saesneg)</a></li>
                     {% endif %}
+
                     <li><a href="/style?switch=dark-mode">{{ "Toggle Dark Mode"|translate|ndsentence }}</a></li>
                     <li><a href="/style?switch=large-fonts">{{ "Toggle Large Fonts"|translate|ndsentence }}</a></li>
                 </ul>

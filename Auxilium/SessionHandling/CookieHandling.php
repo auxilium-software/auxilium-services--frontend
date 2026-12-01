@@ -85,7 +85,8 @@ final class CookieHandling
             CookieKey::SESSION_KEY      => (60 * 60 * 48),
 
             // 30 days
-            CookieKey::STYLE,
+            CookieKey::LARGE_FONTS,
+            CookieKey::THEME,
             CookieKey::LANGUAGE          => (60 * 60 * 24 * 30),
 
 
