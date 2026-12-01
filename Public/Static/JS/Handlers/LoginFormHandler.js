@@ -205,9 +205,21 @@ class LoginFormHandler
             'success'
         );
 
-        setTimeout(() => {
-            window.location.href = '/dashboard';
-        }, 50);
+        const caseController = new CaseController();
+        const allCases = await caseController.GetAllMyCases_DontDoThisLol();
+        console.log(allCases.length );
+        if(allCases.length === 1)
+        {
+            setTimeout(() => {
+                window.location.href = '/cases/' + allCases[0].id;
+            }, 50);
+        }
+        else
+        {
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 50);
+        }
     }
 
 
