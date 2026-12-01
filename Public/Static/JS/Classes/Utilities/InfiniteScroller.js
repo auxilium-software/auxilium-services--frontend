@@ -9,6 +9,7 @@ class InfiniteScroller
     #params;
     #compact;
     #renderFunction;
+    #emptyMessage;
     #totalItems = 0;
     #apiClient;
 
@@ -26,6 +27,7 @@ class InfiniteScroller
         this.pageSize = config.pageSize || 8;
         this.dataField = config.dataField;
         this.#compact = config.compact || false;
+        this.#emptyMessage = config.emptyMessage || null;
 
         this.#apiClient = new APIInteractions();
 
@@ -133,6 +135,11 @@ class InfiniteScroller
                 this.#totalItems++;
             });
 
+            if (this.#currentPage === 1 && items.length === 0 && this.#emptyMessage)
+            {
+                this.#showEmpty();
+            }
+
             if (items.length < this.pageSize)
             {
                 this.#hasMoreData = false;
@@ -218,6 +225,15 @@ class InfiniteScroller
             </div>
         `;
         this.#target.insertBefore(errorDiv, this.#loadingIndicator);
+    }
+
+    #showEmpty()
+    {
+        const emptyElement = document.createElement('p');
+        emptyElement.classList.add('result-empty');
+        emptyElement.setAttribute('role', 'status');
+        emptyElement.textContent = this.#emptyMessage;
+        this.#target.insertBefore(emptyElement, this.#loadingIndicator);
     }
 
     #clearRenderedItems()
