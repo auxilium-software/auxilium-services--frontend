@@ -218,13 +218,51 @@
                     </primaryLabel>
                 </component>
                 <component>
-                    <id>full_address</id>
-                    <type>LARGE_TEXT_FIELD</type>
-                    <rows>5</rows>
+                    <id>address_line_1</id>
+                    <type>TEXT_FIELD</type>
                     <required>true</required>
                     <primaryLabel>
-                        <translation xml:lang="en-GB">Full Address, County, and Postcode</translation>
-                        <translation xml:lang="cy-GB">Cyfeiriad Llawn, Sir a Chod Post</translation>
+                        <translation xml:lang="en-GB">Address Line 1</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>address_line_2</id>
+                    <type>TEXT_FIELD</type>
+                    <required>false</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Address Line 2</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>town</id>
+                    <type>TEXT_FIELD</type>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Town or City</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>county</id>
+                    <type>TEXT_FIELD</type>
+                    <required>false</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">County</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>postcode</id>
+                    <type>TEXT_FIELD</type>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Postcode</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>country</id>
+                    <type>TEXT_FIELD</type>
+                    <required>false</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Country</translation>
                     </primaryLabel>
                 </component>
             </components>
@@ -268,13 +306,51 @@
                     </primaryLabel>
                 </component>
                 <component>
-                    <id>full_address</id>
-                    <type>LARGE_TEXT_FIELD</type>
-                    <rows>5</rows>
+                    <id>address_line_1</id>
+                    <type>TEXT_FIELD</type>
                     <required>true</required>
                     <primaryLabel>
-                        <translation xml:lang="en-GB">Full Address, County, and Postcode</translation>
-                        <translation xml:lang="cy-GB">Cyfeiriad Llawn, Sir a Chod Post</translation>
+                        <translation xml:lang="en-GB">Address Line 1</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>address_line_2</id>
+                    <type>TEXT_FIELD</type>
+                    <required>false</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Address Line 2</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>town</id>
+                    <type>TEXT_FIELD</type>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Town or City</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>county</id>
+                    <type>TEXT_FIELD</type>
+                    <required>false</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">County</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>postcode</id>
+                    <type>TEXT_FIELD</type>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Postcode</translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>country</id>
+                    <type>TEXT_FIELD</type>
+                    <required>false</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Country</translation>
                     </primaryLabel>
                 </component>
             </components>
@@ -292,8 +368,8 @@
             </title>
             <renderIf>
                 and(
-                    equals($formData["data_processing_consent"],"CONSENT_GIVEN"),
-                    equals($formData["on_behalf_of"],"MYSELF")
+                equals($formData["data_processing_consent"],"CONSENT_GIVEN"),
+                equals($formData["on_behalf_of"],"MYSELF")
                 )
             </renderIf>
             <components>
@@ -371,11 +447,11 @@
             </description>
             <renderIf>
                 and(
-                    equals($formData["data_processing_consent"],"CONSENT_GIVEN"),
-                    or(
-                        equals($formData["on_behalf_of"],"SOMEONE_ELSE"),
-                        equals($formData["on_behalf_of"],"SOMEONE_ELSE_MANAGED")
-                    )
+                equals($formData["data_processing_consent"],"CONSENT_GIVEN"),
+                or(
+                equals($formData["on_behalf_of"],"SOMEONE_ELSE"),
+                equals($formData["on_behalf_of"],"SOMEONE_ELSE_MANAGED")
+                )
                 )
             </renderIf>
             <components>
@@ -699,7 +775,12 @@
                 <dataProcessingConsent>$formData["data_processing_consent"]</dataProcessingConsent>
                 <fullName>$formData["full_name"]</fullName>
                 <telephoneNumber>$formData["telephone_number"]</telephoneNumber>
-                <fullAddress>$formData["full_address"]</fullAddress>
+                <addressLine1>$formData["address_line_1"]</addressLine1>
+                <addressLine2>$formData["address_line_2"]</addressLine2>
+                <town>$formData["town"]</town>
+                <county>$formData["county"]</county>
+                <postcode>$formData["postcode"]</postcode>
+                <country>$formData["country"]</country>
                 <gender>$formData["gender"]</gender>
                 <ethnicGroup>$formData["ethnic_group"]</ethnicGroup>
                 <dateOfBirth>$formData["date_of_birth"]</dateOfBirth>
