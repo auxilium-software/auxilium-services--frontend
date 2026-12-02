@@ -188,6 +188,9 @@ class NewPropertyPopup
         return result;
     }
 
+    /**
+     * A "Group" dropdown for the subject's Additional Property Groups, with the preselected group chosen.
+     */
     async #createGroupPicker()
     {
         const groupController = AdditionalPropertyGroupController.FromResourcePath(this.#resourcePath);
@@ -663,7 +666,7 @@ class NewPropertyPopup
         {
             payload = {
                 // identity is the server-minted UUID now; originalName is just a display label.
-                // blank is allowed for enum refs — the API fills it from the canonical name.
+                // blank is allowed for enum refs - the API fills it from the canonical name.
                 originalName: this.#readTypedName(),
                 content: content,
                 contentType: contentType,
@@ -697,6 +700,7 @@ class NewPropertyPopup
         return nameInput ? nameInput.value.trim() : '';
     }
 
+    // the chosen group, or the preselected one when no dropdown was shown; null for "no group"
     #readGroupId()
     {
         const groupSelect = this.#innerContainer.querySelector('.property-group-select');

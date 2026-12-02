@@ -1,0 +1,358 @@
+
+.result-card-collection {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0 0 var(--padding-level-one) 0;
+}
+
+.result-card-collection--grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 95mm), 1fr));
+}
+
+/* the scroller drops its loading indicator, errors and empty message into the same container */
+.result-card-collection > .loading-indicator,
+.result-card-collection > .error-message,
+.result-card-collection > .result-empty {
+    grid-column: 1 / -1;
+}
+
+
+
+/* ==================================================
+ * CARD
+ * ================================================== */
+
+.result-card {
+    --result-card-tone: var(--result-card-hairline);
+    --result-card-muted: color-mix(in srgb, var(--foreground-color) 72%, var(--background-color));
+    --result-card-hairline: color-mix(in srgb, var(--foreground-color) 22%, var(--background-color));
+    /* dark brand colours vanish on a dark background, so brand-filled badges get an edge mixed toward the text colour */
+    --result-card-brand-edge: color-mix(in srgb, var(--brand-color) 60%, var(--foreground-color));
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    padding: 0.9rem 1rem 0.9rem 1.15rem;
+    box-sizing: border-box;
+    background-color: var(--background-color);
+    border: 0.1rem solid var(--result-card-hairline);
+    border-left: 0.35rem solid var(--result-card-tone);
+    transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.result-card div {
+    width: auto;
+    padding: 0;
+    overflow: visible;
+}
+
+.result-card[data-tone] {
+    border-left-color: var(--result-card-tone);
+}
+
+.result-card[data-tone="positive"] { --result-card-tone: var(--positive-badge-color); }
+.result-card[data-tone="neutral"]  { --result-card-tone: var(--neutral-badge-color); }
+.result-card[data-tone="negative"] { --result-card-tone: var(--negative-badge-color); }
+
+.result-card:hover {
+    border-color: var(--foreground-color-outlines);
+    background-color: color-mix(in srgb, var(--foreground-color) 3%, var(--background-color));
+    box-shadow: 0 0.2rem 0.7rem -0.3rem rgba(0, 0, 0, 0.35);
+}
+
+.result-card[data-tone]:hover {
+    border-left-color: var(--result-card-tone);
+}
+
+.result-card:focus-within {
+    outline: var(--outline-width) solid var(--brand-color-ui-highlight);
+    outline-offset: 0.15rem;
+}
+
+.result-card__main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+
+
+/* ==================================================
+ * TITLE & LINK
+ * ================================================== */
+
+.result-card__title {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.result-card__link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.result-card__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.result-card__link:hover,
+.result-card__link:focus {
+    outline: none;
+}
+
+.result-card:hover .result-card__link,
+.result-card__link:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, 0.08em);
+    text-underline-offset: 0.15em;
+}
+
+.result-card__title--placeholder {
+    font-style: italic;
+    color: var(--result-card-muted);
+}
+
+
+
+/* ==================================================
+ * EYEBROW, SUBTITLE & DESCRIPTION
+ * ================================================== */
+
+.result-card__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    margin: 0 0 0.35rem 0;
+}
+
+.result-card__reference {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    color: var(--result-card-muted);
+}
+
+.result-card__subtitle {
+    margin: 0.15rem 0 0 0;
+    font-size: 0.85rem;
+    color: var(--result-card-muted);
+    overflow-wrap: anywhere;
+}
+
+.result-card__description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    margin: 0.35rem 0 0 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--result-card-muted);
+}
+
+.result-card__description--empty {
+    font-style: italic;
+}
+
+
+
+/* ==================================================
+ * BADGES
+ * ================================================== */
+
+.result-card__badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.result-card__main > .result-card__badges {
+    display: flex;
+    margin: 0.5rem 0 0 0;
+}
+
+.result-card__badges:empty {
+    display: none;
+}
+
+.result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.1em 0.65em;
+    border: 0.1rem solid transparent;
+    border-radius: 1rem;
+    font-size: 0.72rem;
+    font-weight: bold;
+    line-height: 1.4;
+    white-space: nowrap;
+    background-color: transparent;
+    color: var(--foreground-color);
+}
+
+.result-badge[data-tone="positive"] {
+    background-color: var(--positive-badge-color);
+    color: var(--positive-badge-color-contrast);
+}
+.result-badge[data-tone="neutral"] {
+    background-color: var(--neutral-badge-color);
+    color: var(--neutral-badge-color-contrast);
+}
+.result-badge[data-tone="negative"] {
+    background-color: var(--negative-badge-color);
+    color: var(--negative-badge-color-contrast);
+}
+.result-badge[data-tone="brand"] {
+    background-color: var(--brand-color);
+    border-color: var(--result-card-brand-edge);
+    color: var(--brand-color-contrast);
+}
+.result-badge[data-tone="brand-alternate"] {
+    background-color: var(--brand-color-alternate);
+    border-color: var(--result-card-brand-edge);
+    color: var(--brand-color-alternate-contrast);
+}
+.result-badge[data-tone="outline"] {
+    border-color: currentColor;
+}
+.result-badge[data-tone="quiet"] {
+    border-color: var(--result-card-hairline);
+    color: var(--result-card-muted);
+}
+
+.result-badge > .inline-icon {
+    width: 1.1em;
+    height: 1.1em;
+    margin-left: -0.2em;
+    background-size: 1.1em;
+}
+
+
+
+/* ==================================================
+ * META
+ * ================================================== */
+
+.result-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.25rem;
+    width: auto;
+    margin: 0.7rem 0 0 0;
+    padding: 0;
+    font-size: 0.8rem;
+}
+
+.result-card__meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+}
+
+.result-card__meta-item[hidden] {
+    display: none;
+}
+
+.result-card__meta-item > .inline-icon-low-margin {
+    width: 1.2em;
+    height: 1.2em;
+    background-size: 1.2em;
+    opacity: 0.75;
+}
+
+.result-card__meta dt,
+.result-card__meta dd {
+    display: inline;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    vertical-align: baseline;
+}
+
+.result-card__meta dt {
+    color: var(--result-card-muted);
+    font-weight: normal;
+}
+
+.result-card__meta dd {
+    font-weight: bold;
+}
+
+
+
+.result-card--user {
+    align-items: flex-start;
+    border-left-width: 0.1rem;
+}
+
+
+
+/* ==================================================
+ * CHEVRON
+ * ================================================== */
+
+.result-card__chevron {
+    flex: none;
+    align-self: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    background-size: 1.4rem;
+    opacity: 0.45;
+    transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.result-card:hover .result-card__chevron,
+.result-card:focus-within .result-card__chevron {
+    opacity: 1;
+    transform: translateX(0.2rem);
+}
+
+
+
+/* ==================================================
+ * EMPTY STATE
+ * ================================================== */
+
+.result-empty {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    border: 0.1rem dashed color-mix(in srgb, var(--foreground-color) 30%, var(--background-color));
+    text-align: center;
+    color: color-mix(in srgb, var(--foreground-color) 72%, var(--background-color));
+}
+
+
+
+/* ==================================================
+ * SMALL SCREENS & MOTION
+ * ================================================== */
+
+@media only screen and (max-width: 128mm) {
+    .result-card {
+        gap: 0.75rem;
+        padding: 0.8rem 0.8rem 0.8rem 0.9rem;
+    }
+
+    .result-card__chevron {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .result-card,
+    .result-card__chevron {
+        transition: none;
+    }
+
+    .result-card:hover .result-card__chevron,
+    .result-card:focus-within .result-card__chevron {
+        transform: none;
+    }
+}
