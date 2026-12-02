@@ -133,8 +133,8 @@
             </description>
             <renderIf>
                 or(
-                equals($formData["on_behalf_of"],"SOMEONE_ELSE"),
-                equals($formData["on_behalf_of"],"SOMEONE_ELSE_MANAGED")
+                    equals($formData["on_behalf_of"],"SOMEONE_ELSE"),
+                    equals($formData["on_behalf_of"],"SOMEONE_ELSE_MANAGED")
                 )
             </renderIf>
             <components>
@@ -368,8 +368,8 @@
             </title>
             <renderIf>
                 and(
-                equals($formData["data_processing_consent"],"CONSENT_GIVEN"),
-                equals($formData["on_behalf_of"],"MYSELF")
+                    equals($formData["data_processing_consent"],"CONSENT_GIVEN"),
+                    equals($formData["on_behalf_of"],"MYSELF")
                 )
             </renderIf>
             <components>
@@ -447,11 +447,11 @@
             </description>
             <renderIf>
                 and(
-                equals($formData["data_processing_consent"],"CONSENT_GIVEN"),
-                or(
-                equals($formData["on_behalf_of"],"SOMEONE_ELSE"),
-                equals($formData["on_behalf_of"],"SOMEONE_ELSE_MANAGED")
-                )
+                    equals($formData["data_processing_consent"],"CONSENT_GIVEN"),
+                    or(
+                        equals($formData["on_behalf_of"],"SOMEONE_ELSE"),
+                        equals($formData["on_behalf_of"],"SOMEONE_ELSE_MANAGED")
+                    )
                 )
             </renderIf>
             <components>
