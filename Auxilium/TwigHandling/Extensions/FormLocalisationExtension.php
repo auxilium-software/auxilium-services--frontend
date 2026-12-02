@@ -8,7 +8,7 @@ use Twig\TwigFilter;
 
 final class FormLocalisationExtension extends AbstractExtension
 {
-    private const XML_NS = 'http://www.w3.org/XML/1998/namespace';
+    private const string XML_NS = 'http://www.w3.org/XML/1998/namespace';
 
     /**
      * @var callable():string
@@ -17,10 +17,6 @@ final class FormLocalisationExtension extends AbstractExtension
 
     private string $defaultLocale;
 
-    /**
-     * @param callable():string $localeResolver Returns the current request locale, e.g. 'cy' or 'en-GB'.
-     * @param string            $defaultLocale  Used when nothing in the fallback chain matches.
-     */
     public function __construct(callable $localeResolver, string $defaultLocale = 'en-GB')
     {
         $this->localeResolver = $localeResolver;
@@ -34,132 +30,117 @@ final class FormLocalisationExtension extends AbstractExtension
         ];
     }
 
-    /**
-     * @param mixed       $node   A .aux3form field (SimpleXMLElement or array) holding <translation> children, or a plain string.
-     * @param string|null $locale Override the active locale for this call.
-     */
     public function localise(mixed $node, ?string $locale = null): string
     {
-        // plain text: an un-migrated field, or already-resolved text. pass through.
-        if (is_scalar($node))
-        {
-            return (string) $node;
-        }
-        if ($node === null)
+        if($node === null)
         {
             return '';
         }
 
+        // plain text: an un-migrated field, or already-resolved text (including user-entered answers on the review page).
+        // pass through untouched - user line breaks matter.
+        if(is_scalar($node))
+        {
+            return (string)$node;
+        }
+
         $translations = $this->extractTranslations($node);
 
-        // no <translation> children found.
-        // treat the node's own text as the value, so the filter is safe to apply to specs that haven't been migrated yet.
-        if ($translations === [])
+        // no <translation> children: treat the node's own text as the value (or nothing, for an empty element)
+        if($translations === [])
         {
-            return is_object($node) ? trim((string) $node) : '';
+            return $node instanceof SimpleXMLElement ? self::tidyWhitespace((string)$node) : '';
         }
 
         $locale = $locale ?? ($this->localeResolver)();
 
-        return $this->pick($translations, (string) $locale);
+        return $this->pick($translations, (string)$locale);
     }
 
-    /**
-     * @return array<string,string> normalised-langtag => text
-     */
-    private function extractTranslations($node): array
+    private function extractTranslations(mixed $node): array
     {
         $out = [];
 
-        if ($node instanceof SimpleXMLElement)
+        if($node instanceof SimpleXMLElement)
         {
-            foreach ($node->translation as $translation)
+            foreach($node->translation as $translation)
             {
                 $attrs = $translation->attributes(self::XML_NS);
-                $lang = $attrs !== null ? trim((string) $attrs->lang) : '';
-
-                if ($lang === '')
-                {
-                    $lang = $this->defaultLocale;
-                }
-
-                $out[$this->normalise($lang)] = trim((string) $translation);
+                $this->addTranslation($out, (string)$attrs?->lang, (string)$translation);
             }
-
             return $out;
         }
 
-        if (is_array($node))
+        if(!is_array($node) || !isset($node['translation']))
         {
-            $items = $node['translation'] ?? $node;
+            return $out;
+        }
 
-            // a single <translation> may have decoded to one assoc array rather than a list of them - wrap it so the loop below is uniform
-            if (isset($items['@attributes']) || isset($items['#text']) || isset($items['value']))
+        $items = $node['translation'];
+
+        // a lone translation that hasn't been wrapped in a list
+        if(is_array($items) && !array_is_list($items))
+        {
+            $items = [$items];
+        }
+
+        foreach((array)$items as $item)
+        {
+            if(is_array($item))
             {
-                $items = [$items];
+                $this->addTranslation($out, (string)($item['lang'] ?? ''), (string)($item['#text'] ?? ''));
             }
-
-            foreach ((array) $items as $item)
+            elseif(is_scalar($item))
             {
-                if (is_array($item))
-                {
-                    // being a tad unnecessary here, but just checking for possibilities
-                    $lang = $item['@attributes']['lang']
-                        ?? $item['@xml:lang']
-                        ?? $item['xml:lang']
-                        ?? $item['lang']
-                        ?? $this->defaultLocale;
-                    $text = $item['#text'] ?? $item['value'] ?? '';
-                }
-                else
-                {
-                    $lang = $this->defaultLocale;
-                    $text = (string) $item;
-                }
-
-                $out[$this->normalise((string) $lang)] = trim((string) $text);
+                // no language information at all - assume the source language
+                $this->addTranslation($out, '', (string)$item);
             }
         }
 
         return $out;
     }
 
+    private function addTranslation(array &$out, string $lang, string $text): void
+    {
+        $text = self::tidyWhitespace($text);
+        if($text === '')
+        {
+            // an untranslated placeholder - skip it so the fallback chain kicks in
+            return;
+        }
+
+        $lang = trim($lang) === '' ? $this->defaultLocale : $lang;
+        $key = $this->normalise($lang);
+
+        // first one wins if a language is (wrongly) given twice
+        $out[$key] ??= $text;
+    }
+
     private function pick(array $translations, string $locale): string
     {
-        foreach ($this->candidates($locale) as $candidate)
+        foreach($this->candidates($locale) as $candidate)
         {
-            if (isset($translations[$candidate]))
+            if(isset($translations[$candidate]))
             {
                 return $translations[$candidate];
             }
         }
 
-        // configured default, then whatever is first as a last resort
-        // just so text is never blank just because the active locale is missing
+        // configured default, then whatever is first as a last resort, just so text is never blank just because the active locale is missing
         $default = $this->normalise($this->defaultLocale);
-        if (isset($translations[$default]))
-        {
-            return $translations[$default];
-        }
-
-        return $translations === [] ? '' : (string) reset($translations);
+        return $translations[$default] ?? (string)reset($translations);
     }
 
-    /**
-     * Build the lookup order for a locale, e.g. 'cy-GB' -> ['cy-gb', 'cy'].
-     *
-     * @return list<string>
-     */
     private function candidates(string $locale): array
     {
         $locale = $this->normalise($locale);
-        if ($locale === '')
+        if($locale === '')
         {
             return [];
         }
 
         $candidates = [$locale];
-        if (str_contains($locale, '-'))
+        if(str_contains($locale, '-'))
         {
             $candidates[] = explode('-', $locale)[0];
         }
@@ -167,12 +148,23 @@ final class FormLocalisationExtension extends AbstractExtension
         return $candidates;
     }
 
-    /**
-     * lowercase + hyphenate so "en_GB", "en-GB" and "en-gb" all match.
-     * BCP 47 tags are case-insensitive whereas xml element/attribute values are not
-     */
-    private function normalise(string $langtag): string
+    private function normalise(string $languageTag): string
     {
-        return strtolower(str_replace('_', '-', trim($langtag)));
+        return $languageTag
+                |> trim(...)
+                |> (static fn($x) => str_replace('_', '-', $x))
+                |> strtolower(...);
+    }
+
+    private static function tidyWhitespace(string $text): string
+    {
+        $paragraphs = preg_split('/\R[ \t]*\R\s*/u', trim($text)) ?: [];
+
+        $paragraphs = array_map(
+            static fn(string $p): string => trim(preg_replace('/\s+/u', ' ', $p) ?? $p),
+            $paragraphs
+        );
+
+        return implode("\n\n", array_filter($paragraphs, static fn(string $p): bool => $p !== ''));
     }
 }
