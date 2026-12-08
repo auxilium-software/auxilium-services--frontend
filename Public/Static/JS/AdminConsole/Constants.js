@@ -33,13 +33,14 @@ const MetricFmt = {
     },
 };
 
+// portal tokens, resolved to real colours by AdminChart.cssColour() when a chart is drawn
 const METRIC_PALETTE = [
-    '#3168d5',
-    '#d9534f',
-    '#5cb85c',
-    '#f0ad4e',
-    '#8e44ad',
-    '#16a085',
+    'color-mix(in srgb, var(--brand-color) 60%, var(--foreground-color))',
+    'var(--negative-badge-color)',
+    'var(--positive-badge-color)',
+    'var(--neutral-badge-color)',
+    'var(--information-color)',
+    'var(--brand-color-ui-highlight)',
 ];
 
 

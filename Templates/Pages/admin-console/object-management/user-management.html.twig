@@ -1,17 +1,17 @@
 {% extends '/Bases/AdminConsole.html.twig' %}
 
-{% block content %}
+{% block admin_content %}
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph-duotone ph-users"></i> {{ "User Overview"|translate }}
-            <span class="page-title__sub">{{ "Manage all registered accounts"|translate }}</span>
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon group-icon" aria-hidden="true"></span> {{ "User Overview"|translate }}</h1>
+            <p class="page-title__sub">{{ "Manage all registered accounts"|translate }}</p>
         </div>
         <div class="page-title__actions">
             <button class="form-btn form-btn--primary" onclick="document.getElementById('addUserDialog').style.display='block'">
-                <i class="ph-duotone ph-user-plus"></i> {{ "Add New User"|translate }}
+                <span class="inline-icon group-add-icon" aria-hidden="true"></span> {{ "Add New User"|translate }}
             </button>
             <button class="form-btn">
-                <i class="ph-duotone ph-export"></i> {{ "Export Options"|translate }}
+                <span class="inline-icon upload-icon" aria-hidden="true"></span> {{ "Export Options"|translate }}
             </button>
         </div>
     </div>
@@ -79,7 +79,7 @@
         <div class="toolbar__group">
             <span class="toolbar__label">{{ "Search"|translate }}:</span>
             <input type="text" class="form-input form-input--search" placeholder="{{ "Name, email, telephone or postcode..."|translate }}" id="userSearch">
-            <button class="form-btn" onclick="filterUsers()"><i class="ph-duotone ph-magnifying-glass"></i> {{ "Find"|translate }}</button>
+            <button class="form-btn" onclick="filterUsers()"><span class="inline-icon search-icon" aria-hidden="true"></span> {{ "Find"|translate }}</button>
         </div>
 
         <div class="toolbar__separator"></div>
@@ -117,18 +117,18 @@
         <table class="admin-table" id="usersTable">
             <caption>{{ "Paginated Users (50 per page)"|translate }}</caption>
             <thead>
-                <tr>
-                    {# <th class="cell-checkbox"><input type="checkbox" id="selectAll"></th>  #}
-                    <th class="is-sortable" data-sort="fullname">{{ "User"|translate }}</th>
-                    <th class="is-sortable is-sorted-desc" data-sort="createdat">{{ "Created At"|translate }}</th>
-                    <th>{{ "Created By"|translate }}</th>
-                    <th>{{ "Telephone"|translate }}</th>
-                    <th>{{ "Date of Birth"|translate }}</th>
-                    <th>{{ "Language"|translate }}</th>
-                    <th>{{ "Email Verified?"|translate }}</th>
-                    <th>{{ "Allow Login?"|translate }}</th>
-                    <th>{{ "Controls"|translate }}</th>
-                </tr>
+            <tr>
+                {# <th class="cell-checkbox"><input type="checkbox" id="selectAll"></th>  #}
+                <th class="is-sortable" data-sort="fullname">{{ "User"|translate }}</th>
+                <th class="is-sortable is-sorted-desc" data-sort="createdat">{{ "Created At"|translate }}</th>
+                <th>{{ "Created By"|translate }}</th>
+                <th>{{ "Telephone"|translate }}</th>
+                <th>{{ "Date of Birth"|translate }}</th>
+                <th>{{ "Language"|translate }}</th>
+                <th>{{ "Email Verified?"|translate }}</th>
+                <th>{{ "Allow Login?"|translate }}</th>
+                <th>{{ "Controls"|translate }}</th>
+            </tr>
             </thead>
             <tbody id="AllUsersTableBody">
             </tbody>
@@ -151,12 +151,12 @@
         </div>
     </div>
 
-    <div id="addUserDialog" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:400px;">
+    <div id="addUserDialog" class="confirm-overlay" style="display:none; z-index:2000;">
+        <div class="confirm-dialog" style="width:25rem;">
             <div class="panel">
                 <div class="panel__header">
-                    <i class="ph-duotone ph-user-plus"></i> {{ "Add New User"|translate }}
-                    <button class="chart-container__header-btn" onclick="document.getElementById('addUserDialog').style.display='none'"><i class="ph-duotone ph-x"></i></button>
+                    <span class="inline-icon group-add-icon" aria-hidden="true"></span> {{ "Add New User"|translate }}
+                    <button class="chart-container__header-btn" onclick="document.getElementById('addUserDialog').style.display='none'"><span class="inline-icon close-icon" aria-hidden="true"></span></button>
                 </div>
                 <div class="panel__body">
                     <div class="detail-list" style="grid-template-columns: 100px 1fr;">
@@ -177,7 +177,7 @@
                 </div>
                 <div class="panel__footer" style="display:flex; justify-content:flex-end; gap:6px;">
                     <button class="form-btn" onclick="document.getElementById('addUserDialog').style.display='none'">{{ "Cancel"|translate }}</button>
-                    <button class="form-btn form-btn--primary" onclick="createUser()"><i class="ph-duotone ph-floppy-disk"></i> {{ "Create User"|translate }}</button>
+                    <button class="form-btn form-btn--primary" onclick="createUser()"><span class="inline-icon save-icon" aria-hidden="true"></span> {{ "Create User"|translate }}</button>
                 </div>
             </div>
         </div>
@@ -207,42 +207,42 @@
         // ====================================================================================================
         function initLineChart(data) {
             AdminChart.line('lineChart1',
-                data.labels,
-                [{
-                    label: '{{ "Total Users"|translate }}',
-                    data: data.values,
-                    fill: true,
-                    tension: 0.3,
-                    pointRadius: 4,
-                    pointHoverRadius: 6,
-                }],
-                {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { precision: 0 },
+                    data.labels,
+                    [{
+                        label: '{{ "Total Users"|translate }}',
+                        data: data.values,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                    }],
+                    {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
                         },
-                    },
-                }
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0 },
+                            },
+                        },
+                    }
             );
         }
 
         function initPieChart(data) {
             AdminChart.doughnut('pieChart',
-                data.labels,
-                data.values,
-                {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'right' },
-                    },
-                }
+                    data.labels,
+                    data.values,
+                    {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right' },
+                        },
+                    }
             );
         }
 
@@ -324,8 +324,8 @@
             }, 0);
 
             document.getElementById('lineChartFooter').innerHTML =
-                '<span>' + newUsers.toLocaleString() + ' {{ "new users"|translate }} ' + periodLabels[period] + '</span>' +
-                '<span>{{ "Last updated"|translate }}: ' + new Date(stats.generatedAt).toLocaleTimeString() + '</span>';
+                    '<span>' + newUsers.toLocaleString() + ' {{ "new users"|translate }} ' + periodLabels[period] + '</span>' +
+                    '<span>{{ "Last updated"|translate }}: ' + new Date(stats.generatedAt).toLocaleTimeString() + '</span>';
         }
 
         async function loadPieChartData()
@@ -344,8 +344,8 @@
             }, 0);
 
             document.getElementById('pieChartFooter').innerHTML =
-                '<span>' + stats.languageDistribution.length + ' {{ "languages"|translate }}</span>' +
-                '<span>' + total.toLocaleString() + ' {{ "users total"|translate }}</span>';
+                    '<span>' + stats.languageDistribution.length + ' {{ "languages"|translate }}</span>' +
+                    '<span>' + total.toLocaleString() + ' {{ "users total"|translate }}</span>';
         }
 
 
@@ -516,7 +516,7 @@
                 const d = new Date(dateStr);
                 if (isNaN(d.getTime())) return dateStr;
                 return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-                    + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+                        + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
             }
             catch (e)
             {
@@ -556,9 +556,7 @@
                 const emptyRow = document.createElement('tr');
                 const emptyCell = document.createElement('td');
                 emptyCell.colSpan = 9;
-                emptyCell.style.textAlign = 'center';
-                emptyCell.style.padding = '20px';
-                emptyCell.style.color = '#666';
+                emptyCell.className = 'empty-state';
                 emptyCell.textContent = '{{ "No users found matching your criteria."|translate }}';
                 emptyRow.appendChild(emptyCell);
                 allUsersTableBody.appendChild(emptyRow);
@@ -581,13 +579,13 @@
                 // user cell (avatar + name + email + role badge)
                 const userCell = document.createElement('td');
                 userCell.innerHTML =
-                    '<div class="user-cell">' +
-                    '<div class="' + getAvatarClass(user) + '">' + getInitial(user.fullName) + '</div>' +
-                    '<div class="user-cell__info">' +
-                    '<span class="user-cell__name">' + escapeHtml(user.fullName || '-') + ' ' + getRoleBadges(user) + '</span>' +
-                    '<span class="user-cell__email">' + escapeHtml(user.emailAddress || '-') + '</span>' +
-                    '</div>' +
-                    '</div>';
+                        '<div class="user-cell">' +
+                        '<div class="' + getAvatarClass(user) + '">' + getInitial(user.fullName) + '</div>' +
+                        '<div class="user-cell__info">' +
+                        '<span class="user-cell__name">' + escapeHtml(user.fullName || '-') + ' ' + getRoleBadges(user) + '</span>' +
+                        '<span class="user-cell__email">' + escapeHtml(user.emailAddress || '-') + '</span>' +
+                        '</div>' +
+                        '</div>';
                 row.appendChild(userCell);
 
                 // created At
@@ -635,7 +633,7 @@
                 // controls
                 const controlsCell = document.createElement('td');
                 controlsCell.className = 'cell-actions';
-                controlsCell.innerHTML = '<button class="form-btn form-btn--sm" onclick="viewUser(\'' + escapeHtml(user.id) + '\')"><i class="ph-duotone ph-user"></i> {{ "View"|translate }}</button>';
+                controlsCell.innerHTML = '<button class="form-btn form-btn--sm" onclick="viewUser(\'' + escapeHtml(user.id) + '\')"><span class="inline-icon account-box-icon" aria-hidden="true"></span> {{ "View"|translate }}</button>';
                 row.appendChild(controlsCell);
 
                 allUsersTableBody.appendChild(row);
@@ -648,12 +646,12 @@
                 const start = ((currentPage - 1) * pageSize) + 1;
                 const end = Math.min(currentPage * pageSize, totalRecords);
                 resultCount.textContent = await Localisation.translate(
-                    "Showing {start}-{end} of {totalRecords}",
-                    {
-                        "{start}": start,
-                        "{end}": end,
-                        "{totalRecords}": totalRecords
-                    }
+                        "Showing {start}-{end} of {totalRecords}",
+                        {
+                            "{start}": start,
+                            "{end}": end,
+                            "{totalRecords}": totalRecords
+                        }
                 );
             }
         }
@@ -679,17 +677,17 @@
             info.className = 'pagination__info';
             info.style.marginLeft = 'auto';
             info.textContent = await Localisation.translate(
-                "Page {currentPage} of {totalPages} ({totalRecords} total records)",
-                {
-                    "{currentPage}": currentPage,
-                    "{totalPages}": totalPages,
-                    "{totalRecords}": totalRecords
-                }
+                    "Page {currentPage} of {totalPages} ({totalRecords} total records)",
+                    {
+                        "{currentPage}": currentPage,
+                        "{totalPages}": totalPages,
+                        "{totalRecords}": totalRecords
+                    }
             );
             paginationContainer.appendChild(info);
 
-            addPageBtn('<i class="ph-duotone ph-rewind"></i> {{ "First"|translate }}', 1, currentPage === 1);
-            addPageBtn('<i class="ph-duotone ph-skip-back"></i> {{ "Prev"|translate }}', currentPage - 1, currentPage === 1);
+            addPageBtn('<span class="inline-icon chevron-right-icon admin-icon-flip" aria-hidden="true"></span> {{ "First"|translate }}', 1, currentPage === 1);
+            addPageBtn('<span class="inline-icon chevron-right-icon admin-icon-flip" aria-hidden="true"></span> {{ "Prev"|translate }}', currentPage - 1, currentPage === 1);
 
             const startPage = Math.max(1, currentPage - 2);
             const endPage = Math.min(totalPages, startPage + 4);
@@ -719,8 +717,8 @@
                 addPageBtn(totalPages, totalPages, false);
             }
 
-            addPageBtn('{{ "Next"|translate }} <i class="ph-duotone ph-skip-forward"></i>', currentPage + 1, currentPage === totalPages);
-            addPageBtn('{{ "Last"|translate }} <i class="ph-duotone ph-fast-forward"></i>', totalPages, currentPage === totalPages);
+            addPageBtn('{{ "Next"|translate }} <span class="inline-icon chevron-right-icon" aria-hidden="true"></span>', currentPage + 1, currentPage === totalPages);
+            addPageBtn('{{ "Last"|translate }} <span class="inline-icon chevron-right-icon" aria-hidden="true"></span>', totalPages, currentPage === totalPages);
         }
 
         function addPageBtn(label, page, disabled)
@@ -767,14 +765,14 @@
             document.getElementById('addUserDialog').style.display = 'none';
 
             const totpCode = prompt(
-                "{{ "Please enter your TOTP code"|translate }}"
+                    "{{ "Please enter your TOTP code"|translate }}"
             )
 
             const response = await userController.CreateUser(
-                document.getElementById('newUserName').value,
-                document.getElementById('newUserEmail').value,
-                document.getElementById('newUserLanguage').value,
-                totpCode,
+                    document.getElementById('newUserName').value,
+                    document.getElementById('newUserEmail').value,
+                    document.getElementById('newUserLanguage').value,
+                    totpCode,
             );
             if(response !== false)
             {

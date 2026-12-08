@@ -4,13 +4,21 @@ namespace Auxilium\Utilities;
 
 final class AdminConsoleUtilities
 {
+    private const string CONSOLE_ROOT = '/admin-console';
+
     public static function GrabVariablesToPassIntoTwig(): array
     {
         $navigationTree = ConfigurationUtilities::GetAdminConsoleNavigationTree();
         $currentUri = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
 
-        // annotate each node with 'Active' (exact match or has an active descendant)
-        self::annotateActiveState($navigationTree, $currentUri);
+        // the current item is the one whose href is the longest path-prefix of the current URI,
+        // so virtual pages (e.g. a single user under user management) still light up their parent link
+        $hrefMap = [];
+        self::collectHrefs($navigationTree, $hrefMap);
+        $currentHref = self::findDeepestMatchingHref(array_keys($hrefMap), $currentUri);
+
+        // annotate each node with 'Current' (it is the current page) and 'Active' (it or a descendant is)
+        self::annotateActiveState($navigationTree, $currentHref);
 
         // build breadcrumbs from all items whose href is a path-prefix of the current URI
         $breadcrumbs = self::buildBreadcrumbs($navigationTree, $currentUri);
@@ -22,25 +30,58 @@ final class AdminConsoleUtilities
         ];
     }
 
-    private static function annotateActiveState(array &$items, string $currentUri): bool
+    private static function findDeepestMatchingHref(array $normalisedHrefs, string $currentUri): ?string
+    {
+        $bestMatch = null;
+        $bestLength = -1;
+
+        foreach ($normalisedHrefs as $normalisedHref)
+        {
+            // the console root (dashboard) prefixes every page, so it only counts on an exact match
+            $allowPrefix = $normalisedHref !== self::CONSOLE_ROOT;
+
+            $length = strlen($normalisedHref);
+            if (
+                $length > $bestLength &&
+                ($normalisedHref === $currentUri || ($allowPrefix && str_starts_with($currentUri, $normalisedHref . '/')))
+            )
+            {
+                $bestMatch = $normalisedHref;
+                $bestLength = $length;
+            }
+        }
+
+        return $bestMatch;
+    }
+
+    private static function annotateActiveState(array &$items, ?string $currentHref): bool
     {
         $anyActive = false;
 
-        foreach ($items as &$item) {
-            $item['Active'] = false;
-
+        foreach ($items as &$item)
+        {
             $childActive = false;
-            if (!empty($item['Children'])) {
-                $childActive = self::annotateActiveState($item['Children'], $currentUri);
+            if (!empty($item['Children']))
+            {
+                $childActive = self::annotateActiveState($item['Children'], $currentHref);
             }
 
             $itemHref = isset($item['HREF']) ? rtrim($item['HREF'], '/') : null;
 
-            if ($childActive || ($itemHref !== null && $itemHref === $currentUri)) {
-                $item['Active'] = true;
+            // headers carry an HREF for breadcrumbs only, so they are never the current page
+            $isCurrent = ($item['Type'] ?? null) !== 'Header'
+                && $currentHref !== null
+                && $itemHref === $currentHref;
+
+            $item['Current'] = $isCurrent;
+            $item['Active'] = $isCurrent || $childActive;
+
+            if ($item['Active'])
+            {
                 $anyActive = true;
             }
         }
+        unset($item);
 
         return $anyActive;
     }
@@ -56,7 +97,8 @@ final class AdminConsoleUtilities
             if (
                 $normalizedHref === $currentUri ||
                 str_starts_with($currentUri, $normalizedHref . '/')
-            ) {
+            )
+            {
                 $breadcrumbs[] = [
                     'Label' => $item['Label'],
                     'HREF'  => $item['HREF'],
@@ -74,11 +116,14 @@ final class AdminConsoleUtilities
      */
     private static function collectHrefs(array $items, array &$hrefMap): void
     {
-        foreach ($items as $item) {
-            if (!empty($item['HREF'])) {
+        foreach ($items as $item)
+        {
+            if (!empty($item['HREF']))
+            {
                 $hrefMap[rtrim($item['HREF'], '/')] = $item;
             }
-            if (!empty($item['Children'])) {
+            if (!empty($item['Children']))
+            {
                 self::collectHrefs($item['Children'], $hrefMap);
             }
         }
@@ -120,12 +165,14 @@ final class AdminConsoleUtilities
         $bestMatch = null;
         $bestLength = -1;
 
-        foreach ($hrefMap as $normalizedHref => $item) {
+        foreach ($hrefMap as $normalizedHref => $item)
+        {
             $len = strlen($normalizedHref);
             if (
                 $len > $bestLength &&
                 ($normalizedHref === $currentUri || str_starts_with($currentUri, $normalizedHref . '/'))
-            ) {
+            )
+            {
                 $bestMatch = $item;
                 $bestLength = $len;
             }
@@ -136,31 +183,37 @@ final class AdminConsoleUtilities
         $parentLabel = null;
         $parentHref = null;
 
-        if ($bestMatch !== null) {
+        if ($bestMatch !== null)
+        {
             $parentLabel = $bestMatch['Label'] ?? null;
             $parentHref = $bestMatch['HREF'] ?? null;
 
-            if (!empty($bestMatch['Children'])) {
+            if (!empty($bestMatch['Children']))
+            {
                 $suggestions = self::collectNavigableItems($bestMatch['Children']);
             }
         }
 
         // if the matched node has no children (it's a leaf, or the root with no children),
         // walk up one URI segment and try its siblings
-        if (empty($suggestions) && $bestMatch !== null) {
+        if (empty($suggestions) && $bestMatch !== null)
+        {
             $parentPath = dirname($bestMatch['HREF'] ?? '');
-            if (isset($hrefMap[rtrim($parentPath, '/')])) {
+            if (isset($hrefMap[rtrim($parentPath, '/')]))
+            {
                 $grandparent = $hrefMap[rtrim($parentPath, '/')];
                 $parentLabel = $grandparent['Label'] ?? null;
                 $parentHref = $grandparent['HREF'] ?? null;
-                if (!empty($grandparent['Children'])) {
+                if (!empty($grandparent['Children']))
+                {
                     $suggestions = self::collectNavigableItems($grandparent['Children']);
                 }
             }
         }
 
         // ultimate fallback: top-level navigable items
-        if (empty($suggestions)) {
+        if (empty($suggestions))
+        {
             $parentLabel = null;
             $parentHref = null;
             $suggestions = self::collectNavigableItems($navigationTree);

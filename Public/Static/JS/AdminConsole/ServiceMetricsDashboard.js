@@ -84,7 +84,12 @@ class ServiceMetricsDashboard
         const up = value === 1 || value === true;
         const unknown = value === null || value === undefined;
         el.textContent = unknown ? '-' : (up ? upText : downText);
-        el.style.color = unknown ? '#666' : (up ? '#006600' : '#cc0000');
+        // the status classes colour the value and give the stat card its tone stripe
+        el.classList.remove('status-online', 'status-offline');
+        if (!unknown)
+        {
+            el.classList.add(up ? 'status-online' : 'status-offline');
+        }
     }
 
     statSub(id, text)
@@ -106,6 +111,7 @@ class ServiceMetricsDashboard
         }
 
         const fmt = opts.fmt ?? (v => v);
+        const colour = AdminChart.cssColour(opts.color ?? AdminChart.colors.primary);
         this._charts[canvasId] = AdminChart.line(
             canvasId,
             ordered.map(m => MetricFmt.date(m.createdAt)),
@@ -114,9 +120,11 @@ class ServiceMetricsDashboard
                 data: ordered.map(m => m.value),
                 fill: opts.fill ?? true,
                 tension: 0.3,
-                pointRadius: 2,
+                pointRadius: 0,
                 pointHoverRadius: 5,
-                ...(opts.color ? { borderColor: opts.color, backgroundColor: opts.color } : {}),
+                borderColor: colour,
+                pointBorderColor: colour,
+                backgroundColor: AdminChart.cssColour(colour, 0.15),
             }],
             {
                 responsive: true,
@@ -150,16 +158,17 @@ class ServiceMetricsDashboard
 
         const datasets = seriesList.map((s, i) => {
             const byTs = new Map(s.metrics.map(m => [m.createdAt, m.value]));
-            const colour = s.color ?? METRIC_PALETTE[i % METRIC_PALETTE.length];
+            const colour = AdminChart.cssColour(s.color ?? METRIC_PALETTE[i % METRIC_PALETTE.length]);
             return {
                 label: s.label,
                 data: ts.map(t => (byTs.has(t) ? byTs.get(t) : null)),
                 spanGaps: true,
                 fill: false,
                 tension: 0.3,
-                pointRadius: 2,
+                pointRadius: 0,
                 pointHoverRadius: 5,
                 borderColor: colour,
+                pointBorderColor: colour,
                 backgroundColor: colour,
             };
         });
@@ -175,13 +184,7 @@ class ServiceMetricsDashboard
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        display: true,
-                        labels: {
-                            font: {
-                                size: 10
-                            },
-                            boxWidth: 12
-                        }
+                        display: true
                     },
                     tooltip: {
                         callbacks: {
@@ -245,7 +248,7 @@ class ServiceMetricsDashboard
         const ordered = [...rows.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
         if (!ordered.length)
         {
-            tbody.innerHTML = `<tr><td colspan="${columns.length + 1}" style="text-align:center;color:#666;padding:20px;">${emptyText}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="${columns.length + 1}" class="empty-state">${emptyText}</td></tr>`;
             return;
         }
 
@@ -261,7 +264,7 @@ class ServiceMetricsDashboard
         console.error('Failed to load ' + contextLabel + ':', err);
         new ToastNotification(
             await Localisation.translate('Failed to load ' + contextLabel),
-            'warning-circle',
+            'error',
             'error'
         );
     }

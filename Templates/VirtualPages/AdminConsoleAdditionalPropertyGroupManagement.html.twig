@@ -2,26 +2,24 @@
 
 {% set _isCases = PropertySubject == 'cases' %}
 
-{% block content %}
+{% block admin_content %}
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph-duotone ph-folders"></i>
-            {% if _isCases %}{
-                { "Case Property Groups"|translate }}
-            {% else %}
-                {{ "User Property Groups"|translate }}
-            {% endif %}
-            <span class="page-title__sub">
-                {% if _isCases %}
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon folder-icon" aria-hidden="true"></span>
+                {% if _isCases %}{
+                    { "Case Property Groups"|translate }}
+                {% else %}
+                    {{ "User Property Groups"|translate }}
+                {% endif %}</h1>
+            <p class="page-title__sub">{% if _isCases %}
                     {{ "Sections that case properties are shown in"|translate }}
                 {% else %}
                     {{ "Sections that user properties are shown in"|translate }}
-                {% endif %}
-            </span>
+                {% endif %}</p>
         </div>
         <div class="page-title__actions">
             <button class="form-btn form-btn--primary" onclick="openCreateDialog()">
-                <i class="ph-duotone ph-plus-circle"></i> {{ "Create a new group"|translate }}
+                <span class="inline-icon add-icon" aria-hidden="true"></span> {{ "Create a new group"|translate }}
             </button>
         </div>
     </div>
@@ -88,16 +86,16 @@
     ==================================================
     = CREATE GROUP
     #}
-    <div id="createGroupDialog" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:460px; max-width:94vw;">
+    <div id="createGroupDialog" class="confirm-overlay" style="display:none; z-index:2000;">
+        <div class="confirm-dialog" style="width:28.75rem;">
             <div class="panel" style="margin-bottom:0;">
                 <div class="panel__header">
                     <span>
-                        <i class="ph-duotone ph-plus-circle"></i>
+                        <span class="inline-icon add-icon" aria-hidden="true"></span>
                         {{ "Create a new group"|translate }}
                     </span>
                     <button class="chart-container__header-btn" onclick="closeDialog('createGroupDialog')">
-                        <i class="ph-duotone ph-x"></i>
+                        <span class="inline-icon close-icon" aria-hidden="true"></span>
                     </button>
                 </div>
                 <div class="panel__body">
@@ -124,7 +122,7 @@
                 </div>
                 <div class="panel__footer" style="display:flex; justify-content:flex-end; gap:6px;">
                     <button class="form-btn" onclick="closeDialog('createGroupDialog')">{{ "Cancel"|translate }}</button>
-                    <button class="form-btn form-btn--primary" onclick="createGroup()"><i class="ph-duotone ph-floppy-disk"></i> {{ "Create"|translate }}</button>
+                    <button class="form-btn form-btn--primary" onclick="createGroup()"><span class="inline-icon save-icon" aria-hidden="true"></span> {{ "Create"|translate }}</button>
                 </div>
             </div>
         </div>
@@ -134,16 +132,16 @@
     ==================================================
     = RENAME GROUP
     #}
-    <div id="renameGroupDialog" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:440px; max-width:94vw;">
+    <div id="renameGroupDialog" class="confirm-overlay" style="display:none; z-index:2000;">
+        <div class="confirm-dialog" style="width:27.5rem;">
             <div class="panel" style="margin-bottom:0;">
                 <div class="panel__header">
                     <span>
-                        <i class="ph-duotone ph-pencil-simple"></i>
+                        <span class="inline-icon edit-icon" aria-hidden="true"></span>
                         {{ "Rename group"|translate }}
                     </span>
                     <button class="chart-container__header-btn" onclick="closeDialog('renameGroupDialog')">
-                        <i class="ph-duotone ph-x"></i>
+                        <span class="inline-icon close-icon" aria-hidden="true"></span>
                     </button>
                 </div>
                 <div class="panel__body">
@@ -160,7 +158,7 @@
                         {{ "Cancel"|translate }}
                     </button>
                     <button class="form-btn form-btn--primary" onclick="renameGroup()">
-                        <i class="ph-duotone ph-floppy-disk"></i>
+                        <span class="inline-icon save-icon" aria-hidden="true"></span>
                         {{ "Save"|translate }}
                     </button>
                 </div>
@@ -172,18 +170,18 @@
     ==================================================
     = MANAGE TRANSLATIONS
     #}
-    <div id="translationsDialog" style="display:none; position:fixed; inset:0; z-index:2100; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:620px; max-width:94vw;">
+    <div id="translationsDialog" class="confirm-overlay" style="display:none; z-index:2100;">
+        <div class="confirm-dialog" style="width:38.75rem;">
             <div class="panel" style="margin-bottom:0;">
                 <div class="panel__header">
                     <span>
-                        <i class="ph-duotone ph-translate"></i>
+                        <span class="inline-icon chat-icon" aria-hidden="true"></span>
                         <span id="translationsDialogTitle">
                             {{ "Translations"|translate }}
                         </span>
                     </span>
                     <button class="chart-container__header-btn" onclick="closeDialog('translationsDialog')">
-                        <i class="ph-duotone ph-x"></i>
+                        <span class="inline-icon close-icon" aria-hidden="true"></span>
                     </button>
                 </div>
                 <div class="panel__body" style="max-height:60vh; overflow:auto;">
@@ -201,7 +199,7 @@
                     <div class="panel" style="margin-top:12px; margin-bottom:0;">
                         <div class="panel__header">
                             <span>
-                                <i class="ph-duotone ph-plus"></i>
+                                <span class="inline-icon add-icon" aria-hidden="true"></span>
                                 {{ "Add a translation for another language"|translate }}
                             </span>
                         </div>
@@ -231,12 +229,12 @@
                 <div class="panel__header">
                     <span id="msgBoxTitle">{{ "Message"|translate }}</span>
                     <button class="chart-container__header-btn" id="msgBoxX" title="{{ "Close"|translate }}">
-                        <i class="ph-duotone ph-x"></i>
+                        <span class="inline-icon close-icon" aria-hidden="true"></span>
                     </button>
                 </div>
                 <div class="panel__body">
                     <div style="display:flex; gap:12px; align-items:flex-start;">
-                        <div id="msgBoxIcon" style="font-size:28px; line-height:1; flex-shrink:0;"></div>
+                        <div id="msgBoxIcon" style="font-size:1.6rem; line-height:1; flex-shrink:0;"></div>
                         <div id="msgBoxMessage" style="flex:1; line-height:1.5; padding-top:2px;"></div>
                     </div>
                 </div>
@@ -267,11 +265,11 @@
         };
 
         const MESSAGEBOX_ICONS = {
-            info:     { glyph: 'ph-info',           color: '#1941a5' },
-            success:  { glyph: 'ph-check-circle',   color: '#3d8b3d' },
-            warning:  { glyph: 'ph-warning',        color: '#c87f0a' },
-            error:    { glyph: 'ph-warning-circle', color: '#ac2925' },
-            question: { glyph: 'ph-question',       color: '#1941a5' }
+            info:     { glyph: 'notification-important-icon',           color: 'var(--information-color)' },
+            success:  { glyph: 'task-alt-icon',   color: 'var(--positive-badge-color)' },
+            warning:  { glyph: 'warning-icon',        color: 'var(--neutral-badge-color)' },
+            error:    { glyph: 'error-icon', color: 'var(--negative-badge-color)' },
+            question: { glyph: 'more-icon',       color: 'var(--information-color)' }
         };
 
         let messageBoxResolver = null;
@@ -302,7 +300,7 @@
 
             document.getElementById('msgBoxTitle').textContent = title;
             document.getElementById('msgBoxMessage').textContent = message;
-            document.getElementById('msgBoxIcon').innerHTML = '<i class="ph-duotone ' + icon.glyph + '" style="color:' + icon.color + ';"></i>';
+            document.getElementById('msgBoxIcon').innerHTML = '<i class="inline-icon ' + icon.glyph + '" style="color:' + icon.color + ';"></i>';
 
             const buttonWrapper = document.getElementById('msgBoxButtons');
             buttonWrapper.innerHTML = '';
@@ -515,10 +513,10 @@
                 orderTd.innerHTML =
                         '<button class="form-btn form-btn--sm" title="{{ "Move up"|translate|e('html_attr') }}" onclick="moveGroup(' + i + ',-1)"'
                         + (!canReorder || i === 0 ? ' disabled' : '')
-                        + '><i class="ph-duotone ph-arrow-up"></i></button>'
+                        + '><span class="inline-icon arrow-upward-icon" aria-hidden="true"></span></button>'
                         + '<button class="form-btn form-btn--sm" title="{{ "Move down"|translate|e('html_attr') }}" onclick="moveGroup(' + i + ',1)"'
                         + (!canReorder || i === list.length - 1 ? ' disabled' : '')
-                        + '><i class="ph-duotone ph-arrow-down"></i></button>';
+                        + '><span class="inline-icon arrow-downward-icon" aria-hidden="true"></span></button>';
                 tr.appendChild(orderTd);
 
                 const nameTd = document.createElement('td');
@@ -538,9 +536,9 @@
                 const ctrlTd = document.createElement('td');
                 ctrlTd.className = 'cell-actions';
                 ctrlTd.innerHTML =
-                        '<button class="form-btn form-btn--sm" onclick="openTranslations(\'' + group.id + '\')"><i class="ph-duotone ph-translate"></i> {{ "Translations"|translate|e('js') }}</button> '
-                        + '<button class="form-btn form-btn--sm" onclick="openRenameDialog(\'' + group.id + '\')"><i class="ph-duotone ph-pencil-simple"></i> {{ "Rename"|translate|e('js') }}</button> '
-                        + '<button class="form-btn form-btn--sm form-btn--danger" onclick="deleteGroup(\'' + group.id + '\')"><i class="ph-duotone ph-trash"></i> {{ "Delete"|translate|e('js') }}</button>';
+                        '<button class="form-btn form-btn--sm" onclick="openTranslations(\'' + group.id + '\')"><span class="inline-icon chat-icon" aria-hidden="true"></span> {{ "Translations"|translate|e('js') }}</button> '
+                        + '<button class="form-btn form-btn--sm" onclick="openRenameDialog(\'' + group.id + '\')"><span class="inline-icon edit-icon" aria-hidden="true"></span> {{ "Rename"|translate|e('js') }}</button> '
+                        + '<button class="form-btn form-btn--sm form-btn--danger" onclick="deleteGroup(\'' + group.id + '\')"><span class="inline-icon delete-icon" aria-hidden="true"></span> {{ "Delete"|translate|e('js') }}</button>';
                 tr.appendChild(ctrlTd);
 
                 body.appendChild(tr);
@@ -710,12 +708,12 @@
             }
 
             document.getElementById('translationsDialogTitle').textContent =
-                await Localisation.translate(
-                    'Translations - {name}',
-                    {
-                        '{name}': currentGroup.canonicalName
-                    }
-                );
+                    await Localisation.translate(
+                            'Translations - {name}',
+                            {
+                                '{name}': currentGroup.canonicalName
+                            }
+                    );
 
             document.getElementById('newTransLang').value = '';
             document.getElementById('newTransText').value = '';
@@ -764,7 +762,7 @@
                 const saveButton = document.createElement('button');
                 saveButton.className = 'form-btn form-btn--sm form-btn--primary';
                 saveButton.title = '{{ "Save"|translate|e('js') }}';
-                saveButton.innerHTML = '<i class="ph-duotone ph-floppy-disk"></i>';
+                saveButton.innerHTML = '<span class="inline-icon save-icon" aria-hidden="true"></span>';
                 saveButton.onclick = function () { saveTranslation(locale, input.value); };
                 controlTd.appendChild(saveButton);
 
@@ -774,7 +772,7 @@
                     const removeBtn = document.createElement('button');
                     removeBtn.className = 'form-btn form-btn--sm';
                     removeBtn.title = '{{ "Delete"|translate|e('js') }}';
-                    removeBtn.innerHTML = '<i class="ph-duotone ph-trash"></i>';
+                    removeBtn.innerHTML = '<span class="inline-icon delete-icon" aria-hidden="true"></span>';
                     removeBtn.onclick = function () { removeTranslation(locale); };
                     controlTd.appendChild(removeBtn);
                 }

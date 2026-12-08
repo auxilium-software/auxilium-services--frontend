@@ -1,7 +1,7 @@
 case-management:
   Adapter: /JsScripts/AdminConsoleCaseAdapter.js.twig
-  Icon: git-merge
-  ViewKeptIcon: briefcase
+  Icon: swap-horiz
+  ViewKeptIcon: cases
   QueryParam: cases # deep links: ?cases=<id>,<id>&primary=<id>
   ViewUrl: /cases/{id}
   NameField: title # the field that names a record, in list items and the merge preview
@@ -105,17 +105,17 @@ case-management:
     Success: '"{duplicate}" was merged into "{kept}": {moved} items moved across and {discarded} duplicates removed.'
 
   Notices:
-    ClientsDiffer:       { Level: danger,   Icon: warning-octagon,  Text: "These cases do not have the same clients. After merging, every client on the case may be able to see messages, files and notes that were only on the other client's case. Only continue if they really are the same person." }
-    SensitivityDiffers:  { Level: warning,  Icon: shield-warning,   Text: "The cases have different sensitivity levels. The more restrictive one is suggested; check the one you have chosen is not lower than it should be." }
-    WorkersGainAccess:   { Level: warning,  Icon: users-three,      Text: "Case worker access will be combined. {count} worker(s) will gain access to material they could not see before." }
-    DuplicatesDiscarded: { Level: info,     Icon: copy,             Text: "Some items are already on the primary case, such as the same client on both cases. They will be removed from the other case rather than added twice, and a full copy of each is kept in the merge record." }
-    ClosedOrArchived:    { Level: info,     Icon: info,             Text: "One or both of the selected cases are closed or archived." }
+    ClientsDiffer:       { Level: danger,   Icon: dangerous,              Text: "These cases do not have the same clients. After merging, every client on the case may be able to see messages, files and notes that were only on the other client's case. Only continue if they really are the same person." }
+    SensitivityDiffers:  { Level: warning,  Icon: security,               Text: "The cases have different sensitivity levels. The more restrictive one is suggested; check the one you have chosen is not lower than it should be." }
+    WorkersGainAccess:   { Level: warning,  Icon: group,                  Text: "Case worker access will be combined. {count} worker(s) will gain access to material they could not see before." }
+    DuplicatesDiscarded: { Level: info,     Icon: content-copy,           Text: "Some items are already on the primary case, such as the same client on both cases. They will be removed from the other case rather than added twice, and a full copy of each is kept in the merge record." }
+    ClosedOrArchived:    { Level: info,     Icon: notification-important, Text: "One or both of the selected cases are closed or archived." }
 
 
 user-management:
   Adapter: /JsScripts/AdminConsoleUserAdapter.js.twig
-  Icon: git-merge
-  ViewKeptIcon: user
+  Icon: swap-horiz
+  ViewKeptIcon: account-box
   QueryParam: users # deep links: ?users=<id>,<id>&primary=<id>
   ViewUrl: /admin-console/object-management/user-management/{id}
   NameField: fullName
@@ -220,10 +220,10 @@ user-management:
     Success: '"{duplicate}" was merged into "{kept}": {moved} items moved across and {discarded} removed.'
 
   Notices:
-    OnlyDuplicateCanSignIn: { Level: danger,  Icon: sign-in,        Text: "Only the other account can sign in. The kept account keeps its own credentials, so after merging this person will not be able to sign in. Keep the other account instead, unless that is intended." }
-    BothCanSignIn:          { Level: info,    Icon: sign-in,        Text: "Both accounts can sign in. Only the kept account's password and two-factor setup will keep working; the other account is signed out everywhere." }
-    EmailChanges:           { Level: warning, Icon: envelope,       Text: "The kept account will sign in with {email} from now on." }
-    RoleGained:             { Level: danger,  Icon: shield-warning, Text: "The kept account will be given the {role} role." }
-    RoleLost:               { Level: info,    Icon: shield,         Text: "The other account's {role} role will not carry over." }
-    BlockListMoves:         { Level: warning, Icon: prohibit,       Text: "The other account is on the user block list. The block will move to the kept account." }
-    DuplicatesDiscarded:    { Level: info,    Icon: copy,           Text: "Some items are already on the kept account, such as membership of the same case. They will be removed from the other account rather than added twice, and a full copy of each is kept in the merge record." }
+    OnlyDuplicateCanSignIn: { Level: danger,  Icon: key,                    Text: "Only the other account can sign in. The kept account keeps its own credentials, so after merging this person will not be able to sign in. Keep the other account instead, unless that is intended." }
+    BothCanSignIn:          { Level: info,    Icon: key,                    Text: "Both accounts can sign in. Only the kept account's password and two-factor setup will keep working; the other account is signed out everywhere." }
+    EmailChanges:           { Level: warning, Icon: email,                  Text: "The kept account will sign in with {email} from now on." }
+    RoleGained:             { Level: danger,  Icon: security,               Text: "The kept account will be given the {role} role." }
+    RoleLost:               { Level: info,    Icon: security,               Text: "The other account's {role} role will not carry over." }
+    BlockListMoves:         { Level: warning, Icon: remove-circle-outline,  Text: "The other account is on the user block list. The block will move to the kept account." }
+    DuplicatesDiscarded:    { Level: info,    Icon: content-copy,           Text: "Some items are already on the kept account, such as membership of the same case. They will be removed from the other account rather than added twice, and a full copy of each is kept in the merge record." }

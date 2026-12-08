@@ -1,17 +1,17 @@
 {% extends '/Bases/AdminConsole.html.twig' %}
 
-{% block content %}
+{% block admin_content %}
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph-duotone ph-list-checks"></i> {{ "Data Enumerators"|translate }}
-            <span class="page-title__sub">{{ "Manage system-wide Data Enumerators"|translate }}</span>
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon checklist-icon" aria-hidden="true"></span> {{ "Data Enumerators"|translate }}</h1>
+            <p class="page-title__sub">{{ "Manage system-wide Data Enumerators"|translate }}</p>
         </div>
         <div class="page-title__actions">
             <button class="form-btn" onclick="openCalendarCategories()">
-                <i class="ph-duotone ph-calendar-check"></i> {{ "Manage Calendar Categories"|translate }}
+                <span class="inline-icon event-icon" aria-hidden="true"></span> {{ "Manage Calendar Categories"|translate }}
             </button>
             <button class="form-btn form-btn--primary" onclick="document.getElementById('createEnumeratorDialog').style.display='block'">
-                <i class="ph-duotone ph-plus-circle"></i> {{ "Create a new Data Enumerator"|translate }}
+                <span class="inline-icon add-icon" aria-hidden="true"></span> {{ "Create a new Data Enumerator"|translate }}
             </button>
         </div>
     </div>
@@ -78,12 +78,12 @@
     ==================================================
     = CREATE ENUMERATOR
     #}
-    <div id="createEnumeratorDialog" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:440px;">
+    <div id="createEnumeratorDialog" class="confirm-overlay" style="display:none; z-index:2000;">
+        <div class="confirm-dialog" style="width:27.5rem;">
             <div class="panel" style="margin-bottom:0;">
                 <div class="panel__header">
-                    <span><i class="ph-duotone ph-plus-circle"></i> {{ "Create a new Enumerator"|translate }}</span>
-                    <button class="chart-container__header-btn" onclick="closeDialog('createEnumeratorDialog')"><i class="ph-duotone ph-x"></i></button>
+                    <span><span class="inline-icon add-icon" aria-hidden="true"></span> {{ "Create a new Enumerator"|translate }}</span>
+                    <button class="chart-container__header-btn" onclick="closeDialog('createEnumeratorDialog')"><span class="inline-icon close-icon" aria-hidden="true"></span></button>
                 </div>
                 <div class="panel__body">
                     <div class="detail-list" style="grid-template-columns: 110px 1fr;">
@@ -96,7 +96,7 @@
                 </div>
                 <div class="panel__footer" style="display:flex; justify-content:flex-end; gap:6px;">
                     <button class="form-btn" onclick="closeDialog('createEnumeratorDialog')">{{ "Cancel"|translate }}</button>
-                    <button class="form-btn form-btn--primary" onclick="createEnumerator()"><i class="ph-duotone ph-floppy-disk"></i> {{ "Create"|translate }}</button>
+                    <button class="form-btn form-btn--primary" onclick="createEnumerator()"><span class="inline-icon save-icon" aria-hidden="true"></span> {{ "Create"|translate }}</button>
                 </div>
             </div>
         </div>
@@ -106,12 +106,12 @@
     ==================================================
     = EDIT ENUMERATOR
     #}
-    <div id="editEnumeratorDialog" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:440px;">
+    <div id="editEnumeratorDialog" class="confirm-overlay" style="display:none; z-index:2000;">
+        <div class="confirm-dialog" style="width:27.5rem;">
             <div class="panel" style="margin-bottom:0;">
                 <div class="panel__header">
-                    <span><i class="ph-duotone ph-pencil-simple"></i> {{ "Edit Enumerator"|translate }}</span>
-                    <button class="chart-container__header-btn" onclick="closeDialog('editEnumeratorDialog')"><i class="ph-duotone ph-x"></i></button>
+                    <span><span class="inline-icon edit-icon" aria-hidden="true"></span> {{ "Edit Enumerator"|translate }}</span>
+                    <button class="chart-container__header-btn" onclick="closeDialog('editEnumeratorDialog')"><span class="inline-icon close-icon" aria-hidden="true"></span></button>
                 </div>
                 <div class="panel__body">
                     <input type="hidden" id="editEnumId">
@@ -125,7 +125,7 @@
                 </div>
                 <div class="panel__footer" style="display:flex; justify-content:flex-end; gap:6px;">
                     <button class="form-btn" onclick="closeDialog('editEnumeratorDialog')">{{ "Cancel"|translate }}</button>
-                    <button class="form-btn form-btn--primary" onclick="saveEnumerator()"><i class="ph-duotone ph-floppy-disk"></i> {{ "Save"|translate }}</button>
+                    <button class="form-btn form-btn--primary" onclick="saveEnumerator()"><span class="inline-icon save-icon" aria-hidden="true"></span> {{ "Save"|translate }}</button>
                 </div>
             </div>
         </div>
@@ -135,18 +135,18 @@
     ==================================================
     = VALUE MANAGEMENT
     #}
-    <div id="valuesDialog" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:680px; max-width:94vw;">
+    <div id="valuesDialog" class="confirm-overlay" style="display:none; z-index:2000;">
+        <div class="confirm-dialog" style="width:42.5rem;">
             <div class="panel" style="margin-bottom:0;">
                 <div class="panel__header">
-                    <span><i class="ph-duotone ph-list-bullets"></i> <span id="valuesDialogTitle">{{ "Values"|translate }}</span></span>
-                    <button class="chart-container__header-btn" onclick="closeDialog('valuesDialog')"><i class="ph-duotone ph-x"></i></button>
+                    <span><span class="inline-icon format-list-bulleted-icon" aria-hidden="true"></span> <span id="valuesDialogTitle">{{ "Values"|translate }}</span></span>
+                    <button class="chart-container__header-btn" onclick="closeDialog('valuesDialog')"><span class="inline-icon close-icon" aria-hidden="true"></span></button>
                 </div>
                 <div class="panel__body" style="max-height:60vh; overflow:auto;">
                     <div class="toolbar" style="margin-bottom:8px;">
                         <div class="toolbar__spacer"></div>
                         <button class="form-btn form-btn--sm form-btn--primary" onclick="openValueDialog(null)">
-                            <i class="ph-duotone ph-plus"></i> {{ "Add value"|translate }}
+                            <span class="inline-icon add-icon" aria-hidden="true"></span> {{ "Add value"|translate }}
                         </button>
                     </div>
                     <table class="admin-table">
@@ -173,12 +173,12 @@
     ==================================================
     = ADD / EDIT VALUE
     #}
-    <div id="valueDialog" style="display:none; position:fixed; inset:0; z-index:2100; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:460px;">
+    <div id="valueDialog" class="confirm-overlay" style="display:none; z-index:2100;">
+        <div class="confirm-dialog" style="width:28.75rem;">
             <div class="panel" style="margin-bottom:0;">
                 <div class="panel__header">
-                    <span><i class="ph-duotone ph-tag"></i> <span id="valueDialogTitle">{{ "Add value"|translate }}</span></span>
-                    <button class="chart-container__header-btn" onclick="closeDialog('valueDialog')"><i class="ph-duotone ph-x"></i></button>
+                    <span><span class="inline-icon flag-icon" aria-hidden="true"></span> <span id="valueDialogTitle">{{ "Add value"|translate }}</span></span>
+                    <button class="chart-container__header-btn" onclick="closeDialog('valueDialog')"><span class="inline-icon close-icon" aria-hidden="true"></span></button>
                 </div>
                 <div class="panel__body">
                     <input type="hidden" id="valueId">
@@ -188,7 +188,7 @@
 
                         <dt>{{ "Colour"|translate }}</dt>
                         <dd style="display:flex; align-items:center; gap:8px;">
-                            <input type="color" id="valueColour" value="#64748B" style="width:44px; height:22px; padding:0; border:1px solid #808080; cursor:pointer;">
+                            <input type="color" id="valueColour" value="#64748B" style="width:44px; height:22px; padding:0; border:1px solid var(--admin-muted); cursor:pointer;">
                             <input type="text" class="form-input" id="valueColourHex" value="#64748B" maxlength="7" style="width:90px;" placeholder="#64748B">
                         </dd>
                     </div>
@@ -198,7 +198,7 @@
                 </div>
                 <div class="panel__footer" style="display:flex; justify-content:flex-end; gap:6px;">
                     <button class="form-btn" onclick="closeDialog('valueDialog')">{{ "Cancel"|translate }}</button>
-                    <button class="form-btn form-btn--primary" onclick="saveValue()"><i class="ph-duotone ph-floppy-disk"></i> {{ "Save"|translate }}</button>
+                    <button class="form-btn form-btn--primary" onclick="saveValue()"><span class="inline-icon save-icon" aria-hidden="true"></span> {{ "Save"|translate }}</button>
                 </div>
             </div>
         </div>
@@ -208,12 +208,12 @@
     ==================================================
     = MANAGE TRANSLATIONS
     #}
-    <div id="translationsDialog" style="display:none; position:fixed; inset:0; z-index:2100; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:620px; max-width:94vw;">
+    <div id="translationsDialog" class="confirm-overlay" style="display:none; z-index:2100;">
+        <div class="confirm-dialog" style="width:38.75rem;">
             <div class="panel" style="margin-bottom:0;">
                 <div class="panel__header">
-                    <span><i class="ph-duotone ph-translate"></i> <span id="translationsDialogTitle">{{ "Translations"|translate }}</span></span>
-                    <button class="chart-container__header-btn" onclick="closeDialog('translationsDialog')"><i class="ph-duotone ph-x"></i></button>
+                    <span><span class="inline-icon chat-icon" aria-hidden="true"></span> <span id="translationsDialogTitle">{{ "Translations"|translate }}</span></span>
+                    <button class="chart-container__header-btn" onclick="closeDialog('translationsDialog')"><span class="inline-icon close-icon" aria-hidden="true"></span></button>
                 </div>
                 <div class="panel__body" style="max-height:60vh; overflow:auto;">
                     <table class="admin-table">
@@ -228,7 +228,7 @@
                     </table>
 
                     <div class="panel" style="margin-top:12px; margin-bottom:0;">
-                        <div class="panel__header"><span><i class="ph-duotone ph-plus"></i> {{ "Add translation"|translate }}</span></div>
+                        <div class="panel__header"><span><span class="inline-icon add-icon" aria-hidden="true"></span> {{ "Add translation"|translate }}</span></div>
                         <div class="panel__body" style="display:flex; gap:6px; align-items:center;">
                             <input type="text" class="form-input" id="newTransLang" placeholder="cy-GB" style="width:130px;">
                             <input type="text" class="form-input" id="newTransText" placeholder="{{ "Translation"|translate }}" style="flex:1;">
@@ -252,11 +252,11 @@
             <div class="panel" style="margin-bottom:0;">
                 <div class="panel__header">
                     <span id="msgBoxTitle">{{ "Message"|translate }}</span>
-                    <button class="chart-container__header-btn" id="msgBoxX" title="{{ "Close"|translate }}"><i class="ph-duotone ph-x"></i></button>
+                    <button class="chart-container__header-btn" id="msgBoxX" title="{{ "Close"|translate }}"><span class="inline-icon close-icon" aria-hidden="true"></span></button>
                 </div>
                 <div class="panel__body">
                     <div style="display:flex; gap:12px; align-items:flex-start;">
-                        <div id="msgBoxIcon" style="font-size:28px; line-height:1; flex-shrink:0;"></div>
+                        <div id="msgBoxIcon" style="font-size:1.6rem; line-height:1; flex-shrink:0;"></div>
                         <div id="msgBoxMessage" style="flex:1; line-height:1.5; padding-top:2px;"></div>
                     </div>
                 </div>
@@ -290,11 +290,11 @@
         };
 
         const MESSAGEBOX_ICONS = {
-            info:     { glyph: 'ph-info',           color: '#1941a5' },
-            success:  { glyph: 'ph-check-circle',   color: '#3d8b3d' },
-            warning:  { glyph: 'ph-warning',        color: '#c87f0a' },
-            error:    { glyph: 'ph-warning-circle', color: '#ac2925' },
-            question: { glyph: 'ph-question',       color: '#1941a5' }
+            info:     { glyph: 'notification-important-icon',           color: 'var(--information-color)' },
+            success:  { glyph: 'task-alt-icon',   color: 'var(--positive-badge-color)' },
+            warning:  { glyph: 'warning-icon',        color: 'var(--neutral-badge-color)' },
+            error:    { glyph: 'error-icon', color: 'var(--negative-badge-color)' },
+            question: { glyph: 'more-icon',       color: 'var(--information-color)' }
         };
 
         let msgBoxResolver = null;
@@ -324,7 +324,7 @@
 
             document.getElementById('msgBoxTitle').textContent = title;
             document.getElementById('msgBoxMessage').textContent = message;
-            document.getElementById('msgBoxIcon').innerHTML = '<i class="ph-duotone ' + icon.glyph + '" style="color:' + icon.color + ';"></i>';
+            document.getElementById('msgBoxIcon').innerHTML = '<i class="inline-icon ' + icon.glyph + '" style="color:' + icon.color + ';"></i>';
 
             const btnWrap = document.getElementById('msgBoxButtons');
             btnWrap.innerHTML = '';
@@ -503,11 +503,11 @@
                 const ctrlTd = document.createElement('td');
                 ctrlTd.className = 'cell-actions';
                 ctrlTd.innerHTML =
-                        '<button class="form-btn form-btn--sm" onclick="openValues(\'' + e.id + '\')"><i class="ph-duotone ph-list-bullets"></i> {{ "Values"|translate }}</button> '
-                        + '<button class="form-btn form-btn--sm" onclick="openEnumeratorTranslations(\'' + e.id + '\')"><i class="ph-duotone ph-translate"></i> {{ "Translations"|translate }}</button> '
-                        + '<button class="form-btn form-btn--sm" onclick="openEditEnumerator(\'' + e.id + '\')"><i class="ph-duotone ph-pencil-simple"></i> {{ "Edit"|translate }}</button> '
+                        '<button class="form-btn form-btn--sm" onclick="openValues(\'' + e.id + '\')"><span class="inline-icon format-list-bulleted-icon" aria-hidden="true"></span> {{ "Values"|translate }}</button> '
+                        + '<button class="form-btn form-btn--sm" onclick="openEnumeratorTranslations(\'' + e.id + '\')"><span class="inline-icon chat-icon" aria-hidden="true"></span> {{ "Translations"|translate }}</button> '
+                        + '<button class="form-btn form-btn--sm" onclick="openEditEnumerator(\'' + e.id + '\')"><span class="inline-icon edit-icon" aria-hidden="true"></span> {{ "Edit"|translate }}</button> '
                         + '<button class="form-btn form-btn--sm" onclick="toggleEnumerator(\'' + e.id + '\')">'
-                        +       (e.isActive ? '<i class="ph-duotone ph-pause"></i> {{ "Deactivate"|translate }}' : '<i class="ph-duotone ph-play"></i> {{ "Activate"|translate }}')
+                        +       (e.isActive ? '<span class="inline-icon remove-circle-outline-icon" aria-hidden="true"></span> {{ "Deactivate"|translate }}' : '<span class="inline-icon task-alt-icon" aria-hidden="true"></span> {{ "Activate"|translate }}')
                         + '</button>';
                 tr.appendChild(ctrlTd);
 
@@ -666,8 +666,8 @@
                 const orderTd = document.createElement('td');
                 orderTd.className = 'cell-actions';
                 orderTd.innerHTML =
-                        '<button class="form-btn form-btn--sm"   onclick="moveValue(' + i + ',-1)"' + (i === 0 ? ' disabled' : '') +                        '><i class="ph-duotone ph-arrow-up"></i></button> '
-                        + '<button class="form-btn form-btn--sm" onclick="moveValue(' + i + ',1)"'  + (i === currentValues.length - 1 ? ' disabled' : '') + '><i class="ph-duotone ph-arrow-down"></i></button>';
+                        '<button class="form-btn form-btn--sm"   onclick="moveValue(' + i + ',-1)"' + (i === 0 ? ' disabled' : '') +                        '><span class="inline-icon arrow-upward-icon" aria-hidden="true"></span></button> '
+                        + '<button class="form-btn form-btn--sm" onclick="moveValue(' + i + ',1)"'  + (i === currentValues.length - 1 ? ' disabled' : '') + '><span class="inline-icon arrow-downward-icon" aria-hidden="true"></span></button>';
                 tr.appendChild(orderTd);
 
                 const colourTd = document.createElement('td');
@@ -686,10 +686,10 @@
                 const ctrlTd = document.createElement('td');
                 ctrlTd.className = 'cell-actions';
                 ctrlTd.innerHTML =
-                        '<button class="form-btn form-btn--sm" onclick="openTranslations(\'' + v.id + '\')"><i class="ph-duotone ph-translate"></i> {{ "Translations"|translate }}</button> '
-                        + '<button class="form-btn form-btn--sm" onclick="openValueDialog(\'' + v.id + '\')"><i class="ph-duotone ph-pencil-simple"></i> {{ "Edit"|translate }}</button> '
+                        '<button class="form-btn form-btn--sm" onclick="openTranslations(\'' + v.id + '\')"><span class="inline-icon chat-icon" aria-hidden="true"></span> {{ "Translations"|translate }}</button> '
+                        + '<button class="form-btn form-btn--sm" onclick="openValueDialog(\'' + v.id + '\')"><span class="inline-icon edit-icon" aria-hidden="true"></span> {{ "Edit"|translate }}</button> '
                         + '<button class="form-btn form-btn--sm" onclick="toggleValue(\'' + v.id + '\')">'
-                        +   (v.isActive ? '<i class="ph-duotone ph-pause"></i>' : '<i class="ph-duotone ph-play"></i>')
+                        +   (v.isActive ? '<span class="inline-icon remove-circle-outline-icon" aria-hidden="true"></span> {{ "Deactivate"|translate }}' : '<span class="inline-icon task-alt-icon" aria-hidden="true"></span> {{ "Activate"|translate }}')
                         + '</button>';
                 tr.appendChild(ctrlTd);
 
@@ -865,8 +865,8 @@
                 const ctrlTd = document.createElement('td');
                 ctrlTd.className = 'cell-actions';
                 ctrlTd.innerHTML =
-                        '<button class="form-btn form-btn--sm form-btn--primary" onclick="saveTranslation(\'' + t.id + '\',\'' + escapeHtml(t.languageCode) + '\')"><i class="ph-duotone ph-floppy-disk"></i></button> '
-                        + '<button class="form-btn form-btn--sm" onclick="deleteTranslation(\'' + t.id + '\')"><i class="ph-duotone ph-trash"></i></button>';
+                        '<button class="form-btn form-btn--sm form-btn--primary" onclick="saveTranslation(\'' + t.id + '\',\'' + escapeHtml(t.languageCode) + '\')"><span class="inline-icon save-icon" aria-hidden="true"></span></button> '
+                        + '<button class="form-btn form-btn--sm" onclick="deleteTranslation(\'' + t.id + '\')"><span class="inline-icon delete-icon" aria-hidden="true"></span></button>';
                 tr.appendChild(ctrlTd);
 
                 body.appendChild(tr);

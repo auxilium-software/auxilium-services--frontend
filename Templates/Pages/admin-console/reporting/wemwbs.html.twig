@@ -1,10 +1,10 @@
 {% extends '/Bases/AdminConsole.html.twig' %}
 
-{% block content %}
+{% block admin_content %}
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph-duotone ph-brain"></i> {{ "WEMWBS"|translate }}
-            <span class="page-title__sub">{{ "View portal-wide WEMWBS statistics"|translate }}</span>
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon timeline-icon" aria-hidden="true"></span> {{ "WEMWBS"|translate }}</h1>
+            <p class="page-title__sub">{{ "View portal-wide WEMWBS statistics"|translate }}</p>
         </div>
         <div class="page-title__actions"></div>
     </div>
@@ -62,7 +62,7 @@
 
     <div class="panel">
         <div class="panel__header">
-            <span><i class="ph-duotone ph-list-bullets"></i> {{ "Average Score by Item"|translate }}</span>
+            <span><span class="inline-icon format-list-bulleted-icon" aria-hidden="true"></span> {{ "Average Score by Item"|translate }}</span>
         </div>
         <div class="panel__body" id="ItemAverages">
             <p class="page-title__sub">{{ "Loading..."|translate }}</p>
@@ -112,7 +112,13 @@
             { key: 'feelingCheerfulScore',          label: "{{ "I've been feeling cheerful"|translate }}" },
         ];
 
-        const BAND_COLOURS = ['#ac2925', '#e0a800', '#5cb85c', '#2e7d32'];
+        // low to high wellbeing, in the portal's badge colours (resolved for the canvas)
+        const BAND_COLOURS = [
+            AdminChart.cssColour('var(--negative-badge-color)'),
+            AdminChart.cssColour('var(--neutral-badge-color)'),
+            AdminChart.cssColour('var(--positive-badge-color)'),
+            AdminChart.cssColour('color-mix(in srgb, var(--positive-badge-color) 70%, var(--foreground-color))'),
+        ];
         const USER_ADMIN_BASE = '/admin-console/object-management/user-management/';
 
 
@@ -231,7 +237,7 @@
                     datasets: [{
                         data: scoreBands.map(function (b) { return b.count; }),
                         backgroundColor: BAND_COLOURS,
-                        borderColor: '#ffffff',
+                        borderColor: AdminChart.colors.background,
                         borderWidth: 1,
                     }],
                 },
@@ -369,7 +375,7 @@
             info.textContent = '{{ "Page"|translate }} ' + currentPage + ' {{ "of"|translate }} ' + totalPages + ' (' + allAssessments.length.toLocaleString() + ' {{ "total"|translate }})';
             paginationContainer.appendChild(info);
 
-            addPageBtn('<i class="ph-duotone ph-skip-back"></i> {{ "Prev"|translate }}', currentPage - 1, currentPage === 1);
+            addPageBtn('<span class="inline-icon chevron-right-icon admin-icon-flip" aria-hidden="true"></span> {{ "Prev"|translate }}', currentPage - 1, currentPage === 1);
 
             const startPage = Math.max(1, currentPage - 2);
             const endPage = Math.min(totalPages, startPage + 4);
@@ -385,7 +391,7 @@
                 paginationContainer.appendChild(btn);
             }
 
-            addPageBtn('{{ "Next"|translate }} <i class="ph-duotone ph-skip-forward"></i>', currentPage + 1, currentPage === totalPages);
+            addPageBtn('{{ "Next"|translate }} <span class="inline-icon chevron-right-icon" aria-hidden="true"></span>', currentPage + 1, currentPage === totalPages);
         }
 
         function addPageBtn(label, page, disabled)

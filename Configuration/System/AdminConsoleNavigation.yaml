@@ -1,6 +1,6 @@
 - Label: AAC Dashboard
   Type: HREF
-  Icon: house
+  Icon: tune
   HREF: /admin-console
 
 
@@ -15,7 +15,7 @@
 
 - Label: WEMWBS
   Type: HREF
-  Icon: brain
+  Icon: timeline
   HREF: /admin-console/reporting/wemwbs
 
 
@@ -30,39 +30,39 @@
 
 - Label: User Management
   Type: Dropdown
-  Icon: users
+  Icon: group
   Children:
     - Label: All Users
       Type: HREF
-      Icon: users
+      Icon: group
       HREF: /admin-console/object-management/user-management
     - Label: Merge Users
       Type: HREF
-      Icon: git-merge
+      Icon: swap-horiz
       HREF: /admin-console/object-management/user-management/merge-tools
     - Label: User Property Groups
       Type: HREF
-      Icon: folders
+      Icon: folder
       HREF: /admin-console/object-management/user-management/property-groups
 - Label: Case Management
   Type: Dropdown
-  Icon: briefcase
+  Icon: cases
   Children:
     - Label: All Cases
       Type: HREF
-      Icon: briefcase
+      Icon: cases
       HREF: /admin-console/object-management/case-management
     - Label: Merge Cases
       Type: HREF
-      Icon: git-merge
+      Icon: swap-horiz
       HREF: /admin-console/object-management/case-management/merge-tools
     - Label: Case Property Groups
       Type: HREF
-      Icon: folders
+      Icon: folder
       HREF: /admin-console/object-management/case-management/property-groups
 - Label: Data Enumerator Management
   Type: HREF
-  Icon: gear
+  Icon: settings
   HREF: /admin-console/object-management/enumerator-management
 
 
@@ -74,50 +74,50 @@
 
 - Label: Instance Management
   Type: Dropdown
-  Icon: faders
+  Icon: public
   HREF: /admin-console/system-administration/instance-management
   Children:
     - Label: System Bulletins
       Type: HREF
-      Icon: chalkboard
+      Icon: notifications-active
       HREF: /admin-console/system-administration/instance-management/system-bulletins
 
 - Label: Configuration
   Type: Dropdown
-  Icon: gear
+  Icon: settings
   HREF: /admin-console/system-administration/configuration
   Children:
     - Label: Web Application Firewall
       Type: HREF
-      Icon: wall
+      Icon: security
       HREF: /admin-console/system-administration/configuration/web-application-firewall
     - Label: Policy Management
       Type: HREF
-      Icon: scroll
+      Icon: checklist
       HREF: /admin-console/system-administration/configuration/policy-management
 
 - Label: Services
   Type: Dropdown
-  Icon: gear
+  Icon: cloud
   HREF: /admin-console/system-administration/services
   Children:
     - Label: Aux::API
       Type: HREF
-      Icon: circuitry
+      Icon: cable
       HREF: /admin-console/system-administration/services/api
     - Label: Aux::TaskRunner
       Type: HREF
-      Icon: checks
+      Icon: task
       HREF: /admin-console/system-administration/services/task-runner
     - Label: Aux::LFS
       Type: HREF
-      Icon: hard-drive
+      Icon: file-present
       HREF: /admin-console/system-administration/services/lfs
     - Label: MariaDB
       Type: HREF
-      Icon: database
+      Icon: dns
       HREF: /admin-console/system-administration/services/mariadb
     - Label: RabbitMQ
       Type: HREF
-      Icon: envelope
+      Icon: email
       HREF: /admin-console/system-administration/services/rabbitmq

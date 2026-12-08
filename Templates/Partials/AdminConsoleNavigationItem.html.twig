@@ -1,9 +1,12 @@
+{#
+    One entry in the administration console menu, driven by Configuration/System/AdminConsoleNavigation.yaml.
+    Icon values are portal icon names (the part before "-icon", e.g. "group" for .group-icon).
+    'Current' and 'Active' are set by AdminConsoleUtilities::GrabVariablesToPassIntoTwig().
+#}
 
 {% if item.Type == 'Header' %}
-    {# ===== HEADER ===== #}
-    <div class="nav-item nav-item--header">
-        {{ item.Label|translate }}
-    </div>
+    {# ===== SECTION HEADING ===== #}
+    <h2 class="admin-navigation__heading">{{ item.Label|translate }}</h2>
 
     {% if item.Children is defined and item.Children|length > 0 %}
         {% for child in item.Children %}
@@ -12,37 +15,39 @@
     {% endif %}
 
 {% elseif item.Type == 'Line' %}
-    {# ===== LINE SEPARATOR ===== #}
-    <div class="nav-item nav-item--line"></div>
+    {# ===== SEPARATOR ===== #}
+    <hr class="admin-navigation__rule">
 
 {% elseif item.Type == 'HREF' %}
-    {# ===== CLICKABLE OPTION ===== #}
-    <a href="{{ item.HREF }}" class="{% if item.IsActive %}active{% endif %}">
-        <div class="nav-item nav-item--option" data-depth="{{ depth }}">
-            {% if item.Icon %}
-                <span class="nav-item__icon"><i class="ph-duotone ph-{{ item.Icon }}"></i></span>
-            {% endif %}
-            <span class="nav-item__label">{{ item.Label|translate }}</span>
-        </div>
+    {# ===== LINK ===== #}
+    <a
+        href="{{ item.HREF }}"
+        class="admin-navigation__link{% if item.Current %} is-current{% endif %}"
+        {% if item.Current %}aria-current="page"{% endif %}
+    >
+        {% if item.Icon %}
+            <span class="inline-icon {{ item.Icon }}-icon" aria-hidden="true"></span>
+        {% endif %}
+        <span class="admin-navigation__label">{{ item.Label|translate }}</span>
     </a>
 
 {% elseif item.Type == 'Dropdown' %}
-    {# ===== DROPDOWN WITH CHILDREN ===== #}
-    <div class="nav-item nav-item--dropdown {% if item.IsExpanded %}open{% endif %}" data-depth="{{ depth }}">
-        <div class="nav-item__toggle">
-            <span class="nav-item__expand-icon">►</span>
+    {# ===== GROUP WITH CHILDREN ===== #}
+    <details class="admin-navigation__group{% if item.Active %} is-active{% endif %}"{% if item.Active %} open{% endif %}>
+        <summary class="admin-navigation__summary">
             {% if item.Icon %}
-                <span class="nav-item__icon"><i class="ph-duotone ph-{{ item.Icon }}"></i></span>
+                <span class="inline-icon {{ item.Icon }}-icon" aria-hidden="true"></span>
             {% endif %}
-            <span class="nav-item__label">{{ item.Label|translate }}</span>
-        </div>
+            <span class="admin-navigation__label">{{ item.Label|translate }}</span>
+            <span class="inline-icon expand-more-icon admin-navigation__chevron" aria-hidden="true"></span>
+        </summary>
 
         {% if item.Children is defined and item.Children|length > 0 %}
-            <div class="nav-item__children">
-            {% for child in item.Children %}
-                {% include '/Partials/AdminConsoleNavigationItem.html.twig' with {'item': child, 'depth': depth + 1} %}
-            {% endfor %}
+            <div class="admin-navigation__children">
+                {% for child in item.Children %}
+                    {% include '/Partials/AdminConsoleNavigationItem.html.twig' with {'item': child, 'depth': depth + 1} %}
+                {% endfor %}
             </div>
         {% endif %}
-    </div>
+    </details>
 {% endif %}

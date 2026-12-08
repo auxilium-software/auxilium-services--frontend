@@ -34,7 +34,24 @@ class APIInteractions
 
             const response = await fetch(`/API/BFFAPIProxy${target}`, options);
 
-            // 401 means the BFF already attempted a refresh, and it failed, which means that the session has genuinely expired, so redirect to the login page
+            // 401 on an authentication endpoint (login, verify-totp, set-initial-password, ...)
+            // is a real answer, not an expired session - hand the body back to the caller so
+            // it can act on details like "PasswordResetRequired"
+            if (response.status === 401 && target.startsWith('/api/v3/authentication/'))
+            {
+                let body = null;
+                try
+                {
+                    body = await response.json();
+                }
+                catch
+                {
+                    // non-JSON body - leave as null
+                }
+                return [401, body];
+            }
+
+            // any other 401 means the BFF already attempted a refresh, and it failed, which means that the session has genuinely expired, so redirect to the login page
             if (response.status === 401)
             {
                 window.location.href = '/login';

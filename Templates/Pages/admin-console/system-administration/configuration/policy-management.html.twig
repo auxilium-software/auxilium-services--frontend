@@ -1,22 +1,22 @@
 {% extends '/Bases/AdminConsole.html.twig' %}
-{% block content %}
+{% block admin_content %}
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph-duotone ph-scroll"></i> {{ "Policy Management"|translate }}
-            <span class="page-title__sub">{{ "System Configuration" }}</span>
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon checklist-icon" aria-hidden="true"></span> {{ "Policy Management"|translate }}</h1>
+            <p class="page-title__sub">{{ "System Configuration" }}</p>
         </div>
         <div class="page-title__actions">
-            <button type="button" class="form-btn" onclick="refreshSettings()"><i class="ph-duotone ph-arrow-clockwise"></i> {{ "Refresh"|translate }}</button>
+            <button type="button" class="form-btn" onclick="refreshSettings()"><span class="inline-icon sync-icon" aria-hidden="true"></span> {{ "Refresh"|translate }}</button>
         </div>
     </div>
 
     <div class="reg-editor">
         <div class="reg-tree-panel">
             <div class="reg-tree-header">
-                <span><i class="ph-duotone ph-folder"></i> {{ "System Settings"|translate }}</span>
+                <span><span class="inline-icon folder-icon" aria-hidden="true"></span> {{ "System Settings"|translate }}</span>
             </div>
             <div class="reg-tree-body" id="policyTree">
-                <div style="padding: 12px; color: #666;">{{ "Loading..."|translate }}</div>
+                <div style="padding: 12px; color: var(--admin-muted);">{{ "Loading..."|translate }}</div>
             </div>
         </div>
 
@@ -40,7 +40,7 @@
                     </thead>
                     <tbody id="valuesBody">
                         <tr>
-                            <td colspan="5" style="text-align: center; color: #666; padding: 20px;">
+                            <td colspan="5" style="text-align: center; color: var(--admin-muted); padding: 20px;">
                                 {{ "Select a category from the tree"|translate }}
                             </td>
                         </tr>
@@ -58,7 +58,7 @@
     {# CONTEXT MENU #}
     <div class="ctx-menu" id="contextMenu">
         <div class="ctx-menu__item" data-action="edit">
-            <span class="ctx-menu__icon"><i class="ph-duotone ph-pencil"></i></span>
+            <span class="ctx-menu__icon"><span class="inline-icon edit-icon" aria-hidden="true"></span></span>
             <span class="ctx-menu__label">{{ "Modify"|translate }}</span>
             <span class="ctx-menu__shortcut"></span>
         </div>
@@ -66,12 +66,12 @@
         <div class="ctx-menu__separator"></div>
 
         <div class="ctx-menu__item" data-action="history">
-            <span class="ctx-menu__icon"><i class="ph-duotone ph-clock-counter-clockwise"></i></span>
+            <span class="ctx-menu__icon"><span class="inline-icon history-icon" aria-hidden="true"></span></span>
             <span class="ctx-menu__label">{{ "View History"|translate }}</span>
             <span class="ctx-menu__shortcut"></span>
         </div>
         <div class="ctx-menu__item" data-action="reset" id="ctxResetItem">
-            <span class="ctx-menu__icon"><i class="ph-duotone ph-clock-counter-clockwise"></i></span>
+            <span class="ctx-menu__icon"><span class="inline-icon history-icon" aria-hidden="true"></span></span>
             <span class="ctx-menu__label">{{ "Reset to Default"|translate }}</span>
             <span class="ctx-menu__shortcut"></span>
         </div>
@@ -79,7 +79,7 @@
         <div class="ctx-menu__separator"></div>
 
         <div class="ctx-menu__item" data-action="help">
-            <span class="ctx-menu__icon"><i class="ph-duotone ph-question-mark"></i></span>
+            <span class="ctx-menu__icon"><span class="inline-icon more-icon" aria-hidden="true"></span></span>
             <span class="ctx-menu__label">{{ "What's This?"|translate }}</span>
             <span class="ctx-menu__shortcut">F1</span>
         </div>
@@ -90,7 +90,7 @@
         <div class="confirm-dialog" style="width: 480px;">
             <div class="error-box">
                 <div class="error-box__header">
-                    <span class="error-box__header-icon"><i class="ph-duotone ph-pencil"></i></span>
+                    <span class="error-box__header-icon"><span class="inline-icon edit-icon" aria-hidden="true"></span></span>
                     <span id="editDialogTitle">{{ "Edit Value"|translate }}</span>
                 </div>
                 <div class="error-box__body" style="flex-direction: column; gap: 0;">
@@ -98,17 +98,17 @@
 
                         <div class="reg-edit-field">
                             <label class="reg-edit-label">{{ "Setting Key:"|translate }}</label>
-                            <input type="text" id="editValueKey" class="form-input" readonly style="background: #ece9d8; font-family: monospace; font-size: 10px;">
+                            <input type="text" id="editValueKey" class="form-input" readonly style="background: var(--admin-wash); font-family: monospace; font-size:0.75rem;">
                         </div>
 
                         <div class="reg-edit-field">
                             <label class="reg-edit-label">{{ "Name:"|translate }}</label>
-                            <input type="text" id="editValueName" class="form-input" readonly style="background: #ece9d8;">
+                            <input type="text" id="editValueName" class="form-input" readonly style="background: var(--admin-wash);">
                         </div>
 
                         <div class="reg-edit-field" id="editTypeField">
                             <label class="reg-edit-label">{{ "Type:"|translate }}</label>
-                            <input type="text" id="editValueType" class="form-input" readonly style="background: #ece9d8;">
+                            <input type="text" id="editValueType" class="form-input" readonly style="background: var(--admin-wash);">
                         </div>
 
                         <!-- String Value -->
@@ -127,10 +127,10 @@
                         <div class="reg-edit-field" id="editBoolField" style="display: none;">
                             <label class="reg-edit-label">{{ "Value data:"|translate }}</label>
                             <div style="display: flex; gap: 16px;">
-                                <label style="font-size: 11px;">
+                                <label style="font-size:0.8rem;">
                                     <input type="radio" name="boolValue" value="true"> {{ "True (Enabled)"|translate }}
                                 </label>
-                                <label style="font-size: 11px;">
+                                <label style="font-size:0.8rem;">
                                     <input type="radio" name="boolValue" value="false"> {{ "False (Disabled)"|translate }}
                                 </label>
                             </div>
@@ -144,30 +144,30 @@
 
                         <!-- Default Value Display -->
                         <div class="reg-edit-field" style="margin-top: 8px;">
-                            <label class="reg-edit-label" style="color: #666;">{{ "Default value:"|translate }}</label>
-                            <span id="editDefaultValue" style="font-size: 11px; font-family: monospace; color: #666;"></span>
+                            <label class="reg-edit-label" style="color: var(--admin-muted);">{{ "Default value:"|translate }}</label>
+                            <span id="editDefaultValue" style="font-size:0.8rem; font-family: monospace; color: var(--admin-muted);"></span>
                         </div>
 
                         <!-- Reason for modification -->
-                        <div class="reg-edit-field" style="margin-top: 12px; padding-top: 10px; border-top: 1px dotted #ccc;">
-                            <label class="reg-edit-label">Reason for change: <span style="color: #cc0000;">*</span></label>
+                        <div class="reg-edit-field" style="margin-top: 12px; padding-top: 10px; border-top: 1px dotted var(--admin-hairline);">
+                            <label class="reg-edit-label">Reason for change: <span style="color: var(--negative-badge-color);">*</span></label>
                             <input type="text" id="editReason" class="form-input" placeholder="{{ "e.g., Increased password length per security audit"|translate }}">
                         </div>
 
                         <!-- TOTP -->
                         <div class="reg-edit-field">
-                            <label class="reg-edit-label">{{ "TOTP Code:"|translate }} <span style="color: #cc0000;">*</span></label>
+                            <label class="reg-edit-label">{{ "TOTP Code:"|translate }} <span style="color: var(--negative-badge-color);">*</span></label>
                             <input type="text"
                                    id="editTotpCode"
                                    class="form-input"
-                                   style="font-size: 16px; letter-spacing: 4px; text-align: center; width: 140px;"
+                                   style="font-size:1.1rem; letter-spacing: 4px; text-align: center; width: 140px;"
                                    placeholder="000000"
                                    maxlength="9"
                                    autocomplete="one-time-code"
                                    inputmode="numeric">
                         </div>
 
-                        <div id="editError" style="color: #cc0000; font-size: 10px; margin-top: 8px; display: none;"></div>
+                        <div id="editError" style="color: var(--negative-badge-color); font-size:0.75rem; margin-top: 8px; display: none;"></div>
                     </div>
                 </div>
                 <div class="error-box__footer">
@@ -184,7 +184,7 @@
         <div class="confirm-dialog" style="width: 600px;">
             <div class="error-box">
                 <div class="error-box__header">
-                    <span class="error-box__header-icon"><i class="ph-duotone ph-clock-counter-clockwise"></i></span>
+                    <span class="error-box__header-icon"><span class="inline-icon history-icon" aria-hidden="true"></span></span>
                     <span id="historyDialogTitle">{{ "Setting History"|translate }}</span>
                 </div>
                 <div class="error-box__body" style="flex-direction: column; padding: 0;">
@@ -213,7 +213,7 @@
 
     {# TOAST NOTIFICATION #}
     <div class="toast" id="toast">
-        <span class="toast__icon"><i class="ph-duotone ph-thumbs-up"></i></span>
+        <span class="toast__icon"><span class="inline-icon task-alt-icon" aria-hidden="true"></span></span>
         <span class="toast__message" id="toastMessage">{{ "Copied to clipboard"|translate }}</span>
     </div>
 
@@ -417,7 +417,7 @@
             {
                 console.error('Failed to load settings:', ex);
                 document.getElementById('statusText').textContent = "{{ "Error loading settings"|translate }}";
-                document.getElementById('policyTree').innerHTML = '<div style="padding:12px;color:#cc0000;">{{ "Failed to load settings"|translate }}</div>';
+                document.getElementById('policyTree').innerHTML = '<div style="padding:12px;color:var(--negative-badge-color);">{{ "Failed to load settings"|translate }}</div>';
             }
         }
 
@@ -440,7 +440,7 @@
                 if (history.length === 0)
                 {
                     document.getElementById('historyBody').innerHTML =
-                        '<tr><td colspan="4" style="text-align:center;color:#666;">'
+                        '<tr><td colspan="4" style="text-align:center;color:var(--admin-muted);">'
                         + await Localisation.translate('No history (using default value)')
                         + '</td></tr>';
                     return;
@@ -462,7 +462,7 @@
             catch (err)
             {
                 document.getElementById('historyBody').innerHTML =
-                    '<tr><td colspan="4" style="text-align:center;color:#cc0000;">'
+                    '<tr><td colspan="4" style="text-align:center;color:var(--negative-badge-color);">'
                     + '{{ "Failed to load history"|translate }}'
                     + '</td></tr>';
             }
@@ -538,7 +538,7 @@
             const root = {
                 id: 'root',
                 label: '{{ "System Settings"|translate }}',
-                icon: 'ph-folder',
+                icon: 'folder-icon',
                 path: '',
                 children: [],
                 settings: []
@@ -591,29 +591,29 @@
         function getCategoryIcon(path)
         {
             const icons = {
-                'policies': 'ph-scroll',
-                'policies.webApplicationFirewall': 'ph-fire',
-                'policies.webApplicationFirewall.user': 'ph-user',
-                'policies.webApplicationFirewall.ip': 'ph-globe',
-                'policies.webApplicationFirewall.rateLimiting': 'ph-timer',
-                'policies.webApplicationFirewall.whitelisting': 'ph-check',
-                'policies.webApplicationFirewall.distributedAttackDetection': 'ph-target',
-                'policies.password': 'ph-key',
-                'policies.totp': 'ph-device-mobile',
-                'policies.accountLockout': 'ph-lock',
-                'policies.logging': 'ph-clipboard',
-                'policies.logging.security': 'ph-lock',
-                'policies.logging.entityActions': 'ph-note',
-                'policies.logging.entityActions.cases': 'ph-briefcase',
-                'policies.logging.entityActions.users': 'ph-users',
-                'instance': 'ph-building',
-                'instance.branding': 'ph-palette',
-                'instance.contacts': 'ph-phone',
-                'instance.defaults': 'ph-gear',
-                'instance.navigation': 'ph-compass',
-                'system': 'ph-hard-drive'
+                'policies': 'checklist-icon',
+                'policies.webApplicationFirewall': 'security-icon',
+                'policies.webApplicationFirewall.user': 'account-box-icon',
+                'policies.webApplicationFirewall.ip': 'public-icon',
+                'policies.webApplicationFirewall.rateLimiting': 'update-icon',
+                'policies.webApplicationFirewall.whitelisting': 'check-icon',
+                'policies.webApplicationFirewall.distributedAttackDetection': 'cell-tower-icon',
+                'policies.password': 'key-icon',
+                'policies.totp': 'password-icon',
+                'policies.accountLockout': 'lock-icon',
+                'policies.logging': 'content-paste-icon',
+                'policies.logging.security': 'lock-icon',
+                'policies.logging.entityActions': 'event-note-icon',
+                'policies.logging.entityActions.cases': 'cases-icon',
+                'policies.logging.entityActions.users': 'group-icon',
+                'instance': 'work-icon',
+                'instance.branding': 'tune-icon',
+                'instance.contacts': 'chat-icon',
+                'instance.defaults': 'settings-icon',
+                'instance.navigation': 'public-icon',
+                'system': 'file-present-icon'
             };
-            return icons[path] || 'ph-question';
+            return icons[path] || 'more-icon';
         }
 
         function formatLabel(str)
@@ -643,7 +643,7 @@
             {
                 rootItem.classList.add('is-open');
                 const expandIcon = rootItem.querySelector('.reg-tree-item__expand');
-                if (expandIcon) expandIcon.innerHTML = '<i class="ph-duotone ph-folder-open"></i>';
+                if (expandIcon) expandIcon.innerHTML = '<span class="inline-icon expand-more-icon" aria-hidden="true"></span>';
             }
         }
 
@@ -651,13 +651,13 @@
         {
             const hasChildren = node.children && node.children.length > 0;
             const hasSettings = node.settings && node.settings.length > 0;
-            const expandIcon = hasChildren ? '<i class="ph-duotone ph-folder"></i>' : '';
+            const expandIcon = hasChildren ? '<span class="inline-icon chevron-right-icon" aria-hidden="true"></span>' : '';
             const isLeaf = !hasChildren && hasSettings;
 
             let html = '<div class="reg-tree-item" data-id="' + escapeHtml(node.id) + '" data-depth="' + depth + '" data-path="' + escapeHtml(node.path) + '">';
             html += '<div class="reg-tree-item__row" onclick="handleTreeClick(event, \'' + escapeHtml(node.path) + '\')">';
             html += '<span class="reg-tree-item__expand">' + expandIcon + '</span>';
-            html += '<span class="reg-tree-item__icon">' + (isLeaf ? '<i class="ph-duotone ph-file"></i>' : `<i class="ph-duotone ${node.icon}"></i>`) + '</span>';
+            html += '<span class="reg-tree-item__icon">' + (isLeaf ? '<span class="inline-icon file-present-icon" aria-hidden="true"></span>' : `<i class="inline-icon ${node.icon}"></i>`) + '</span>';
             html += '<span class="reg-tree-item__label">' + escapeHtml(node.label) + '</span>';
             html += '</div>';
 
@@ -691,7 +691,7 @@
             {
                 item.classList.toggle('is-open');
                 const expandIcon = item.querySelector(':scope > .reg-tree-item__row .reg-tree-item__expand');
-                expandIcon.innerHTML = item.classList.contains('is-open') ? '<i class="ph-duotone ph-folder-open"></i>' : '<i class="ph-duotone ph-folder"></i>';
+                expandIcon.innerHTML = item.classList.contains('is-open') ? '<span class="inline-icon expand-more-icon" aria-hidden="true"></span>' : '<span class="inline-icon chevron-right-icon" aria-hidden="true"></span>';
             }
 
             policyData.selectedPath = path;
@@ -720,7 +720,7 @@
 
             if (!node)
             {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;padding:20px;">{{ "(Select a category)"|translate }}</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--admin-muted);padding:20px;">{{ "(Select a category)"|translate }}</td></tr>';
                 document.getElementById('itemCount').textContent = '';
                 return;
             }
@@ -729,7 +729,7 @@
 
             if (settings.length === 0)
             {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;padding:20px;">{{ "(No settings at this level - expand subcategories)"|translate }}</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--admin-muted);padding:20px;">{{ "(No settings at this level - expand subcategories)"|translate }}</td></tr>';
                 document.getElementById('itemCount').textContent = '';
                 return;
             }
@@ -1034,7 +1034,7 @@
             const recEl = document.getElementById('helpRecommendation');
             if (help.recommendation)
             {
-                recEl.innerHTML = '<i class="ph-duotone ph-lightbulb"></i> ' + help.recommendation;
+                recEl.innerHTML = '<span class="inline-icon notification-important-icon" aria-hidden="true"></span> ' + help.recommendation;
                 recEl.classList.add('is-visible');
             }
             else

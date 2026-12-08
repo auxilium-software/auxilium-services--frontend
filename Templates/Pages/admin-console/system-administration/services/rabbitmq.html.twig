@@ -1,14 +1,14 @@
 {% extends '/Bases/AdminConsole.html.twig' %}
-{% block content %}
+{% block admin_content %}
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph ph-envelope"></i>
-            {{ "RabbitMQ"|translate }}
-            <span class="page-title__sub">{{ "Monitor the RabbitMQ message broker"|translate }}</span>
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon email-icon" aria-hidden="true"></span>
+            {{ "RabbitMQ"|translate }}</h1>
+            <p class="page-title__sub">{{ "Monitor the RabbitMQ message broker"|translate }}</p>
         </div>
         <div class="page-title__actions">
             <button type="button" class="form-btn" onclick="loadAll()">
-                <i class="ph ph-arrow-clockwise"></i> {{ "Refresh"|translate }}
+                <span class="inline-icon sync-icon" aria-hidden="true"></span> {{ "Refresh"|translate }}
             </button>
         </div>
     </div>
@@ -60,7 +60,7 @@
     </div>
 
     <div class="panel">
-        <div class="panel__header"><span><i class="ph ph-envelope"></i> {{ "Current Queue Depths"|translate }}</span></div>
+        <div class="panel__header"><span><span class="inline-icon email-icon" aria-hidden="true"></span> {{ "Current Queue Depths"|translate }}</span></div>
         <div class="panel__body" style="padding: 0; max-height: 300px; overflow-y: auto;">
             <table class="admin-table admin-table--compact">
                 <thead><tr>
@@ -69,7 +69,7 @@
                     <th>{{ "Last Reading"|translate }}</th>
                 </tr></thead>
                 <tbody id="queueBody">
-                <tr><td colspan="3" style="text-align:center;color:#666;padding:20px;">{{ "Loading..."|translate }}</td></tr>
+                <tr><td colspan="3" style="text-align:center;color:var(--admin-muted);padding:20px;">{{ "Loading..."|translate }}</td></tr>
                 </tbody>
             </table>
         </div>
@@ -103,9 +103,9 @@
                         readyByQueue.map(q => ({ label: q.label, metrics: q.metrics })),
                         { fmt: MetricFmt.count, y: MetricAxis.count }
                 );
-                dash.lineChart('dlqChart', m.RabbitMq_DeadLetterDepth, { label: '{{ "Dead Letters"|translate }}', fmt: MetricFmt.count, color: '#ff0000', y: MetricAxis.count });
-                dash.lineChart('probeChart', m.RabbitMq_ProbeLatencyInMs, { label: '{{ "Latency"|translate }}', fmt: MetricFmt.ms, color: '#0000ff', y: MetricAxis.ms });
-                dash.lineChart('reachChart', m.RabbitMq_IsReachable, { label: '{{ "Reachable"|translate }}', fmt: v => v === 1 ? '{{ "Up"|translate }}' : '{{ "Down"|translate }}', color: '#00ff00', y: { min: 0, max: 1, ticks: { stepSize: 1, callback: v => v === 1 ? '{{ "Up"|translate }}' : '{{ "Down"|translate }}' } } });
+                dash.lineChart('dlqChart', m.RabbitMq_DeadLetterDepth, { label: '{{ "Dead Letters"|translate }}', fmt: MetricFmt.count, color: 'var(--negative-badge-color)', y: MetricAxis.count });
+                dash.lineChart('probeChart', m.RabbitMq_ProbeLatencyInMs, { label: '{{ "Latency"|translate }}', fmt: MetricFmt.ms, color: 'var(--information-color)', y: MetricAxis.ms });
+                dash.lineChart('reachChart', m.RabbitMq_IsReachable, { label: '{{ "Reachable"|translate }}', fmt: v => v === 1 ? '{{ "Up"|translate }}' : '{{ "Down"|translate }}', color: 'var(--positive-badge-color)', y: { min: 0, max: 1, ticks: { stepSize: 1, callback: v => v === 1 ? '{{ "Up"|translate }}' : '{{ "Down"|translate }}' } } });
 
                 dash.footer('readyFooter', m.RabbitMq_MessagesReadyCount, '{{ "readings"|translate }}', '{{ "Last updated"|translate }}');
                 dash.footer('dlqFooter', m.RabbitMq_DeadLetterDepth, '{{ "readings"|translate }}', '{{ "Last updated"|translate }}');
@@ -115,7 +115,7 @@
                 const tbody = document.getElementById('queueBody');
                 if (!readyByQueue.length)
                 {
-                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#666;padding:20px;">{{ "No data yet"|translate }}</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--admin-muted);padding:20px;">{{ "No data yet"|translate }}</td></tr>';
                 }
                 else
                 {

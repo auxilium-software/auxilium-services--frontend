@@ -1,97 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{{ "Auxilium Administration Console"|translate }}</title>
-        <link rel="stylesheet" href="/Static/CSS/AdminConsole.css">
-        <link
-            rel="stylesheet"
-            type="text/css"
-            href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css"
-        />
-        <link rel="icon" type="image/svg" href="/Static/Images/Favicons/AdminPanel.svg" />
-        {% include '/Partials/JSImports.html.twig' %}
-    </head>
-    <body data-density="{{ Preferences.AdminDensity|default('comfortable') }}">
-        <div class="page-container">
+{% extends "/Bases/StandardWebPage.html.twig" %}
 
-            {# ====== MOBILE TOGGLE BUTTON ====== #}
-            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
-                <span class="nav-toggle__icon">☰</span>
-                <span class="nav-toggle__text">Menu</span>
-            </button>
+{% block title %}{% block admin_title %}{{ "Administration Console"|translate }}{% endblock %}{% endblock %}
 
-            {# ====== MOBILE OVERLAY ====== #}
-            <div class="nav-overlay" id="navOverlay">
+{% block body_attributes %} class="admin-console" data-density="{{ Preferences.AdminDensity|default('comfortable') }}"{% endblock %}
+
+{% block head_assets %}
+    {{ parent() }}
+    <style>@import url("/Static/CSS/AdminConsole.css");</style>
+{% endblock %}
+
+{# the skip link target sits at the top of the page content rather than above the section menu #}
+{% block default_content_link %}{% endblock %}
+
+{% block content %}
+    <div class="admin-mode-banner" role="note">
+        <p class="admin-mode-banner__label">{{ "Administration mode: changes made here affect everyone using this instance"|translate }}</p>
+    </div>
+
+    <div class="admin-console-shell">
+        <div class="inner-content">
+            <div class="navigation-breadcrumb-container">
+                <a class="navigation-breadcrumb" href="/dashboard">{{ "home"|translate }}</a>
+                {% for crumbDetails in Breadcrumbs %}
+                    <a class="navigation-breadcrumb" href="{{ crumbDetails.HREF }}">{{ crumbDetails.Label|translate }}</a>
+                {% endfor %}
             </div>
 
-            {# ====== NAVIGATION PANEL ====== #}
-            <nav class="nav-panel" id="navPanel">
-                <div class="nav-header">
-                    <div class="nav-header-inner">
-                        {{ "Auxilium Administration Console"|translate }}
-                    </div>
-                </div>
+            <div class="admin-layout">
+                <nav class="admin-navigation" id="AdminNavigation" aria-label="{{ "Administration console"|translate }}">
+                    <button
+                            type="button"
+                            class="button admin-navigation__toggle"
+                            id="AdminNavigationToggle"
+                            aria-expanded="false"
+                            aria-controls="AdminNavigationMenu"
+                    >
+                        <span class="inline-icon format-list-bulleted-icon" aria-hidden="true"></span>
+                        <span>{{ "Administration menu"|translate }}</span>
+                        <span class="inline-icon expand-more-icon admin-navigation__toggle-chevron" aria-hidden="true"></span>
+                    </button>
 
-                <div class="nav-content">
-                    {% for item in NavigationTree %}
-                        {% include '/Partials/AdminConsoleNavigationItem.html.twig' with {'item': item, 'depth': 0} %}
-                    {% endfor %}
-                </div>
-
-                <div class="nav-footer">
-                    <span class="nav-footer__text">{{ "Administrator Mode"|translate }}</span>
-                    <span class="nav-footer__status">
-                        <span class="nav-footer__status-dot"></span> {{ "Operational"|translate }}
-                    </span>
-                </div>
-            </nav>
-
-            {# ====== MAIN CONTENT ====== #}
-            <main class="main-content">
-                <div class="content-header">
-                    <span class="breadcrumb">
-                        <a href="/">{{ "Auxilium Home"|translate }}</a> »
-                        {% for crumbDetails in Breadcrumbs %}
-                            <a href="{{ crumbDetails.HREF }}">{{ crumbDetails.Label }}</a>{% if not loop.last %} » {% endif %}
+                    <div class="admin-navigation__menu" id="AdminNavigationMenu">
+                        <p class="admin-navigation__title">{{ "Administration Console"|translate }}</p>
+                        {% for item in NavigationTree %}
+                            {% include '/Partials/AdminConsoleNavigationItem.html.twig' with {'item': item, 'depth': 0} %}
                         {% endfor %}
-                    </span>
-                    <span id="DateTimeReadout" class="date-time">{{ "now"|date("l, F j, Y") }}</span>
-                </div>
+                    </div>
+                </nav>
 
-                <div class="content-body">
-                    {% block content %}
-                    {% endblock %}
-                </div>
-
-                <div class="content-footer">
-                    © {{ "now"|date("Y") }} Auxilium Software. All Rights Reserved.
-                </div>
-            </main>
+                <main class="admin-main">
+                    <div id="main-content" class="reference-element"></div>
+                    {% block admin_content %}{% endblock %}
+                </main>
+            </div>
         </div>
+    </div>
 
-        <script src="/Static/JS/AdminConsole/Constants.js"></script>
-        <script src="/Static/JS/AdminConsole/ChartJSConfig.js"></script>
-        <script src="/Static/JS/AdminConsole/ServiceMetricsDashboard.js"></script>
-        <script src="/Static/JS/AdminConsole/RetroGauge.js"></script>
-        <script src="/Static/JS/AdminConsole/TreeNavigation.js"></script>
-        {% block scripts %}
-        {% endblock %}
-        <script>
-            setInterval(function () {
-                const now = new Date();
-                document.getElementById('DateTimeReadout').textContent = now.toLocaleDateString('en-GB', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                }) + ' ' + now.toLocaleTimeString('en-GB', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit'
-                });
-            }, 100);
-        </script>
-    </body>
-</html>
+    <script src="/Static/JS/AdminConsole/Constants.js"></script>
+    <script src="/Static/JS/AdminConsole/ChartJSConfig.js"></script>
+    <script src="/Static/JS/AdminConsole/ServiceMetricsDashboard.js"></script>
+    <script src="/Static/JS/AdminConsole/RetroGauge.js"></script>
+    <script src="/Static/JS/AdminConsole/TreeNavigation.js"></script>
+    {% block scripts %}{% endblock %}
+{% endblock %}

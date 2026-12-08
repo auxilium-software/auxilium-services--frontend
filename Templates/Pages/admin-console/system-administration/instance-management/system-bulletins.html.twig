@@ -1,14 +1,14 @@
 {% extends '/Bases/AdminConsole.html.twig' %}
-{% block content %}
+{% block admin_content %}
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph ph-megaphone"></i>
-            {{ "System Bulletins"|translate }}
-            <span class="page-title__sub">{{ "Manage system-wide announcements"|translate }}</span>
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon notifications-active-icon" aria-hidden="true"></span>
+                {{ "System Bulletins"|translate }}</h1>
+            <p class="page-title__sub">{{ "Manage system-wide announcements"|translate }}</p>
         </div>
         <div class="page-title__actions">
             <button class="form-btn form-btn--primary" onclick="document.getElementById('createBulletinDialog').style.display='block'">
-                <i class="ph ph-plus-circle"></i>
+                <span class="inline-icon add-icon" aria-hidden="true"></span>
                 {{ "Create a Bulletin"|translate }}
             </button>
         </div>
@@ -18,20 +18,20 @@
         <table class="admin-table" id="activeBulletinsTable">
             <caption>{{ "Active Bulletins"|translate }}</caption>
             <thead>
-                <tr>
-                    <th>{{ "Severity"|translate }}</th>
-                    <th>{{ "Title"|translate }}</th>
-                    <th>{{ "Content"|translate }}</th>
-                    <th>{{ "Is Dismissable?"|translate }}</th>
-                    <th>{{ "Starts At"|translate }}</th>
-                    <th>{{ "Ends At"|translate }}</th>
-                    <th>{{ "Target Audience"|translate }}</th>
-                    <th>{{ "Specific User ID"|translate }}</th>
-                    <th>{{ "Controls"|translate }}</th>
-                </tr>
+            <tr>
+                <th>{{ "Severity"|translate }}</th>
+                <th>{{ "Title"|translate }}</th>
+                <th>{{ "Content"|translate }}</th>
+                <th>{{ "Is Dismissable?"|translate }}</th>
+                <th>{{ "Starts At"|translate }}</th>
+                <th>{{ "Ends At"|translate }}</th>
+                <th>{{ "Target Audience"|translate }}</th>
+                <th>{{ "Specific User ID"|translate }}</th>
+                <th>{{ "Controls"|translate }}</th>
+            </tr>
             </thead>
             <tbody id="activeBulletinsTableBody">
-                <tr><td colspan="9"><em>{{ "Loading..."|translate }}</em></td></tr>
+            <tr><td colspan="9"><em>{{ "Loading..."|translate }}</em></td></tr>
             </tbody>
         </table>
     </div>
@@ -40,20 +40,20 @@
         <table class="admin-table" id="scheduledBulletinsTable">
             <caption>{{ "Scheduled Bulletins"|translate }}</caption>
             <thead>
-                <tr>
-                    <th>{{ "Severity"|translate }}</th>
-                    <th>{{ "Title"|translate }}</th>
-                    <th>{{ "Content"|translate }}</th>
-                    <th>{{ "Is Dismissable?"|translate }}</th>
-                    <th>{{ "Starts At"|translate }}</th>
-                    <th>{{ "Ends At"|translate }}</th>
-                    <th>{{ "Target Audience"|translate }}</th>
-                    <th>{{ "Specific User ID"|translate }}</th>
-                    <th>{{ "Controls"|translate }}</th>
-                </tr>
+            <tr>
+                <th>{{ "Severity"|translate }}</th>
+                <th>{{ "Title"|translate }}</th>
+                <th>{{ "Content"|translate }}</th>
+                <th>{{ "Is Dismissable?"|translate }}</th>
+                <th>{{ "Starts At"|translate }}</th>
+                <th>{{ "Ends At"|translate }}</th>
+                <th>{{ "Target Audience"|translate }}</th>
+                <th>{{ "Specific User ID"|translate }}</th>
+                <th>{{ "Controls"|translate }}</th>
+            </tr>
             </thead>
             <tbody id="scheduledBulletinsTableBody">
-                <tr><td colspan="9"><em>{{ "Loading..."|translate }}</em></td></tr>
+            <tr><td colspan="9"><em>{{ "Loading..."|translate }}</em></td></tr>
             </tbody>
         </table>
     </div>
@@ -62,33 +62,33 @@
         <table class="admin-table" id="previousBulletinsTable">
             <caption>{{ "Previous Bulletins"|translate }}</caption>
             <thead>
-                <tr>
-                    <th>{{ "Severity"|translate }}</th>
-                    <th>{{ "Title"|translate }}</th>
-                    <th>{{ "Content"|translate }}</th>
-                    <th>{{ "Is Dismissable?"|translate }}</th>
-                    <th>{{ "Starts At"|translate }}</th>
-                    <th>{{ "Ends At"|translate }}</th>
-                    <th>{{ "Target Audience"|translate }}</th>
-                    <th>{{ "Specific User ID"|translate }}</th>
-                    <th>{{ "Controls"|translate }}</th>
-                </tr>
+            <tr>
+                <th>{{ "Severity"|translate }}</th>
+                <th>{{ "Title"|translate }}</th>
+                <th>{{ "Content"|translate }}</th>
+                <th>{{ "Is Dismissable?"|translate }}</th>
+                <th>{{ "Starts At"|translate }}</th>
+                <th>{{ "Ends At"|translate }}</th>
+                <th>{{ "Target Audience"|translate }}</th>
+                <th>{{ "Specific User ID"|translate }}</th>
+                <th>{{ "Controls"|translate }}</th>
+            </tr>
             </thead>
             <tbody id="previousBulletinsTableBody">
-                <tr><td colspan="9"><em>{{ "Loading..."|translate }}</em></td></tr>
+            <tr><td colspan="9"><em>{{ "Loading..."|translate }}</em></td></tr>
             </tbody>
         </table>
     </div>
 
-    <div id="createBulletinDialog" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:400px;">
+    <div id="createBulletinDialog" class="confirm-overlay" style="display:none; z-index:2000;">
+        <div class="confirm-dialog" style="width:25rem;">
             <div class="panel">
                 <div class="panel__header">
                     <span>
-                        <i class="ph ph-plus-circle"></i>
+                        <span class="inline-icon add-icon" aria-hidden="true"></span>
                         {{ "Create a New System Bulletin"|translate }}
                     </span>
-                    <button class="chart-container__header-btn" onclick="document.getElementById('createBulletinDialog').style.display='none'">✕</button>
+                    <button class="chart-container__header-btn" onclick="document.getElementById('createBulletinDialog').style.display='none'" aria-label="{{ "Close"|translate }}"><span class="inline-icon close-icon" aria-hidden="true"></span></button>
                 </div>
                 <div class="panel__body">
                     <div class="detail-list" style="grid-template-columns: 100px 1fr;">
@@ -133,7 +133,7 @@
                 <div class="panel__footer" style="display:flex; justify-content:flex-end; gap:6px;">
                     <button class="form-btn" onclick="document.getElementById('createBulletinDialog').style.display='none'">{{ "Cancel"|translate }}</button>
                     <button class="form-btn form-btn--primary" onclick="createBulletin()">
-                        <i class="ph ph-floppy-disk"></i>
+                        <span class="inline-icon save-icon" aria-hidden="true"></span>
                         {{ "Create Bulletin"|translate }}
                     </button>
                 </div>
@@ -170,18 +170,18 @@
         function renderBulletinRow(bulletin, showControls = true)
         {
             const controls = showControls
-                ? `<button class="form-btn form-btn--danger form-btn--sm"
+                    ? `<button class="form-btn form-btn--danger form-btn--sm"
                            onclick="deactivateBulletin('${bulletin.id}')">
-                       <i class="ph ph-trash"></i> {{ "Deactivate"|translate }}
+                       <span class="inline-icon delete-icon" aria-hidden="true"></span> {{ "Deactivate"|translate }}
                    </button>`
-                : '-';
+                    : '-';
 
             return `
                 <tr>
                     <td>${severityBadge(bulletin.severity)}</td>
                     <td>${bulletin.title}</td>
                     <td>${bulletin.content}</td>
-                    <td>${bulletin.isDismissible ? '✓' : '✗'}</td>
+                    <td>${bulletin.isDismissible ? '{{ "Yes"|translate }}' : '{{ "No"|translate }}'}</td>
                     <td>${formatDate(bulletin.startsAt)}</td>
                     <td>${formatDate(bulletin.endsAt)}</td>
                     <td>${bulletin.targetAudience || '-'}</td>
@@ -228,28 +228,28 @@
 
                 const activeBody = document.getElementById('activeBulletinsTableBody');
                 activeBody.innerHTML = active.length
-                    ? active.map(b => renderBulletinRow(b, true)).join('')
-                    : renderEmptyRow('{{ "No active bulletins"|translate }}');
+                        ? active.map(b => renderBulletinRow(b, true)).join('')
+                        : renderEmptyRow('{{ "No active bulletins"|translate }}');
 
                 const scheduledBody = document.getElementById('scheduledBulletinsTableBody');
                 scheduledBody.innerHTML = scheduled.length
-                    ? scheduled.map(b => renderBulletinRow(b, true)).join('')
-                    : renderEmptyRow('{{ "No scheduled bulletins"|translate }}');
+                        ? scheduled.map(b => renderBulletinRow(b, true)).join('')
+                        : renderEmptyRow('{{ "No scheduled bulletins"|translate }}');
 
                 const previousBody = document.getElementById('previousBulletinsTableBody');
                 previousBody.innerHTML = previous.length
-                    ? previous.map(b => renderBulletinRow(b, false)).join('')
-                    : renderEmptyRow('{{ "No previous bulletins"|translate }}');
+                        ? previous.map(b => renderBulletinRow(b, false)).join('')
+                        : renderEmptyRow('{{ "No previous bulletins"|translate }}');
             }
             catch (error)
             {
                 console.error('Failed to load bulletins:', error);
                 document.getElementById('activeBulletinsTableBody').innerHTML
-                    = renderEmptyRow('{{ "Failed to load bulletins"|translate }}');
+                        = renderEmptyRow('{{ "Failed to load bulletins"|translate }}');
                 document.getElementById('scheduledBulletinsTableBody').innerHTML
-                    = renderEmptyRow('{{ "Failed to load bulletins"|translate }}');
+                        = renderEmptyRow('{{ "Failed to load bulletins"|translate }}');
                 document.getElementById('previousBulletinsTableBody').innerHTML
-                    = renderEmptyRow('{{ "Failed to load bulletins"|translate }}');
+                        = renderEmptyRow('{{ "Failed to load bulletins"|translate }}');
             }
         }
 
@@ -258,14 +258,14 @@
             try
             {
                 await api.Admin_CreateBulletin(
-                    document.getElementById('newSystemBulletinSeverity').value,
-                    document.getElementById('newSystemBulletinTitle').value,
-                    document.getElementById('newSystemBulletinContent').value,
-                    document.getElementById('newSystemBulletinIsDismissible').checked,
-                    document.getElementById('newSystemBulletinDueToStartAt').value || null,
-                    document.getElementById('newSystemBulletinDueToEndAt').value || null,
-                    document.getElementById('newSystemBulletinTargetAudienceGroup').value,
-                    document.getElementById('newSystemBulletinSpecificUserId').value || null,
+                        document.getElementById('newSystemBulletinSeverity').value,
+                        document.getElementById('newSystemBulletinTitle').value,
+                        document.getElementById('newSystemBulletinContent').value,
+                        document.getElementById('newSystemBulletinIsDismissible').checked,
+                        document.getElementById('newSystemBulletinDueToStartAt').value || null,
+                        document.getElementById('newSystemBulletinDueToEndAt').value || null,
+                        document.getElementById('newSystemBulletinTargetAudienceGroup').value,
+                        document.getElementById('newSystemBulletinSpecificUserId').value || null,
                 );
 
                 document.getElementById('createBulletinDialog').style.display = 'none';
@@ -286,9 +286,9 @@
             {
                 console.error('Failed to create bulletin:', error);
                 new ToastNotification(
-                    await Localisation.translate('Failed to create bulletin'),
-                    'alert-circle',
-                    'error'
+                        await Localisation.translate('Failed to create bulletin'),
+                        'error',
+                        'error'
                 );
             }
         }
@@ -309,9 +309,9 @@
             {
                 console.error('Failed to deactivate bulletin:', error);
                 new ToastNotification(
-                    await Localisation.translate('Failed to deactivate bulletin'),
-                    'alert-circle',
-                    'error'
+                        await Localisation.translate('Failed to deactivate bulletin'),
+                        'error',
+                        'error'
                 );
             }
         }

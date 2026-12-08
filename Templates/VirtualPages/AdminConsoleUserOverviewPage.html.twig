@@ -1,15 +1,15 @@
 {% extends '/Bases/AdminConsole.html.twig' %}
 
-{% block content %}
+{% block admin_content %}
     {# ===== PAGE TITLE ===== #}
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph-duotone ph-user"></i> {{ "User Details"|translate }}
-            <span class="page-title__sub" id="pageSubtitle">{{ "Loading"|translate }}</span>
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon account-box-icon" aria-hidden="true"></span> {{ "User Details"|translate }}</h1>
+            <p class="page-title__sub" id="pageSubtitle">{{ "Loading"|translate }}</p>
         </div>
         <div class="page-title__actions">
             <a href="/admin-console/object-management/user-management" class="form-btn">
-                <i class="ph-duotone ph-arrow-left"></i> {{ "Back to Users"|translate }}
+                <span class="inline-icon reverse-internal-link-marker-icon" aria-hidden="true"></span> {{ "Back to Users"|translate }}
             </a>
         </div>
     </div>
@@ -17,7 +17,7 @@
     {# ===== PROFILE HEADER ===== #}
     <div class="profile-header" id="profileHeader">
         <div class="profile-header__avatar" id="profileAvatar">
-            <i class="ph-duotone ph-question-mark"></i>
+            <span class="inline-icon more-icon" aria-hidden="true"></span>
         </div>
         <div class="profile-header__info">
             <div class="profile-header__name" id="profileName">
@@ -28,11 +28,11 @@
         </div>
         <div class="profile-header__actions">
             <button class="form-btn form-btn--primary" onclick="toggleEditMode()">
-                <i class="ph-duotone ph-pencil"></i>
+                <span class="inline-icon edit-icon" aria-hidden="true"></span>
                 {{ "Edit User"|translate }}
             </button>
             <button class="form-btn form-btn--danger" id="btnDelete" onclick="confirmAction('delete')">
-                <i class="ph-duotone ph-trash"></i>
+                <span class="inline-icon delete-icon" aria-hidden="true"></span>
                 {{ "Delete User"|translate }}
             </button>
         </div>
@@ -45,10 +45,10 @@
             {# Personal Details #}
             <div class="panel" id="panelPersonal">
                 <div class="panel__header">
-                    <i class="ph-duotone ph-clipboard"></i>
+                    <span class="inline-icon content-paste-icon" aria-hidden="true"></span>
                     {{ "Personal Details"|translate }}
                     <button class="chart-container__header-btn" id="btnSavePersonal" style="display:none;" onclick="savePersonalDetails()">
-                        <i class="ph-duotone ph-floppy-disk"></i>
+                        <span class="inline-icon save-icon" aria-hidden="true"></span>
                         {{ "Save"|translate }}
                     </button>
                 </div>
@@ -129,13 +129,13 @@
             {# Additional Properties #}
             <div class="panel" id="panelAdditional">
                 <div class="panel__header">
-                    <i class="ph-duotone ph-paperclip"></i>
+                    <span class="inline-icon attach-file-icon" aria-hidden="true"></span>
                     {{ "Additional Properties"|translate }}
                     <span class="chart-container__header-btn" id="additionalCount">0</span>
                 </div>
                 <div class="panel__body">
                     <div class="detail-list" id="additionalProperties">
-                        <dt colspan="2" style="grid-column: 1 / -1; text-align: center; color: #666; padding: 12px;">
+                        <dt colspan="2" style="grid-column: 1 / -1; text-align: center; color: var(--admin-muted); padding: 12px;">
                             {{ "Loading..."|translate }}
                         </dt>
                     </div>
@@ -148,13 +148,13 @@
             {# Account Info #}
             <div class="panel">
                 <div class="panel__header">
-                    <i class="ph-duotone ph-key"></i>
+                    <span class="inline-icon key-icon" aria-hidden="true"></span>
                     {{ "Account Information"|translate }}
                 </div>
                 <div class="panel__body">
                     <div class="detail-list" id="accountDetails">
                         <dt>{{ "User ID"|translate }}</dt>
-                        <dd id="fieldUserId" style="font-family: monospace; font-size: 10px;">-</dd>
+                        <dd id="fieldUserId" style="font-family: monospace; font-size:0.75rem;">-</dd>
 
                         <dt>{{ "Status"|translate }}</dt>
                         <dd id="fieldStatus">-</dd>
@@ -177,10 +177,10 @@
             {# Permissions #}
             <div class="panel" id="panelPermissions">
                 <div class="panel__header">
-                    <i class="ph-duotone ph-shield-checkered"></i>
+                    <span class="inline-icon security-icon" aria-hidden="true"></span>
                     {{ "Permissions"|translate }}
                     <button class="chart-container__header-btn" id="btnSavePermissions" style="display:none;" onclick="savePermissions()">
-                        <i class="ph-duotone ph-floppy-disk"></i>
+                        <span class="inline-icon save-icon" aria-hidden="true"></span>
                         {{ "Save"|translate }}
                     </button>
                 </div>
@@ -192,8 +192,7 @@
                         </div>
                         <div class="action-card__control">
                             <label class="toggle">
-                                <input type="checkbox" id="permAdmin" onchange="onPermissionChange()">
-                                <span class="toggle__track"><span class="toggle__thumb"></span></span>
+                                <input type="checkbox" class="slider" id="permAdmin" onchange="onPermissionChange()">
                             </label>
                         </div>
                     </div>
@@ -205,8 +204,7 @@
                         </div>
                         <div class="action-card__control">
                             <label class="toggle">
-                                <input type="checkbox" id="permCaseWorkerManager" onchange="onPermissionChange()">
-                                <span class="toggle__track"><span class="toggle__thumb"></span></span>
+                                <input type="checkbox" class="slider" id="permCaseWorkerManager" onchange="onPermissionChange()">
                             </label>
                         </div>
                     </div>
@@ -218,8 +216,7 @@
                         </div>
                         <div class="action-card__control">
                             <label class="toggle">
-                                <input type="checkbox" id="permCaseWorker" onchange="onPermissionChange()">
-                                <span class="toggle__track"><span class="toggle__thumb"></span></span>
+                                <input type="checkbox" class="slider" id="permCaseWorker" onchange="onPermissionChange()">
                             </label>
                         </div>
                     </div>
@@ -229,7 +226,7 @@
             {# Security Actions #}
             <div class="panel">
                 <div class="panel__header">
-                    <i class="ph-duotone ph-warning"></i>
+                    <span class="inline-icon warning-icon" aria-hidden="true"></span>
                     {{ "Security Actions"|translate }}
                 </div>
                 <div class="panel__body">
@@ -240,8 +237,7 @@
                         </div>
                         <div class="action-card__control">
                             <label class="toggle" id="toggleBlock">
-                                <input type="checkbox" id="chkBlockLogin" onchange="confirmAction('toggleBlock')">
-                                <span class="toggle__track"><span class="toggle__thumb"></span></span>
+                                <input type="checkbox" class="slider" id="chkBlockLogin" onchange="confirmAction('toggleBlock')">
                                 <span class="toggle__label--off" id="blockLabel">{{ "Allowed"|translate }}</span>
                             </label>
                         </div>
@@ -254,7 +250,7 @@
                         </div>
                         <div class="action-card__control">
                             <button class="form-btn form-btn--sm" onclick="confirmAction('forcePasswordReset')">
-                                <i class="ph-duotone ph-lock"></i>
+                                <span class="inline-icon lock-icon" aria-hidden="true"></span>
                                 {{ "Send Reset"|translate }}
                             </button>
                         </div>
@@ -263,20 +259,20 @@
             </div>
 
             {# Danger Zone #}
-            <div class="panel">
-                <div class="panel__header" style="background: linear-gradient(180deg, #d9534f 0%, #ac2925 100%);">
-                    <i class="ph-duotone ph-warning-octagon"></i>
+            <div class="panel panel--danger">
+                <div class="panel__header">
+                    <span class="inline-icon dangerous-icon" aria-hidden="true"></span>
                     {{ "Danger Zone"|translate }}
                 </div>
                 <div class="panel__body">
-                    <div class="action-card" style="border-color: #f5c6cb;">
+                    <div class="action-card" style="border-color: var(--admin-hairline);">
                         <div class="action-card__info">
-                            <div class="action-card__title" style="color: #ac2925;">{{ "Delete User Account"|translate }}</div>
+                            <div class="action-card__title" style="color: var(--negative-badge-color);">{{ "Delete User Account"|translate }}</div>
                             <div class="action-card__desc">{{ "Permanently remove this user and all associated data. This action cannot be undone."|translate }}</div>
                         </div>
                         <div class="action-card__control">
                             <button class="form-btn form-btn--danger form-btn--sm" onclick="confirmAction('delete')">
-                                <i class="ph-duotone ph-trash"></i>
+                                <span class="inline-icon delete-icon" aria-hidden="true"></span>
                                 {{ "Delete"|translate }}
                             </button>
                         </div>
@@ -289,16 +285,16 @@
     {# ===== AUDIT LOG ===== #}
     <div class="panel">
         <div class="panel__header">
-            <i class="ph-duotone ph-scroll"></i>
+            <span class="inline-icon checklist-icon" aria-hidden="true"></span>
             {{ "Recent Activity"|translate }}
             <button class="chart-container__header-btn" onclick="loadAuditLog()">
-                <i class="ph-duotone ph-arrows-counter-clockwise"></i>
+                <span class="inline-icon undo-icon" aria-hidden="true"></span>
                 {{ "Refresh"|translate }}
             </button>
         </div>
         <div class="panel__body" id="auditLogBody">
             <ul class="audit-list" id="auditLog">
-                <li class="audit-list__item" style="justify-content:center; color:#666; padding:12px;">
+                <li class="audit-list__item" style="justify-content:center; color:var(--admin-muted); padding:12px;">
                     {{ "Loading activity log..."|translate }}
                 </li>
             </ul>
@@ -313,19 +309,19 @@
         <div class="confirm-dialog">
             <div class="panel">
                 <div class="panel__header" id="confirmHeader">
-                    <i class="ph-duotone ph-warning"></i>
+                    <span class="inline-icon warning-icon" aria-hidden="true"></span>
                     {{ "Confirm Action"|translate }}
                 </div>
                 <div class="panel__body">
                     <div style="display:flex; gap:12px; margin-bottom:12px;">
-                        <div style="font-size:28px; flex-shrink:0;" id="confirmIcon"><i class="ph-duotone ph-warning"></i></div>
+                        <div style="font-size:1.6rem; flex-shrink:0;" id="confirmIcon"><span class="inline-icon warning-icon" aria-hidden="true"></span></div>
                         <div>
                             <div style="font-weight:bold; margin-bottom:6px;" id="confirmTitle"></div>
-                            <div style="font-size:10px; color:#666;" id="confirmDesc"></div>
+                            <div style="font-size:0.75rem; color:var(--admin-muted);" id="confirmDesc"></div>
                         </div>
                     </div>
-                    <div style="background:#ffffcc; border:1px solid #e6d600; padding:8px 10px; margin-bottom:10px; font-size:10px;">
-                        <i class="ph-duotone ph-key"></i>
+                    <div style="background:var(--admin-warning-wash); border:1px solid var(--neutral-badge-color); padding:8px 10px; margin-bottom:10px; font-size:0.75rem;">
+                        <span class="inline-icon key-icon" aria-hidden="true"></span>
                         {{ "This action requires two-factor authentication."|translate }}
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;">
@@ -338,9 +334,9 @@
                                autocomplete="one-time-code"
                                inputmode="numeric"
                                pattern="[0-9]{6}"
-                               style="width:100px; font-size:14px; text-align:center; letter-spacing:4px; font-family:monospace;">
+                               style="width:100px; font-size:1rem; text-align:center; letter-spacing:4px; font-family:monospace;">
                     </div>
-                    <div id="totpError" style="color:#ac2925; font-size:10px; margin-top:4px; display:none;"></div>
+                    <div id="totpError" style="color:var(--negative-badge-color); font-size:0.75rem; margin-top:4px; display:none;"></div>
                 </div>
                 <div class="panel__footer" style="display:flex; justify-content:flex-end; gap:6px;">
                     <button class="form-btn" onclick="closeConfirm()">{{ "Cancel"|translate }}</button>
@@ -381,7 +377,7 @@
 
             if (!user)
             {
-                document.getElementById('pageSubtitle').textContent = '- {{ "User not found"|translate }}';
+                document.getElementById('pageSubtitle').textContent = '{{ "User not found"|translate }}';
                 return;
             }
 
@@ -399,7 +395,7 @@
         function renderProfile(user)
         {
             // subtitle
-            document.getElementById('pageSubtitle').textContent = '- ' + (user.fullName || user.emailAddress || userId);
+            document.getElementById('pageSubtitle').textContent = (user.fullName || user.emailAddress || userId);
 
             // avatar
             const avatar = document.getElementById('profileAvatar');
@@ -427,18 +423,18 @@
             // email
             const email = user.emailAddress || '-';
             if (email !== '-' && email !== '[REDACTED]')
-                document.getElementById('profileEmail').innerHTML = '<i class="ph-duotone ph-envelope"></i> <a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + '</a>';
+                document.getElementById('profileEmail').innerHTML = '<span class="inline-icon email-icon" aria-hidden="true"></span> <a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + '</a>';
             else
-                document.getElementById('profileEmail').innerHTML = '<i class="ph-duotone ph-envelope"></i> ' + escapeHtml(email);
+                document.getElementById('profileEmail').innerHTML = '<span class="inline-icon email-icon" aria-hidden="true"></span> ' + escapeHtml(email);
 
             // meta line
             const metaItems = [];
             if (user.telephoneNumber && user.telephoneNumber !== '[REDACTED]')
-                metaItems.push('<i class="ph-duotone ph-phone"></i> ' + escapeHtml(user.telephoneNumber));
+                metaItems.push('<span class="inline-icon chat-icon" aria-hidden="true"></span> ' + escapeHtml(user.telephoneNumber));
             if (user.languagePreference && user.languagePreference !== '[REDACTED]')
-                metaItems.push('<i class="ph-duotone ph-globe"></i> ' + escapeHtml(user.languagePreference));
+                metaItems.push('<span class="inline-icon public-icon" aria-hidden="true"></span> ' + escapeHtml(user.languagePreference));
             if (user.createdAt)
-                metaItems.push('<i class="ph-duotone ph-calendar"></i> {{ "Joined"|translate }} ' + formatDate(user.createdAt));
+                metaItems.push('<span class="inline-icon event-icon" aria-hidden="true"></span> {{ "Joined"|translate }} ' + formatDate(user.createdAt));
 
             const metaEl = document.getElementById('profileMeta');
             metaEl.innerHTML = metaItems.map(function(item) {
@@ -507,9 +503,9 @@
 
             // ●
             if (isBlocked)
-                document.getElementById('fieldStatus').innerHTML = '<span class="status-indicator status-indicator--blocked"><i class="ph-duotone ph-circle"></i> {{ "Blocked"|translate }}</span>';
+                document.getElementById('fieldStatus').innerHTML = '<span class="status-indicator status-indicator--blocked"><span class="inline-icon status-dot-icon" aria-hidden="true"></span> {{ "Blocked"|translate }}</span>';
             else
-                document.getElementById('fieldStatus').innerHTML = '<span class="status-indicator status-indicator--active"><i class="ph-duotone ph-circle"></i> {{ "Active"|translate }}</span>';
+                document.getElementById('fieldStatus').innerHTML = '<span class="status-indicator status-indicator--active"><span class="inline-icon status-dot-icon" aria-hidden="true"></span> {{ "Active"|translate }}</span>';
 
             // email verification
             if (user.isEmailVerified === true)
@@ -537,7 +533,7 @@
 
             if (!props || typeof props !== 'object' || Object.keys(props).length === 0)
             {
-                container.innerHTML = '<dt style="grid-column:1/-1; text-align:center; color:#666; padding:12px;">{{ "No additional properties"|translate }}</dt>';
+                container.innerHTML = '<dt style="grid-column:1/-1; text-align:center; color:var(--admin-muted); padding:12px;">{{ "No additional properties"|translate }}</dt>';
                 countEl.textContent = '0';
                 return;
             }
@@ -577,8 +573,8 @@
 
                 if (section.heading !== null)
                 {
-                    html += '<dt style="grid-column:1/-1; font-weight:bold; border-bottom:1px solid #ccc; padding-top:' + (s === 0 ? '0' : '8px') + ';">'
-                            + '<i class="ph-duotone ph-folder"></i> ' + escapeHtml(section.heading)
+                    html += '<dt style="grid-column:1/-1; font-weight:bold; border-bottom:1px solid var(--admin-hairline); padding-top:' + (s === 0 ? '0' : '8px') + ';">'
+                            + '<span class="inline-icon folder-icon" aria-hidden="true"></span> ' + escapeHtml(section.heading)
                             + '</dt>';
                 }
 
@@ -890,7 +886,7 @@
             if (!log || !log.length)
             {
                 listEl.innerHTML =
-                        '<li class="audit-list__item" style="justify-content:center; color:#666; padding:12px;">' +
+                        '<li class="audit-list__item" style="justify-content:center; color:var(--admin-muted); padding:12px;">' +
                         '{{ "No recent activity recorded."|translate }}' +
                         '</li>';
                 return;
@@ -965,7 +961,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             if (!userId || userId === 'user-management')
             {
-                document.getElementById('pageSubtitle').textContent = '- {{ "No user ID provided"|translate }}';
+                document.getElementById('pageSubtitle').textContent = '{{ "No user ID provided"|translate }}';
                 return;
             }
 

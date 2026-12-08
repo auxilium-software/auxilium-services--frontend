@@ -1,172 +1,202 @@
-
 (function() {
     'use strict';
 
     const chartInstances = {};
 
+    /**
+     * Resolve a CSS colour expression (e.g. "var(--brand-color)") to [r, g, b, a].
+     */
+    function resolveColour(expression, fallback = [0, 0, 0, 1])
+    {
+        const probe = document.createElement('span');
+        probe.style.display = 'none';
+        probe.style.color = expression;
+        (document.body || document.documentElement).appendChild(probe);
+        const computed = getComputedStyle(probe).color;
+        probe.remove();
+
+        let match = computed.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/);
+        if (match)
+        {
+            return [+match[1], +match[2], +match[3], match[4] === undefined ? 1 : +match[4]];
+        }
+
+        // color-mix() and friends come back as color(srgb r g b [/ a]) with 0-1 channels
+        match = computed.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)/);
+        if (match)
+        {
+            return [+match[1] * 255, +match[2] * 255, +match[3] * 255, match[4] === undefined ? 1 : +match[4]];
+        }
+
+        return fallback;
+    }
+
+    function rgba(channels, alpha = channels[3])
+    {
+        const [r, g, b] = channels.map(c => Math.round(c));
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    /**
+     * Mix two resolved colours, `amount` (0-1) of the first.
+     */
+    function mix(first, second, amount)
+    {
+        return [0, 1, 2].map(i => first[i] * amount + second[i] * (1 - amount)).concat(1);
+    }
+
+    function token(name)
+    {
+        return resolveColour(`var(${name})`);
+    }
+
+    const foreground = token('--foreground-color');
+    const background = token('--background-color');
+    const brand = token('--brand-color');
+
+    // dark brand colours disappear on a dark background, so in dark mode lines use the brand mixed toward the text colour
+    const luminance = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+    const brandLine = luminance(background) > 0.5 ? brand : mix(brand, foreground, 0.4);
+
     const AdminChartColours = {
         // primary colours
-        primary: '#1941a5',
-        primaryLight: '#3168d5',
-        primaryLighter: '#4a7ae2',
+        primary: rgba(brandLine),
+        primaryLight: rgba(mix(brandLine, background, 0.7)),
+        primaryLighter: rgba(mix(brandLine, background, 0.45)),
+        highlight: rgba(token('--brand-color-ui-highlight')),
 
-        // status colours
-        success: '#3d8b3d',
-        successLight: '#5cb85c',
-        warning: '#c87f0a',
-        warningLight: '#f0ad4e',
-        danger: '#ac2925',
-        dangerLight: '#d9534f',
-        info: '#28a4c9',
-        infoLight: '#5bc0de',
+        // status colours (the portal's badge colours)
+        success: rgba(token('--positive-badge-color')),
+        successLight: rgba(token('--positive-badge-color'), 0.6),
+        warning: rgba(token('--neutral-badge-color')),
+        warningLight: rgba(token('--neutral-badge-color'), 0.6),
+        danger: rgba(token('--negative-badge-color')),
+        dangerLight: rgba(token('--negative-badge-color'), 0.6),
+        info: rgba(token('--information-color')),
+        infoLight: rgba(token('--information-color'), 0.6),
 
         // neutral colours
-        gray: '#808080',
-        grayLight: '#d4d0c8',
-        grayLighter: '#ece9d8',
-        text: '#000000',
-        textMuted: '#666666',
-        background: '#ffffff',
+        gray: rgba(mix(foreground, background, 0.5)),
+        grayLight: rgba(mix(foreground, background, 0.22)),
+        grayLighter: rgba(mix(foreground, background, 0.09)),
+        text: rgba(foreground),
+        textMuted: rgba(mix(foreground, background, 0.72)),
+        background: rgba(background),
 
         // chart-specific colours
-        gridLines: '#d0d0d0',
-        gridLinesDark: '#808080',
+        gridLines: rgba(mix(foreground, background, 0.12)),
+        gridLinesDark: rgba(foreground),
 
         // dataset colours (for multi-series charts)
-        datasets: [
-            '#1941a5', // Primary blue
-            '#3d8b3d', // Green
-            '#c87f0a', // Orange
-            '#ac2925', // Red
-            '#28a4c9', // Cyan
-            '#6f42c1', // Purple
-            '#fd7e14', // Bright orange
-            '#20c997', // Teal
-        ],
+        datasets: [],
+        datasetsAlpha: [],
+    };
 
-        // dataset colours (for multi-series charts) - with transparency values
-        datasetsAlpha: [
-            'rgba(25, 65, 165, 0.7)',
-            'rgba(61, 139, 61, 0.7)',
-            'rgba(200, 127, 10, 0.7)',
-            'rgba(172, 41, 37, 0.7)',
-            'rgba(40, 164, 201, 0.7)',
-            'rgba(111, 66, 193, 0.7)',
-            'rgba(253, 126, 20, 0.7)',
-            'rgba(32, 201, 151, 0.7)',
-        ],
+    [
+        brandLine,
+        token('--information-color'),
+        token('--positive-badge-color'),
+        token('--neutral-badge-color'),
+        token('--negative-badge-color'),
+        token('--brand-color-ui-highlight'),
+        mix(foreground, background, 0.55),
+        mix(token('--information-color'), foreground, 0.5),
+    ].forEach(colour => {
+        AdminChartColours.datasets.push(rgba(colour, 1));
+        AdminChartColours.datasetsAlpha.push(rgba(colour, 0.2));
+    });
+
+    const FONT_FAMILY = '"Atkinson Hyperlegible", "Helvetica", "Arial", sans-serif';
+
+    // chart text follows the page size, so large fonts mode makes the axes larger too
+    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 19;
+    const FONT_SIZE = Math.round(rootFontSize * 0.68);
+    const FONT_SIZE_SMALL = Math.round(rootFontSize * 0.62);
+
+    const axisTicks = {
+        font: { family: FONT_FAMILY, size: FONT_SIZE_SMALL },
+        color: AdminChartColours.textMuted,
+        maxRotation: 0,
+        autoSkip: true,
+        autoSkipPadding: 16,
+    };
+
+    const axisBorder = {
+        color: AdminChartColours.gridLinesDark,
+        width: 2,
     };
 
     const AdminChartDefaults = {
         // shared defaults for all chart types
         global: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
 
             plugins: {
                 legend: {
                     display: true,
                     position: 'bottom',
                     labels: {
-                        font: {
-                            family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                            size: 10,
-                        },
+                        font: { family: FONT_FAMILY, size: FONT_SIZE },
                         color: AdminChartColours.text,
                         boxWidth: 12,
                         boxHeight: 12,
-                        padding: 12,
+                        padding: 14,
                         usePointStyle: false,
                     },
                 },
 
+                // drawn like the portal's brand-alternate panels
                 tooltip: {
                     enabled: true,
-                    backgroundColor: '#ffffcc',
-                    titleColor: '#003399',
-                    bodyColor: '#000000',
-                    borderColor: '#808080',
-                    borderWidth: 1,
-                    titleFont: {
-                        family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                        size: 11,
-                        weight: 'bold',
-                    },
-                    bodyFont: {
-                        family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                        size: 10,
-                    },
-                    padding: 8,
+                    backgroundColor: rgba(token('--brand-color-alternate')),
+                    titleColor: rgba(token('--brand-color-alternate-contrast')),
+                    bodyColor: rgba(token('--brand-color-alternate-contrast')),
+                    borderColor: AdminChartColours.gridLinesDark,
+                    borderWidth: 0,
+                    titleFont: { family: FONT_FAMILY, size: FONT_SIZE, weight: 'bold' },
+                    bodyFont: { family: FONT_FAMILY, size: FONT_SIZE },
+                    padding: 10,
                     cornerRadius: 0,
                     displayColors: true,
-                    boxWidth: 8,
-                    boxHeight: 8,
+                    boxWidth: 10,
+                    boxHeight: 10,
                     boxPadding: 4,
                 },
 
                 title: {
                     display: false, // we're using `.chart-container__header` instead
-                    font: {
-                        family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                        size: 12,
-                        weight: 'bold',
-                    },
-                    color: '#003399',
+                    font: { family: FONT_FAMILY, size: FONT_SIZE, weight: 'bold' },
+                    color: AdminChartColours.text,
                 },
             },
 
             animation: {
-                duration: 500,
+                duration: 400,
                 easing: 'easeOutQuart',
             },
         },
 
         // line chart specifics
         line: {
-            tension: 0.3, // slight curve
+            tension: 0.25,
             borderWidth: 2,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-            pointBackgroundColor: '#ffffff',
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            pointBackgroundColor: AdminChartColours.background,
             pointBorderWidth: 2,
             fill: true,
 
             scales: {
                 x: {
-                    grid: {
-                        color: AdminChartColours.gridLines,
-                        lineWidth: 1,
-                        drawTicks: true,
-                        tickLength: 4,
-                    },
-                    ticks: {
-                        font: {
-                            family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                            size: 9,
-                        },
-                        color: AdminChartColours.textMuted,
-                    },
-                    border: {
-                        color: AdminChartColours.gridLinesDark,
-                        width: 2,
-                    },
+                    grid: { color: AdminChartColours.gridLines, lineWidth: 1, drawTicks: true, tickLength: 4 },
+                    ticks: axisTicks,
+                    border: axisBorder,
                 },
                 y: {
-                    grid: {
-                        color: AdminChartColours.gridLines,
-                        lineWidth: 1,
-                    },
-                    ticks: {
-                        font: {
-                            family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                            size: 9,
-                        },
-                        color: AdminChartColours.textMuted,
-                    },
-                    border: {
-                        color: AdminChartColours.gridLinesDark,
-                        width: 2,
-                    },
+                    grid: { color: AdminChartColours.gridLines, lineWidth: 1 },
+                    ticks: axisTicks,
+                    border: axisBorder,
                     beginAtZero: true,
                 },
             },
@@ -174,42 +204,19 @@
 
         // bar chart specifics
         bar: {
-            borderWidth: 1,
+            borderWidth: 0,
             borderRadius: 0,
 
             scales: {
                 x: {
-                    grid: {
-                        display: false,
-                    },
-                    ticks: {
-                        font: {
-                            family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                            size: 9,
-                        },
-                        color: AdminChartColours.textMuted,
-                    },
-                    border: {
-                        color: AdminChartColours.gridLinesDark,
-                        width: 2,
-                    },
+                    grid: { display: false },
+                    ticks: axisTicks,
+                    border: axisBorder,
                 },
                 y: {
-                    grid: {
-                        color: AdminChartColours.gridLines,
-                        lineWidth: 1,
-                    },
-                    ticks: {
-                        font: {
-                            family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                            size: 9,
-                        },
-                        color: AdminChartColours.textMuted,
-                    },
-                    border: {
-                        color: AdminChartColours.gridLinesDark,
-                        width: 2,
-                    },
+                    grid: { color: AdminChartColours.gridLines, lineWidth: 1 },
+                    ticks: axisTicks,
+                    border: axisBorder,
                     beginAtZero: true,
                 },
             },
@@ -217,64 +224,47 @@
 
         // pie/doughnut chart specifics
         pie: {
-            borderWidth: 1,
-            borderColor: '#ffffff',
-            hoverOffset: 8,
+            borderWidth: 2,
+            borderColor: AdminChartColours.background,
+            hoverOffset: 6,
         },
 
         doughnut: {
-            borderWidth: 1,
-            borderColor: '#ffffff',
-            hoverOffset: 8,
-            cutout: '50%',
+            borderWidth: 2,
+            borderColor: AdminChartColours.background,
+            hoverOffset: 6,
+            cutout: '55%',
         },
 
         // radar chart specifics
         radar: {
             borderWidth: 2,
-            pointRadius: 4,
-            pointBackgroundColor: '#ffffff',
+            pointRadius: 3,
+            pointBackgroundColor: AdminChartColours.background,
             pointBorderWidth: 2,
 
             scales: {
                 r: {
-                    grid: {
-                        color: AdminChartColours.gridLines,
-                    },
-                    angleLines: {
-                        color: AdminChartColours.gridLines,
-                    },
-                    pointLabels: {
-                        font: {
-                            family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                            size: 9,
-                        },
-                        color: AdminChartColours.textMuted,
-                    },
-                    ticks: {
-                        font: {
-                            family: 'Tahoma, "Segoe UI", Verdana, sans-serif',
-                            size: 8,
-                        },
-                        color: AdminChartColours.textMuted,
-                        backdropColor: 'transparent',
-                    },
+                    grid: { color: AdminChartColours.gridLines },
+                    angleLines: { color: AdminChartColours.gridLines },
+                    pointLabels: axisTicks,
+                    ticks: { ...axisTicks, backdropColor: 'transparent' },
                 },
             },
         },
 
         // polar area chart specifics
         polarArea: {
-            borderWidth: 1,
-            borderColor: '#ffffff',
+            borderWidth: 2,
+            borderColor: AdminChartColours.background,
         },
     };
 
     /**
      * Get a colour from the palette.
-     * @param {number} index - Index of the color.
-     * @param {boolean} withAlpha - Return with transparency.
-     * @return {string} The colour's hex code.
+     * @param {number} index - Index of the colour.
+     * @param {boolean} withAlpha - Return the translucent fill version.
+     * @return {string} The colour as an rgba() string.
      */
     function getColour(index, withAlpha = false)
     {
@@ -285,15 +275,27 @@
     }
 
     /**
+     * Resolve any CSS colour (including "var(--token)") to an rgba() string the canvas understands.
+     * @param {string} expression - CSS colour expression.
+     * @param {number|undefined} alpha - Optional alpha override.
+     */
+    function cssColour(expression, alpha)
+    {
+        const channels = resolveColour(expression);
+        return rgba(channels, alpha ?? channels[3]);
+    }
+
+    /**
      * Generate gradient for area/line fills.
      * @param {CanvasRenderingContext2D} ctx - Canvas context.
-     * @param {string} colour - Base colour.
+     * @param {string} colour - Base colour, as rgb() or rgba().
      */
     function createGradient(ctx, colour)
     {
+        const channels = (colour.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
         const gradient = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
-        gradient.addColorStop(0, colour.replace(')', ', 0.5)').replace('rgb', 'rgba'));
-        gradient.addColorStop(1, colour.replace(')', ', 0.0)').replace('rgb', 'rgba'));
+        gradient.addColorStop(0, rgba(channels, 0.35));
+        gradient.addColorStop(1, rgba(channels, 0));
         return gradient;
     }
 
@@ -321,7 +323,7 @@
 
         for (const key in source)
         {
-            if (source[key] instanceof Object && key in target)
+            if (source[key] instanceof Object && !Array.isArray(source[key]) && typeof source[key] !== 'function' && key in target)
             {
                 result[key] = deepMerge(target[key], source[key]);
             }
@@ -342,6 +344,7 @@
             delete chartInstances[id];
         }
     }
+
     function createChart(canvas, type, data, options = {})
     {
         destroyChart(canvas);
@@ -355,7 +358,7 @@
         {
             data.datasets.forEach((dataset, i) => {
                 if (!dataset.backgroundColor) {
-                    if (type === 'line')
+                    if (type === 'line' || type === 'radar')
                     {
                         dataset.backgroundColor = getColour(i, true);
                         dataset.borderColor = getColour(i);
@@ -363,19 +366,13 @@
                     }
                     else if (type === 'bar')
                     {
-                        dataset.backgroundColor = getColour(i, true);
+                        dataset.backgroundColor = getColour(i);
                         dataset.borderColor = getColour(i);
                     }
                     else if (type === 'pie' || type === 'doughnut' || type === 'polarArea')
                     {
-                        dataset.backgroundColor = AdminChartColours.datasetsAlpha;
-                        dataset.borderColor = AdminChartColours.datasets;
-                    }
-                    else if (type === 'radar')
-                    {
-                        dataset.backgroundColor = getColour(i, true);
-                        dataset.borderColor = getColour(i);
-                        dataset.pointBorderColor = getColour(i);
+                        dataset.backgroundColor = AdminChartColours.datasets;
+                        dataset.borderColor = AdminChartColours.background;
                     }
                 }
             });
@@ -435,13 +432,10 @@
     // ============================================
     if (typeof Chart !== 'undefined')
     {
-        // set global font
-        Chart.defaults.font.family = 'Tahoma, "Segoe UI", Verdana, sans-serif';
-        Chart.defaults.font.size = 10;
+        Chart.defaults.font.family = FONT_FAMILY;
+        Chart.defaults.font.size = FONT_SIZE;
         Chart.defaults.color = AdminChartColours.text;
-
-        // disable default legend in favor of our custom HTML legends
-        // Chart.defaults.plugins.legend.display = false;
+        Chart.defaults.borderColor = AdminChartColours.gridLines;
     }
 
     // ============================================
@@ -454,6 +448,7 @@
         // core functions
         create: createChart,
         getColor: getColour,
+        cssColour: cssColour,
         createGradient: createGradient,
         mergeOptions: mergeOptions,
 

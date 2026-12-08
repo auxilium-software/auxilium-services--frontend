@@ -1,11 +1,11 @@
 {% extends '/Bases/AdminConsole.html.twig' %}
-{% block content %}
+{% block admin_content %}
 
     <!-- Page Title -->
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph-duotone ph-fire"></i> {{ "Web Application Firewall Management"|translate }}
-            <span class="page-title__sub">{{ "Security Control Panel"|translate }}</span>
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon security-icon" aria-hidden="true"></span> {{ "Web Application Firewall Management"|translate }}</h1>
+            <p class="page-title__sub">{{ "Security Control Panel"|translate }}</p>
         </div>
         <div class="page-title__actions">
             <select id="statsPeriod" class="form-select" onchange="loadStatistics()" style="width: auto;">
@@ -17,7 +17,7 @@
                 <option value="8760">{{ "Last 1 Year"|translate }}</option>
             </select>
             <button type="button" class="form-btn" onclick="loadAllData()">
-                <i class="ph-duotone ph-arrow-clockwise"></i> {{ "Refresh All"|translate }}
+                <span class="inline-icon sync-icon" aria-hidden="true"></span> {{ "Refresh All"|translate }}
             </button>
         </div>
     </div>
@@ -60,16 +60,16 @@
     <div class="panel">
         <div class="panel__header">
             <span>
-                <i class="ph-duotone ph-chart-bar"></i>
+                <span class="inline-icon timeline-icon" aria-hidden="true"></span>
                 {{ "Login Activity"|translate }}
             </span>
         </div>
         <div class="panel__body">
-            <div id="activityChart" style="height: 200px; display: flex; align-items: flex-end; gap: 2px; padding: 10px 0;"></div>
+            <div id="activityChart" class="chart-bars"></div>
             <div class="chart-legend">
-                <span class="chart-legend__item"><span class="chart-legend__color" style="background: #4CAF50;"></span> {{ "Successful"|translate }}</span>
-                <span class="chart-legend__item"><span class="chart-legend__color" style="background: #f44336;"></span> {{ "Failed"|translate }}</span>
-                <span class="chart-legend__item"><span class="chart-legend__color" style="background: #333;"></span> {{ "Blocked"|translate }}</span>
+                <span class="chart-legend__item"><span class="chart-legend__color chart-legend__color--success"></span> {{ "Successful"|translate }}</span>
+                <span class="chart-legend__item"><span class="chart-legend__color chart-legend__color--failed"></span> {{ "Failed"|translate }}</span>
+                <span class="chart-legend__item"><span class="chart-legend__color chart-legend__color--blocked"></span> {{ "Blocked"|translate }}</span>
             </div>
         </div>
     </div>
@@ -80,7 +80,7 @@
         <div class="panel">
             <div class="panel__header">
                 <span>
-                    <i class="ph-duotone ph-target"></i>
+                    <span class="inline-icon cell-tower-icon" aria-hidden="true"></span>
                     {{ "Top Offending IPs"|translate }}
                 </span>
             </div>
@@ -93,7 +93,7 @@
         <div class="panel">
             <div class="panel__header">
                 <span>
-                    <i class="ph-duotone ph-user"></i>
+                    <span class="inline-icon account-box-icon" aria-hidden="true"></span>
                     {{ "Top Targeted Users"|translate }}
                 </span>
             </div>
@@ -106,7 +106,7 @@
         <div class="panel">
             <div class="panel__header">
                 <span>
-                    <i class="ph-duotone ph-warning"></i>
+                    <span class="inline-icon warning-icon" aria-hidden="true"></span>
                     {{ "Active Alerts"|translate }}
                 </span>
                 <span class="badge badge--inactive" id="alertCountBadge" style="margin-left: auto;">0</span>
@@ -125,7 +125,7 @@
             <div class="panel">
                 <div class="panel__header">
                     <span>
-                        <i class="ph-duotone ph-gear"></i>
+                        <span class="inline-icon settings-icon" aria-hidden="true"></span>
                         {{ "IP Control"|translate }}
                     </span>
                 </div>
@@ -155,15 +155,15 @@
                             </div>
                             <div class="waf-form-field waf-form-field--buttons">
                                 <button type="button" class="form-btn form-btn--danger" onclick="blockIp()">
-                                    <i class="ph-duotone ph-prohibit"></i>
+                                    <span class="inline-icon remove-circle-outline-icon" aria-hidden="true"></span>
                                     {{ "Block"|translate }}
                                 </button>
                                 <button type="button" class="form-btn form-btn--primary" onclick="unblockIp()">
-                                    <i class="ph-duotone ph-check-circle"></i>
+                                    <span class="inline-icon task-alt-icon" aria-hidden="true"></span>
                                     {{ "Unblock"|translate }}
                                 </button>
                                 <button type="button" class="form-btn" onclick="addToWhitelist()">
-                                    <i class="ph-duotone ph-star"></i>
+                                    <span class="inline-icon verified-icon" aria-hidden="true"></span>
                                     {{ "Whitelist"|translate }}
                                 </button>
                             </div>
@@ -176,10 +176,10 @@
             <div class="panel">
                 <div class="panel__header">
                     <span>
-                        <i class="ph-duotone ph-prohibit"></i>
+                        <span class="inline-icon remove-circle-outline-icon" aria-hidden="true"></span>
                         {{ "Blocked IP Addresses"|translate }}
                     </span>
-                    <label style="font-weight: normal; margin-left: auto; font-size: 10px;">
+                    <label style="font-weight: normal; margin-left: auto; font-size:0.75rem;">
                         <input type="checkbox" id="showExpiredBlocks" onchange="refreshBlockedIps()"> {{ "Show Expired"|translate }}
                     </label>
                 </div>
@@ -214,10 +214,10 @@
             <div class="panel">
                 <div class="panel__header">
                     <span>
-                        <i class="ph-duotone ph-lock"></i>
+                        <span class="inline-icon lock-icon" aria-hidden="true"></span>
                         {{ "Locked Out Users"|translate }}
                     </span>
-                    <label style="font-weight: normal; margin-left: auto; font-size: 10px;">
+                    <label style="font-weight: normal; margin-left: auto; font-size:0.75rem;">
                         <input type="checkbox" id="showExpiredLockouts" onchange="refreshLockedUsers()"> {{ "Show Expired"|translate }}
                     </label>
                 </div>
@@ -244,7 +244,7 @@
             <div class="panel">
                 <div class="panel__header">
                     <span>
-                        <i class="ph-duotone ph-star"></i>
+                        <span class="inline-icon verified-icon" aria-hidden="true"></span>
                         {{ "IP Whitelist"|translate }}
                     </span>
                 </div>
@@ -266,20 +266,20 @@
             <!-- Quick Actions Panel -->
             <div class="panel">
                 <div class="panel__header">
-                    ⚡ Quick Actions
+                    <span class="inline-icon tune-icon" aria-hidden="true"></span> {{ "Quick Actions"|translate }}
                 </div>
                 <div class="panel__body">
                     <div class="quick-actions-grid">
                         <button type="button" class="quick-button" onclick="exportBlockedIps()">
-                            <i class="ph-duotone ph-download-simple"></i>
+                            <span class="inline-icon download-icon" aria-hidden="true"></span>
                             {{ "Export Blocked IPs"|translate }}
                         </button>
                         <button type="button" class="quick-button" onclick="exportLoginAttempts()">
-                            <i class="ph-duotone ph-download-simple"></i>
+                            <span class="inline-icon download-icon" aria-hidden="true"></span>
                             {{ "Export Login Log"|translate }}
                         </button>
                         <button type="button" class="quick-button" onclick="viewIpDetails()">
-                            <i class="ph-duotone ph-magnifying-glass"></i>
+                            <span class="inline-icon search-icon" aria-hidden="true"></span>
                             {{ "IP Lookup"|translate }}
                         </button>
                     </div>
@@ -292,7 +292,7 @@
     <div class="panel">
         <div class="panel__header">
             <span>
-                <i class="ph-duotone ph-scroll"></i>
+                <span class="inline-icon checklist-icon" aria-hidden="true"></span>
                 {{ "Login Attempt Log"|translate }}
             </span>
         </div>
@@ -324,12 +324,12 @@
             </div>
             <div class="toolbar__spacer"></div>
             <div class="toolbar__group">
-                <label style="font-size: 10px;">
+                <label style="font-size:0.75rem;">
                     <input type="checkbox" id="autoRefreshCheck" checked onchange="toggleAutoRefresh()"> {{ "Auto-refresh"|translate }}
                 </label>
             </div>
             <button type="button" class="form-btn form-btn--sm" onclick="refreshLoginAttempts()">
-                <i class="ph-duotone ph-arrow-clockwise"></i>
+                <span class="inline-icon sync-icon" aria-hidden="true"></span>
                 {{ "Refresh"|translate }}
             </button>
         </div>
@@ -352,7 +352,7 @@
         </div>
         <div class="panel__footer">
             <span class="pagination__info" id="logPaginationInfo">{{ "Showing 0 entries"|translate }}</span>
-            <span id="lastRefreshTime" style="font-size: 10px; color: #666;">{{ "Last refresh: Loading..."|translate }}</span>
+            <span id="lastRefreshTime" style="font-size:0.75rem; color: var(--admin-muted);">{{ "Last refresh: Loading..."|translate }}</span>
             <div class="pagination__buttons" id="logPaginationBtns"></div>
         </div>
     </div>
@@ -362,7 +362,7 @@
         <div class="confirm-dialog confirm-dialog--wide">
             <div class="error-box">
                 <div class="error-box__header">
-                    <span class="error-box__header-icon"><i class="ph-duotone ph-magnifying-glass"></i></span>
+                    <span class="error-box__header-icon"><span class="inline-icon search-icon" aria-hidden="true"></span></span>
                     {{ "IP Details:"|translate }} <span id="ipDetailsTitle">{{ "Loading..." }}</span>
                 </div>
                 <div class="error-box__body" style="max-height: 500px; overflow-y: auto;">
@@ -381,7 +381,7 @@
         <div class="confirm-dialog">
             <div class="error-box">
                 <div class="error-box__header">
-                    <span class="error-box__header-icon" id="confirmIcon"><i class="ph-duotone ph-warning"></i></span>
+                    <span class="error-box__header-icon" id="confirmIcon"><span class="inline-icon warning-icon" aria-hidden="true"></span></span>
                     <span id="confirmTitle">{{ "Confirm Action"|translate }}</span>
                 </div>
                 <div class="error-box__body">
@@ -401,61 +401,6 @@
         </div>
     </div>
 
-    <style>
-        .waf-control-form { display: flex; flex-direction: column; gap: 10px; }
-        .waf-form-row { display: flex; gap: 12px; align-items: flex-end; }
-        .waf-form-field { display: flex; flex-direction: column; gap: 4px; }
-        .waf-form-field--wide { flex: 1; }
-        .waf-form-field--buttons { display: flex; gap: 6px; }
-        .waf-label { font-size: 10px; color: #444; font-weight: bold; }
-
-        .detail-grid--three { grid-template-columns: repeat(3, 1fr); }
-        @media (max-width: 1200px) { .detail-grid--three { grid-template-columns: 1fr; } }
-
-        .stat-card__detail { font-size: 9px; color: #666; margin-top: 2px; }
-        .panel__body--compact { padding: 0; max-height: 250px; overflow-y: auto; }
-        .panel__footer { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #f5f5f5; border-top: 1px solid #ddd; font-size: 10px; }
-
-        .waf-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid #eee; }
-        .waf-list-item:last-child { border-bottom: none; }
-        .waf-list-item__main { display: flex; flex-direction: column; gap: 2px; }
-        .waf-list-item__title { font-family: "Courier New", monospace; font-size: 11px; }
-        .waf-list-item__detail { font-size: 9px; color: #666; }
-        .waf-list-item__badge { font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 3px; background: #f44336; color: white; }
-        .waf-list-item__badge--warning { background: #ff9800; }
-        .waf-list-item__badge--blocked { background: #333; }
-
-        .waf-alert-item { padding: 8px 10px; border-bottom: 1px solid #eee; border-left: 3px solid #cc0000; background: linear-gradient(90deg, #ffe0e0 0%, #fff 100%); }
-        .waf-alert-item:last-child { border-bottom: none; }
-        .waf-alert-item--warning { border-left-color: #cc8800; background: linear-gradient(90deg, #fff8e0 0%, #fff 100%); }
-        .waf-alert-item--info { border-left-color: #0066cc; background: linear-gradient(90deg, #e0f0ff 0%, #fff 100%); }
-        .waf-alert-item__message { font-size: 11px; }
-
-        .chart-legend { display: flex; justify-content: center; gap: 20px; font-size: 10px; padding-top: 10px; border-top: 1px solid #eee; }
-        .chart-legend__item { display: flex; align-items: center; gap: 4px; }
-        .chart-legend__color { width: 12px; height: 12px; border-radius: 2px; }
-        .chart-bar-group { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 0; }
-        .chart-bar-stack { display: flex; flex-direction: column-reverse; width: 100%; max-width: 20px; }
-        .chart-bar { width: 100%; min-height: 1px; }
-        .chart-bar--success { background: #4CAF50; }
-        .chart-bar--failed { background: #f44336; }
-        .chart-bar--blocked { background: #333; }
-        .chart-label { font-size: 8px; color: #666; margin-top: 4px; writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); max-height: 50px; overflow: hidden; }
-
-        .quick-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-        .confirm-dialog--wide { max-width: 700px; width: 90%; }
-        .empty-state { text-align: center; color: #666; padding: 20px; }
-        .waf-ip-cell { font-family: "Courier New", monospace; font-size: 11px; }
-        .waf-truncate { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pagination__buttons { display: flex; gap: 4px; }
-        .pagination__buttons button { padding: 2px 8px; font-size: 10px; }
-
-        @media (max-width: 768px) {
-            .waf-form-row { flex-direction: column; align-items: stretch; }
-            .waf-form-field--buttons { flex-wrap: wrap; }
-            .quick-actions-grid { grid-template-columns: 1fr; }
-        }
-    </style>
 
 {% endblock %}
 
@@ -770,14 +715,14 @@
                     }
                 );
                 let btns = '';
-                if (data.page > 1) btns += `<button class="form-btn form-btn--sm" onclick="refreshBlockedIps(${data.page - 1})"><i class="ph-duotone ph-skip-back"></i> {{ "Prev"|translate }}</button>`;
-                if (data.page < data.totalPages) btns += `<button class="form-btn form-btn--sm" onclick="refreshBlockedIps(${data.page + 1})">{{ "Next"|translate }} <i class="ph-duotone ph-skip-forward"></i></button>`;
+                if (data.page > 1) btns += `<button class="form-btn form-btn--sm" onclick="refreshBlockedIps(${data.page - 1})"><span class="inline-icon chevron-right-icon admin-icon-flip" aria-hidden="true"></span> {{ "Prev"|translate }}</button>`;
+                if (data.page < data.totalPages) btns += `<button class="form-btn form-btn--sm" onclick="refreshBlockedIps(${data.page + 1})">{{ "Next"|translate }} <span class="inline-icon chevron-right-icon" aria-hidden="true"></span></button>`;
                 document.getElementById('blockedIpsPaginationBtns').innerHTML = btns;
             }
             catch (err)
             {
                 console.error('Failed to load blocked IPs:', err);
-                document.getElementById('blockedIpsBody').innerHTML = '<tr><td colspan="7" class="empty-state" style="color:#cc0000;">{{ "Error loading data"|translate }}</td></tr>';
+                document.getElementById('blockedIpsBody').innerHTML = '<tr><td colspan="7" class="empty-state" style="color:var(--negative-badge-color);">{{ "Error loading data"|translate }}</td></tr>';
             }
         }
 
@@ -824,7 +769,7 @@
             catch (err)
             {
                 console.error('Failed to load locked users:', err);
-                document.getElementById('lockedUsersBody').innerHTML = '<tr><td colspan="6" class="empty-state" style="color:#cc0000;">{{ "Error"|translate }}</td></tr>';
+                document.getElementById('lockedUsersBody').innerHTML = '<tr><td colspan="6" class="empty-state" style="color:var(--negative-badge-color);">{{ "Error"|translate }}</td></tr>';
             }
         }
 
@@ -867,7 +812,7 @@
             catch (err)
             {
                 console.error('Failed to load whitelist:', err);
-                document.getElementById('whitelistBody').innerHTML = '<tr><td colspan="2" class="empty-state" style="color:#cc0000;">{{ "Error"|translate }}</td></tr>';
+                document.getElementById('whitelistBody').innerHTML = '<tr><td colspan="2" class="empty-state" style="color:var(--negative-badge-color);">{{ "Error"|translate }}</td></tr>';
             }
         }
 
@@ -930,14 +875,14 @@
                 );
 
                 let btns = '';
-                if (data.page > 1) btns += `<button class="form-btn form-btn--sm" onclick="refreshLoginAttempts(${data.page - 1})"><i class="ph-duotone ph-skip-back"></i> {{ "Prev"|translate }}</button>`;
-                if (data.page < data.totalPages) btns += `<button class="form-btn form-btn--sm" onclick="refreshLoginAttempts(${data.page + 1})">{{ "Next"|translate }} <i class="ph-duotone ph-skip-forward"></i></button>`;
+                if (data.page > 1) btns += `<button class="form-btn form-btn--sm" onclick="refreshLoginAttempts(${data.page - 1})"><span class="inline-icon chevron-right-icon admin-icon-flip" aria-hidden="true"></span> {{ "Prev"|translate }}</button>`;
+                if (data.page < data.totalPages) btns += `<button class="form-btn form-btn--sm" onclick="refreshLoginAttempts(${data.page + 1})">{{ "Next"|translate }} <span class="inline-icon chevron-right-icon" aria-hidden="true"></span></button>`;
                 document.getElementById('logPaginationBtns').innerHTML = btns;
             }
             catch (err)
             {
                 console.error('{{ "Failed to load login attempts:"|translate }}', err);
-                document.getElementById('loginAttemptsBody').innerHTML = '<tr><td colspan="6" class="empty-state" style="color:#cc0000;">{{ "Error"|translate }}</td></tr>';
+                document.getElementById('loginAttemptsBody').innerHTML = '<tr><td colspan="6" class="empty-state" style="color:var(--negative-badge-color);">{{ "Error"|translate }}</td></tr>';
             }
         }
 
@@ -995,7 +940,7 @@
                 const [status, data] = await api.API_GET(`/api/v3/web-application-firewall/blacklist/ips/${encodeURIComponent(ipAddress)}`);
                 if (status === 404)
                 {
-                    document.getElementById('ipDetailsContent').innerHTML = `<div class="status-row"><span>{{ "Status"|translate }}</span><span>{{ "Not Blocked"|translate }}</span></div><p style="margin-top:15px;color:#666;">{{ "No block history found."|translate }}</p>`;
+                    document.getElementById('ipDetailsContent').innerHTML = `<div class="status-row"><span>{{ "Status"|translate }}</span><span>{{ "Not Blocked"|translate }}</span></div><p style="margin-top:15px;color:var(--admin-muted);">{{ "No block history found."|translate }}</p>`;
                     document.getElementById('ipDetailsBlockBtn').style.display = 'inline-block';
                     return;
                 }
@@ -1027,9 +972,9 @@
                     );
                     html += `<h4 style="margin-top:15px;">${blockHistoryText}</h4><div style="max-height:150px;overflow-y:auto;">`;
                     data.blockHistory.forEach(h => {
-                        html += `<div style="padding:6px 0;border-bottom:1px solid #eee;font-size:11px;">
+                        html += `<div style="padding:6px 0;border-bottom:1px solid var(--admin-hairline);font-size:0.8rem;">
                             <div><strong>${h.isPermanent ? '{{ "Permanent"|translate }}' : '{{ "Temporary"|translate }}'}</strong> - ${escapeHtml(h.reason || '{{ "No reason"|translate }}')}</div>
-                            <div style="color:#666;">${formatDate(h.blockedAt)} ${h.wasManuallyUnblocked ? '<i class="ph-duotone ph-arrow-right"></i> {{ "Unblocked"|translate }}' : ''}</div>
+                            <div style="color:var(--admin-muted);">${formatDate(h.blockedAt)} ${h.wasManuallyUnblocked ? '<span class="inline-icon arrow-right-alt-icon" aria-hidden="true"></span> {{ "Unblocked"|translate }}' : ''}</div>
                         </div>`;
                     });
                     html += '</div>';
@@ -1038,8 +983,10 @@
                 {
                     html += `<h4 style="margin-top:15px;">{{ "Recent Attempts"|translate }}</h4><div style="max-height:150px;overflow-y:auto;">`;
                     data.recentLoginAttempts.slice(0, 20).forEach(a => {
-                        const icon = a.wasBlockedByWaf ? '🚫' : (a.wasSuccessful ? '✓' : '✗');
-                        html += `<div style="padding:4px 0;border-bottom:1px solid #eee;font-size:11px;">${icon} ${formatDate(a.attemptedAt)} - ${escapeHtml(a.targetEmail || '{{ "Unknown"|translate }}')}</div>`;
+                        const icon = a.wasBlockedByWaf
+                            ? '<span class="badge badge--critical">{{ "Blocked"|translate }}</span>'
+                            : (a.wasSuccessful ? '<span class="badge badge--active">{{ "Success"|translate }}</span>' : '<span class="badge badge--pending">{{ "Failed"|translate }}</span>');
+                        html += `<div style="padding:4px 0;border-bottom:1px solid var(--admin-hairline);font-size:0.8rem;">${icon} ${formatDate(a.attemptedAt)} - ${escapeHtml(a.targetEmail || '{{ "Unknown"|translate }}')}</div>`;
                     });
                     html += '</div>';
                 }
@@ -1047,7 +994,7 @@
             }
             catch (err)
             {
-                document.getElementById('ipDetailsContent').innerHTML = '<div class="empty-state" style="color:#cc0000;">{{ "Error loading details"|translate }}</div>';
+                document.getElementById('ipDetailsContent').innerHTML = '<div class="empty-state" style="color:var(--negative-badge-color);">{{ "Error loading details"|translate }}</div>';
             }
         }
 
@@ -1109,7 +1056,7 @@
                 }
             };
             showConfirmDialog(
-                '<i class="ph-duotone ph-prohibit"></i>',
+                '<span class="inline-icon remove-circle-outline-icon" aria-hidden="true"></span>',
                 '{{ "Block IP"|translate }}',
                 await Localisation.translate(
                     "Block {ipAddress} {duration}?",
@@ -1152,7 +1099,7 @@
                 }
             };
             showConfirmDialog(
-                '<i class="ph-duotone ph-check"></i>',
+                '<span class="inline-icon check-icon" aria-hidden="true"></span>',
                 '{{ "Unblock IP"|translate }}',
                 await Localisation.translate(
                     "Unblock {ipAddress}?",
@@ -1175,7 +1122,7 @@
                 }
             };
             showConfirmDialog(
-                '<i class="ph-duotone ph-check"></i>',
+                '<span class="inline-icon check-icon" aria-hidden="true"></span>',
                 '{{ "Unblock IP"|translate }}',
                 await Localisation.translate(
                     "Unblock {ipAddress}?",
@@ -1201,7 +1148,7 @@
                 }
             };
             showConfirmDialog(
-                '<i class="ph-duotone ph-lock-key-open"></i>',
+                '<span class="inline-icon key-icon" aria-hidden="true"></span>',
                 '{{ "Unlock User"|translate }}',
                 await Localisation.translate(
                     "Unlock {emailOrUserId}?",
@@ -1242,7 +1189,7 @@
                 }
             };
             showConfirmDialog(
-                '<i class="ph-duotone ph-star"></i>',
+                '<span class="inline-icon verified-icon" aria-hidden="true"></span>',
                 '{{ "Add to Whitelist"|translate }}',
                 await Localisation.translate(
                     "Whitelist {ipAddress}? This IP will bypass all WAF checks!",
@@ -1265,7 +1212,7 @@
                 }
             };
             showConfirmDialog(
-                '☆',
+                '<span class="inline-icon remove-circle-outline-icon" aria-hidden="true"></span>',
                 '{{ "Remove from Whitelist"|translate }}',
                 await Localisation.translate(
                     "Remove {ipAddress} from whitelist?",
