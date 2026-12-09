@@ -210,8 +210,6 @@ final class APIInteractions
             }
         }
 
-        curl_close($this->CurlHandler);
-
         // Handle 401 Unauthorized - attempt token refresh
         if ($statusCode === 401 && $this->requiresAuth && !self::$hasAttemptedRefresh) {
             if (self::attemptTokenRefresh()) {
