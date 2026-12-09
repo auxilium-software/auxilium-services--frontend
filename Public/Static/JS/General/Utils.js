@@ -84,19 +84,57 @@ function ical_unsanitize(text)
     return text.replaceAll("\r", "").replaceAll("\n", "").replaceAll("\\;", ";").replaceAll("\\,", ",").replaceAll("\\r", "\r").replaceAll("\\n", "\n").replaceAll("\\\\", "\\");
 }
 
-function toggle_hidden_box(box_number)
+function toggle_hidden_box(box_number, remember = false)
 {
-    if (document.getElementById("hidden_box_" + box_number).style.display == "none")
+    const box = document.getElementById("hidden_box_" + box_number);
+    set_hidden_box_state(box_number, box.style.display == "none");
+
+    if (remember)
     {
-        document.getElementById("hidden_box_" + box_number).style.display = null;
-        document.getElementById("hidden_box_" + box_number + "_toggle_button").style.transform = "scaleY(-1)";
+        try
+        {
+            localStorage.setItem("hidden_box:" + box_number, box.style.display == "none" ? "closed" : "open");
+        }
+        catch (e)
+        {
+        }
     }
-    else
+}
+
+function restore_hidden_box(box_number, open_by_default = true)
+{
+    let saved = null;
+    try
     {
-        document.getElementById("hidden_box_" + box_number).style.display = "none";
-        document.getElementById("hidden_box_" + box_number + "_toggle_button").style.transform = null;
+        saved = localStorage.getItem("hidden_box:" + box_number);
     }
-    document.getElementById("hidden_box_" + box_number + "_toggle_button").style.display = null;
+    catch (e)
+    {
+        saved = null;
+    }
+
+    set_hidden_box_state(box_number, saved === null ? open_by_default : saved === "open");
+}
+
+function set_hidden_box_state(box_number, open)
+{
+    const box = document.getElementById("hidden_box_" + box_number);
+    const button = document.getElementById("hidden_box_" + box_number + "_toggle_button");
+
+    box.style.display = open ? null : "none";
+
+    if (button)
+    {
+        button.style.transform = open ? "scaleY(-1)" : null;
+        button.style.display = null;
+
+        const toggle = button.closest("a");
+        if (toggle)
+        {
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute("aria-controls", box.id);
+        }
+    }
 }
 
 function expand_large_text(id_number)
