@@ -1,0 +1,187 @@
+{% extends '/Bases/AdminConsole.html.twig' %}
+
+{% block content %}
+    <div class="page-title">
+        <div class="page-title__text">
+            <i class="ph-duotone ph-users"></i> {{ "Case Overview"|translate }}
+            <span class="page-title__sub">{{ "Manage all cases"|translate }}</span>
+        </div>
+        <div class="page-title__actions">
+            <button class="form-btn">
+                <i class="ph-duotone ph-export"></i> {{ "Export Options"|translate }}
+            </button>
+        </div>
+    </div>
+
+    <div class="stat-cards">
+        <div class="stat-card">
+            <div class="stat-card__value" id="StatCard-TotalUsers">{{ "Loading..."|translate }}</div>
+            <div class="stat-card__label">{{ "Total Users"|translate }}</div>
+            <div class="stat-card__change" id="StatCard-TotalUsers-Change">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card__value" id="StatCard-TotalCaseWorkers">{{ "Loading..."|translate }}</div>
+            <div class="stat-card__label">{{ "Total Case Workers"|translate }}</div>
+            <div class="stat-card__change" id="StatCard-TotalCaseWorkers-Change">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card__value" id="StatCard-TotalCaseWorkerManagers">{{ "Loading..."|translate }}</div>
+            <div class="stat-card__label">{{ "Total Case Worker Managers"|translate }}</div>
+            <div class="stat-card__change" id="StatCard-TotalCaseWorkerManagers-Change">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card__value" id="StatCard-TotalAdministrators">{{ "Loading..."|translate }}</div>
+            <div class="stat-card__label">{{ "Total Administrators"|translate }}</div>
+            <div class="stat-card__change" id="StatCard-TotalAdministrators-Change">&nbsp;</div>
+        </div>
+    </div>
+
+    <div class="chart-grid chart-grid--2col">
+        <div class="chart-container">
+            <div class="chart-container__header">
+                {{ "Total Users over Time"|translate }}
+                <div class="chart-container__header-actions">
+                    <button class="chart-container__header-btn is-active" data-period="week">{{ "Week"|translate }}</button>
+                    <button class="chart-container__header-btn" data-period="month">{{ "Month"|translate }}</button>
+                    <button class="chart-container__header-btn" data-period="year">{{ "Year"|translate }}</button>
+                    <button class="chart-container__header-btn" data-period="all">{{ "All Time"|translate }}</button>
+                </div>
+            </div>
+            <div class="chart-container__body">
+                <div class="chart-canvas-wrapper chart-canvas-wrapper--md">
+                    <canvas id="lineChart1"></canvas>
+                </div>
+            </div>
+            <div class="chart-container__footer" id="lineChartFooter">
+                <span></span>
+                <span>{{ "Loading..."|translate }}</span>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-container__header">{{ "Languages"|translate }}</div>
+            <div class="chart-container__body">
+                <div class="chart-canvas-wrapper chart-canvas-wrapper--md">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container__footer" id="pieChartFooter">
+                <span></span>
+                <span>{{ "Loading..."|translate }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar__group">
+            <span class="toolbar__label">{{ "Search"|translate }}:</span>
+            <input type="text" class="form-input form-input--search" placeholder="{{ "Name, email or ID..."|translate }}" id="userSearch">
+            <button class="form-btn" onclick="filterUsers()">
+                <i class="ph-duotone ph-magnifying-glass"></i> {{ "Find"|translate }}
+            </button>
+        </div>
+
+        <div class="toolbar__separator"></div>
+
+        <div class="toolbar__group">
+            <span class="toolbar__label">{{ "Role"|translate }}:</span>
+            <select class="form-select" id="filterRole">
+                <option value="">{{ "All Roles"|translate }}</option>
+                <option value="admin">{{ "Administrator"|translate }}</option>
+                <option value="caseworker">{{ "Case Worker"|translate }}</option>
+                <option value="caseworker-manager">{{ "Case Worker Manager"|translate }}</option>
+                <option value="user">{{ "User"|translate }}</option>
+            </select>
+        </div>
+
+        <div class="toolbar__group">
+            <span class="toolbar__label">{{ "Status"|translate }}:</span>
+            <select class="form-select" id="filterStatus">
+                <option value="">{{ "All"|translate }}</option>
+                <option value="active">{{ "Active"|translate }}</option>
+                <option value="inactive">{{ "Inactive"|translate }}</option>
+                <option value="suspended">{{ "Suspended"|translate }}</option>
+            </select>
+        </div>
+
+        <div class="toolbar__spacer"></div>
+
+        <div class="toolbar__group">
+            <button class="form-btn form-btn--sm" onclick="resetFilters()">✕ {{ "Clear"|translate }}</button>
+            <span class="toolbar__label" id="resultCount"></span>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="admin-table" id="usersTable">
+            <caption>{{ "Paginated Users (50 per page)"|translate }}</caption>
+            <thead>
+            <tr>
+                {# <th class="cell-checkbox"><input type="checkbox" id="selectAll"></th>  #}
+                <th class="is-sortable" data-sort="fullname">{{ "User"|translate }}</th>
+                <th class="is-sortable is-sorted-desc" data-sort="createdat">{{ "Created At"|translate }}</th>
+                <th>{{ "Created By"|translate }}</th>
+                <th>{{ "Telephone"|translate }}</th>
+                <th>{{ "Date of Birth"|translate }}</th>
+                <th>{{ "Language"|translate }}</th>
+                <th>{{ "Email Verified?"|translate }}</th>
+                <th>{{ "Allow Login?"|translate }}</th>
+                <th>{{ "Controls"|translate }}</th>
+            </tr>
+            </thead>
+            <tbody id="AllUsersTableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination" id="Pagination">
+        <div class="toolbar__group" id="bulkActionsGroup">
+            {#
+            <span class="toolbar__label">{{ "With selected"|translate }}:</span>
+            <select class="form-select" id="bulkAction">
+                <option value="">-- {{ "Action"|translate }} --</option>
+                <option value="activate">{{ "Activate"|translate }}</option>
+                <option value="deactivate">{{ "Deactivate"|translate }}</option>
+                <option value="suspend">{{ "Suspend"|translate }}</option>
+                <option value="export">{{ "Export"|translate }}</option>
+            </select>
+            <button class="form-btn form-btn--sm" onclick="applyBulkAction()">{{ "Apply"|translate }}</button>
+            #}
+        </div>
+    </div>
+
+    <div id="addUserDialog" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.5);">
+        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:400px;">
+            <div class="panel">
+                <div class="panel__header">
+                    <i class="ph-duotone ph-user-plus"></i> {{ "Add New User"|translate }}
+                    <button class="chart-container__header-btn" onclick="document.getElementById('addUserDialog').style.display='none'"><i class="ph-duotone ph-x"></i></button>
+                </div>
+                <div class="panel__body">
+                    <div class="detail-list" style="grid-template-columns: 100px 1fr;">
+                        <dt>{{ "Full Name"|translate }}</dt>
+                        <dd><input type="text" class="form-input" id="newUserName" style="width:100%;"></dd>
+
+                        <dt>{{ "Email"|translate }}</dt>
+                        <dd><input type="email" class="form-input" id="newUserEmail" style="width:100%;"></dd>
+
+                        <dt>{{ "Language"|translate }}</dt>
+                        <dd>
+                            <select class="form-select" id="newUserLanguage" style="width:100%;">
+                                <option value="en-GB">British English</option>
+                                <option value="cy-GB">Cymraeg</option>
+                            </select>
+                        </dd>
+                    </div>
+                </div>
+                <div class="panel__footer" style="display:flex; justify-content:flex-end; gap:6px;">
+                    <button class="form-btn" onclick="document.getElementById('addUserDialog').style.display='none'">{{ "Cancel"|translate }}</button>
+                    <button class="form-btn form-btn--primary" onclick="createUser()"><i class="ph-duotone ph-floppy-disk"></i> {{ "Create User"|translate }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}
