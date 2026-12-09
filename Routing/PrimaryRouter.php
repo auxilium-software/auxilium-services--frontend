@@ -74,6 +74,7 @@ $routes = [
     "#^/cases/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '$#'                              => __DIR__ . '/../RoutedPages/FileOverview.php',
     "#^/cases/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '/(render|download)$#'            => __DIR__ . '/../RoutedPages/FileRender.php',
     "#^/cases/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '/email(/attachments/[0-9]+)?$#'  => __DIR__ . '/../RoutedPages/FileEmail.php',
+    "#^/cases/" . UUIDUtilities::$Regex . '/export/pdf$#'                                                       => __DIR__ . '/../RoutedPages/CasePdfExport.php',
 
     "#^/users/" . UUIDUtilities::$Regex . '$#'                                                                  => __DIR__ . '/../RoutedPages/UserOverview.php',
     "#^/users/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '$#'                              => __DIR__ . '/../RoutedPages/FileOverview.php',
