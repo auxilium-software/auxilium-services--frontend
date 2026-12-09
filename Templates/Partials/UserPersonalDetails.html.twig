@@ -1,0 +1,76 @@
+
+{% set _redacted = "[REDACTED]" %}
+{% set _headingTag = _headingTag ?? 'h2' %}
+{% set _canSeeContact = _user.telephoneNumber is defined and _user.telephoneNumber != _redacted %}
+{% set _canSeeAddress = _user.addressLine1 is defined and _user.addressLine1 != _redacted %}
+{% set _addressLines = [
+    _user.addressLine1 ?? null,
+    _user.addressLine2 ?? null,
+    _user.town ?? null,
+    _user.county ?? null,
+    _user.postcode ?? null,
+    _user.country ?? null,
+] | filter(line => line is not empty and line != _redacted) %}
+
+{% set _wrapperClass = _wrapperClass ?? 'marked-section' %}
+{% if _canSeeContact or _canSeeAddress %}
+    {% if _wrapperClass is not empty %}<div class="{{ _wrapperClass }}">{% endif %}
+    {% if _headingTag is not empty %}
+        <{{ _headingTag }}>
+            {{ _heading|default("Personal Details" | translate) }}
+            {% if _canEdit|default(false) %}
+                <a href="javascript:{const um = new UserManager('{{ _user.id|e('js') }}', {{ _isSelf|default(false) ? 'true' : 'false' }}); um.modifyCoreDetails();}"
+                   class="inline-icon edit-icon"
+                   title="{{ "Edit Personal Details" | translate }}"
+                ></a>
+            {% endif %}
+        </{{ _headingTag }}>
+        {% if _headingTag == 'h2' %}<br />{% endif %}
+    {% endif %}
+    <dl>
+        {% if _canSeeContact %}
+            <dt>{{ "Email Address" | translate }}</dt>
+            <dd>
+                {% if _user.emailAddress is not empty %}
+                    <a href="mailto:{{ _user.emailAddress }}">{{ _user.emailAddress }}</a>
+                {% else %}
+                    <em>{{ "None" | translate }}</em>
+                {% endif %}
+            </dd>
+
+            <dt>{{ "Telephone Number" | translate }}</dt>
+            <dd>
+                {% if _user.telephoneNumber is not empty %}
+                    <a href="tel:{{ _user.telephoneNumber | replace({' ': ''}) }}">{{ _user.telephoneNumber }}</a>
+                {% else %}
+                    <em>{{ "None" | translate }}</em>
+                {% endif %}
+            </dd>
+
+            <dt>{{ "Date of Birth" | translate }}</dt>
+            <dd>
+                {% if _user.dateOfBirth is not empty %}
+                    {{ _user.dateOfBirth | date("jS F Y") }}
+                {% else %}
+                    <em>{{ "Unknown" | translate }}</em>
+                {% endif %}
+            </dd>
+        {% endif %}
+
+        {% if _canSeeAddress %}
+            <dt>{{ "Address" | translate }}</dt>
+            <dd>
+                {% if _addressLines is not empty %}
+                    <address style="font-style: normal;">
+                        {% for line in _addressLines %}
+                            {{ line }}{% if not loop.last %}<br />{% endif %}
+                        {% endfor %}
+                    </address>
+                {% else %}
+                    <em>{{ "None" | translate }}</em>
+                {% endif %}
+            </dd>
+        {% endif %}
+    </dl>
+    {% if _wrapperClass is not empty %}</div>{% endif %}
+{% endif %}

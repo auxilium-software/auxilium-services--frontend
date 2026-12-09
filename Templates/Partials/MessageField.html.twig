@@ -49,6 +49,7 @@
                 }
 
                 container.classList.remove('message-loading');
+                document.dispatchEvent(new CustomEvent('case-message-loaded'));
 
                 if (!messageData)
                 {
@@ -105,6 +106,7 @@
                 if (createdAt)
                 {
                     const date = new Date(createdAt);
+                    container.dataset.sortDate = date.toISOString();
                     const dateElement = field('date');
                     dateElement.dateTime = date.toISOString();
                     dateElement.textContent = date.toLocaleString(document.documentElement.lang || 'en-GB', {

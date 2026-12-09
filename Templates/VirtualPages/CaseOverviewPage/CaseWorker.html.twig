@@ -150,103 +150,118 @@
                         <script>toggle_hidden_box("ext_props");</script>
                     </div>
 
+                    {% set _boxId = 'case_todos' %}
                     <div class="marked-section">
-                        <h2>
-                            {{ "ToDo List" | translate }}
+                        <h2 class="heading-of-hideable-content">
+                            <a class="heading-toggle" href="javascript:toggle_hidden_box('{{ _boxId }}', true);">
+                                {{ "ToDo List" | translate }}
+                                <span class="heading-count">({{ CaseDetails.todos | length }})</span>
+                                <span id="hidden_box_{{ _boxId }}_toggle_button" class="inline-icon-low-margin expand-more-icon" style="display: none;"></span>
+                            </a>
                             <a href="javascript:{const tm = new TodoManager('{{ CaseDetails.id }}'); tm.showCreateModal();}"
                                class="inline-icon add-icon"
                                title="{{ "Add Entry" | translate }}"
                             ></a>
                         </h2>
-                        <ul class="collection-list todo-list">
-                            {% for toDoID, toDoItemDetails in CaseDetails.todos %}
-                                <li class="todo-item status-{{ toDoItemDetails.status | lower }}">
-                                    <div class="todo-header">
-                                        <span class="todo-summary">{{ toDoItemDetails.summary }}</span>
-                                        {% if toDoItemDetails.priority %}
-                                            <span class="todo-priority priority-{{ toDoItemDetails.priority | lower }}">{{ toDoItemDetails.priority | translate }}</span>
-                                        {% endif %}
-                                    </div>
+                        <div id="hidden_box_{{ _boxId }}" class="logical-box">
+                            <ul class="collection-list todo-list">
+                                {% for toDoID, toDoItemDetails in CaseDetails.todos %}
+                                    <li class="todo-item status-{{ toDoItemDetails.status | lower }}">
+                                        <div class="todo-header">
+                                            <span class="todo-summary">{{ toDoItemDetails.summary }}</span>
+                                            {% if toDoItemDetails.priority %}
+                                                <span class="todo-priority priority-{{ toDoItemDetails.priority | lower }}">{{ toDoItemDetails.priority | translate }}</span>
+                                            {% endif %}
+                                        </div>
 
-                                    <div>
-                                        {% if toDoItemDetails.status != "NeedsAction" %}
-                                            <span>{{ "Status" | translate }}: {{ toDoItemDetails.status | translate }}</span>
-                                            <br>
-                                        {% endif %}
-                                        {% if toDoItemDetails.due_date %}
-                                            <span>{{ "Due" | translate }}: {{ toDoItemDetails.due_date | date("Y-m-d H:i") }}</span>
-                                            <br>
-                                        {% endif %}
-                                        {% if toDoItemDetails.completed_at %}
-                                            <span>{{ "Completed" | translate }}: {{ toDoItemDetails.completed_at | date("Y-m-d H:i") }}</span>
-                                            <br>
-                                        {% endif %}
-                                        {% if toDoItemDetails.assigned_to %}
-                                            <span>
+                                        <div>
+                                            {% if toDoItemDetails.status != "NeedsAction" %}
+                                                <span>{{ "Status" | translate }}: {{ toDoItemDetails.status | translate }}</span>
+                                                <br>
+                                            {% endif %}
+                                            {% if toDoItemDetails.due_date %}
+                                                <span>{{ "Due" | translate }}: {{ toDoItemDetails.due_date | date("Y-m-d H:i") }}</span>
+                                                <br>
+                                            {% endif %}
+                                            {% if toDoItemDetails.completed_at %}
+                                                <span>{{ "Completed" | translate }}: {{ toDoItemDetails.completed_at | date("Y-m-d H:i") }}</span>
+                                                <br>
+                                            {% endif %}
+                                            {% if toDoItemDetails.assigned_to %}
+                                                <span>
                                                 {{ "Assigned To" | translate }}:
                                                 <a class="navigational-link" href="/users/{{ toDoItemDetails.assigned_to }}" data-user-name-for="{{ toDoItemDetails.assigned_to }}">{{ toDoItemDetails.assigned_to }}</a>
                                             </span>
-                                        {% endif %}
-                                    </div>
-
-                                    {% if toDoItemDetails.description %}
-                                        <div>
-                                            {{ toDoItemDetails.description | nl2br }}
+                                            {% endif %}
                                         </div>
-                                    {% endif %}
 
-                                    <div>
-                                        {% if toDoItemDetails.status in ["NeedsAction", "InProgress"] %}
-                                            <a href="javascript:{const tm = new TodoManager('{{ CaseDetails.id }}'); tm.updateStatus('{{ toDoID }}', 'Completed').then(() => window.location.reload());}"
-                                               class="action-link action-link-complete">{{ "Mark Complete" | translate }}</a>
-                                            <br>
+                                        {% if toDoItemDetails.description %}
+                                            <div>
+                                                {{ toDoItemDetails.description | nl2br }}
+                                            </div>
                                         {% endif %}
-                                        <a href="/cases/{{ CaseDetails.id }}/todos/{{ toDoID }}"
-                                           class="action-link action-link-edit">{{ "Edit" | translate }}</a>
-                                        <br>
-                                        <a href="javascript:{const tm = new TodoManager('{{ CaseDetails.id }}'); tm.deleteTodo('{{ toDoID }}').then((deleted) => { if (deleted) window.location.reload(); });}"
-                                           class="action-link action-link-delete">{{ "Delete" | translate }}</a>
-                                    </div>
-                                </li>
-                            {% else %}
-                                <li><em>{{ "No ToDo entries" | translate }}</em></li>
-                            {% endfor %}
-                        </ul>
+
+                                        <div>
+                                            {% if toDoItemDetails.status in ["NeedsAction", "InProgress"] %}
+                                                <a href="javascript:{const tm = new TodoManager('{{ CaseDetails.id }}'); tm.updateStatus('{{ toDoID }}', 'Completed').then(() => window.location.reload());}"
+                                                   class="action-link action-link-complete">{{ "Mark Complete" | translate }}</a>
+                                                <br>
+                                            {% endif %}
+                                            <a href="/cases/{{ CaseDetails.id }}/todos/{{ toDoID }}"
+                                               class="action-link action-link-edit">{{ "Edit" | translate }}</a>
+                                            <br>
+                                            <a href="javascript:{const tm = new TodoManager('{{ CaseDetails.id }}'); tm.deleteTodo('{{ toDoID }}').then((deleted) => { if (deleted) window.location.reload(); });}"
+                                               class="action-link action-link-delete">{{ "Delete" | translate }}</a>
+                                        </div>
+                                    </li>
+                                {% else %}
+                                    <li><em>{{ "No ToDo entries" | translate }}</em></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <script>restore_hidden_box("{{ _boxId }}");</script>
                     </div>
 
+                    {% set _boxId = 'case_timeline' %}
                     <div class="marked-section">
-                        <h2>
-                            {{ "Timeline" | translate }}
+                        <h2 class="heading-of-hideable-content">
+                            <a class="heading-toggle" href="javascript:toggle_hidden_box('{{ _boxId }}', true);">
+                                {{ "Timeline" | translate }}
+                                <span class="heading-count">({{ CaseDetails.timeline | length }})</span>
+                                <span id="hidden_box_{{ _boxId }}_toggle_button" class="inline-icon-low-margin expand-more-icon" style="display: none;"></span>
+                            </a>
                             <a href="javascript:{const tm = new TimelineManager('{{ CaseDetails.id }}'); tm.showCreateModal();}"
                                class="inline-icon add-icon"
                                title="{{ "Add Entry" | translate }}"
                             ></a>
                         </h2>
-                        <ul class="collection-list timeline-list">
-                            {% for item in CaseDetails.timeline %}
-                                {% set isSystemEntry = (item.entryType | lower) in systemTimelineEntryTypes %}
-                                <li class="timeline-entry{{ isSystemEntry ? ' timeline-entry-system' }}">
-                                    {# kept on one line: the title/meta spans sit inline and whitespace between them would show #}
-                                    <time class="timeline-entry-time">{{ item.occurredAtUtc | date("j M Y, H:i") }}</time><span class="timeline-entry-title">{{ item.title | translate }}{% if item.affectedUserId is defined and item.affectedUserId %}: <a class="navigational-link" href="/users/{{ item.affectedUserId }}" data-user-name-for="{{ item.affectedUserId }}">{{ item.affectedUserId }}</a>{% endif %}</span>{% if item.actorUserId is defined and item.actorUserId %}<span class="timeline-entry-meta">- <a class="navigational-link" href="/users/{{ item.actorUserId }}" data-user-name-for="{{ item.actorUserId }}">{{ item.actorUserId }}</a></span>{% endif %}
+                        <div id="hidden_box_{{ _boxId }}" class="logical-box">
+                            <ul class="collection-list timeline-list">
+                                {% for item in CaseDetails.timeline %}
+                                    {% set isSystemEntry = (item.entryType | lower) in systemTimelineEntryTypes %}
+                                    <li class="timeline-entry{{ isSystemEntry ? ' timeline-entry-system' }}">
+                                        <time class="timeline-entry-time">{{ item.occurredAtUtc | date("j M Y, H:i") }}</time><span class="timeline-entry-title">{{ item.title | translate }}{% if item.affectedUserId is defined and item.affectedUserId %}: <a class="navigational-link" href="/users/{{ item.affectedUserId }}" data-user-name-for="{{ item.affectedUserId }}">{{ item.affectedUserId }}</a>{% endif %}</span>{% if item.actorUserId is defined and item.actorUserId %}<span class="timeline-entry-meta">- <a class="navigational-link" href="/users/{{ item.actorUserId }}" data-user-name-for="{{ item.actorUserId }}">{{ item.actorUserId }}</a></span>{% endif %}
 
-                                    {# .timeline-entry-description is white-space: pre-wrap, so no whitespace or nl2br inside the <p> #}
-                                    {% if item.description %}
-                                        <p class="timeline-entry-description">{{ item.description }}</p>
-                                    {% endif %}
+                                        {# .timeline-entry-description is white-space: pre-wrap, so no whitespace or nl2br inside the <p> #}
+                                        {% if item.description %}
+                                            <p class="timeline-entry-description">{{ item.description }}</p>
+                                        {% endif %}
 
-                                    {% if not isSystemEntry %}
-                                        <span class="timeline-entry-actions">
+                                        {% if not isSystemEntry %}
+                                            <span class="timeline-entry-actions">
                                             <a href="javascript:{const tm = new TimelineManager('{{ CaseDetails.id }}'); tm.showEditModal('{{ item.id|e('js') }}', '{{ item.title|e('js') }}', '{{ item.description|e('js') }}');}"
                                                class="action-link action-link-edit">{{ "Edit" | translate }}</a>
                                             <a href="javascript:{const tm = new TimelineManager('{{ CaseDetails.id }}'); tm.deleteEntry('{{ item.id|e('js') }}').then((deleted) => { if (deleted) window.location.reload(); });}"
                                                class="action-link action-link-delete">{{ "Delete" | translate }}</a>
                                         </span>
-                                    {% endif %}
-                                </li>
-                            {% else %}
-                                <li><em>{{ "No Timeline entries" | translate }}</em></li>
-                            {% endfor %}
-                        </ul>
+                                        {% endif %}
+                                    </li>
+                                {% else %}
+                                    <li><em>{{ "No Timeline entries" | translate }}</em></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <script>restore_hidden_box("{{ _boxId }}");</script>
                     </div>
                 </div>
 
@@ -259,9 +274,57 @@
                                title="{{ "Add Client" | translate }}"></a>
                         </h2>
                         <br />
-                        <ul class="collection-list">
-                            {% for clientDetails in CaseDetails.clients %}
-                                {% include '/Partials/InlineUserField.html.twig' with {'_personType': 'CLIENT', '_data': clientDetails} %}
+                        <ul class="collection-list case-client-list">
+                            {% for client in Clients %}
+                                {% set _clientId = client.User.id %}
+                                {% set _boxId = 'case_client_' ~ _clientId %}
+                                <li class="case-client-details">
+                                    {% if client.Unavailable %}
+                                        <span class="inline-icon-shift-left inline-icon-low-margin account-box-icon" title="{{ "User account" | translate }}"></span>
+                                        <em>{{ "Client details unavailable" | translate }}</em>
+                                    {% else %}
+                                        <a class="navigational-link" href="/users/{{ _clientId }}">
+                                            <span class="inline-icon-shift-left inline-icon-low-margin account-box-icon" title="{{ "User account" | translate }}"></span>
+                                            {{- client.User.fullName | default("Unnamed client" | translate) -}}
+                                        </a>
+                                    {% endif %}
+                                    <a href="#"
+                                       class="inline-icon link-off-icon"
+                                       title="{{ "Remove Person" | translate }}"
+                                       onclick="event.preventDefault(); {const cm = new CaseManager('{{ CaseDetails.id }}'); cm.removeClient('{{ _clientId|e('js') }}', true).then((removed) => { if (removed) window.location.reload(); });}"
+                                    ></a>
+
+                                    {% if not client.Unavailable %}
+                                        <br />
+                                        <a class="heading-toggle case-client-details__toggle" href="javascript:toggle_hidden_box('{{ _boxId }}');">
+                                            <small>{{ "Client details" | translate }}</small>
+                                            <span id="hidden_box_{{ _boxId }}_toggle_button" class="inline-icon-low-margin expand-more-icon" style="display: none;"></span>
+                                        </a>
+                                        <div id="hidden_box_{{ _boxId }}" class="logical-box case-client-details__body">
+                                            {% include '/Partials/UserPersonalDetails.html.twig' with {
+                                                '_user': client.User,
+                                                '_headingTag': '',
+                                                '_wrapperClass': '',
+                                            } %}
+                                            {% if _IS_ADMIN_ %}
+                                                <a href="javascript:{const um = new UserManager('{{ _clientId|e('js') }}', false); um.modifyCoreDetails();}"
+                                                   class="action-link action-link-edit">{{ "Edit Personal Details" | translate }}</a>
+                                            {% endif %}
+
+                                            {% if client.PropertySections is not empty %}
+                                                {% include '/Partials/GroupedPropertyList.html.twig' with {
+                                                    '_sections': client.PropertySections,
+                                                    '_subjectId': _clientId,
+                                                    '_managerClass': 'UserPropertyManager',
+                                                    '_resource': '/api/v3/users/' ~ _clientId ~ '/additional_properties/*',
+                                                    '_addTypes': 'PLAIN_TEXT,ENUM',
+                                                } %}
+                                            {% endif %}
+                                        </div>
+                                        {# starts collapsed; one click to open, same as Extended Properties #}
+                                        <script>toggle_hidden_box("{{ _boxId }}");</script>
+                                    {% endif %}
+                                </li>
                             {% else %}
                                 <li><em>{{ "Client list empty" | translate }}</em></li>
                             {% endfor %}
@@ -315,40 +378,9 @@
                         <a class="navigational-link" href="/cases/{{ CaseDetails.id }}/export/pdf">{{ "Generate PDF" | translate }}</a>
                     </div>
 
-                    <div class="marked-section">
-                        <h2>
-                            {{ "Files" | translate }}
-                            <a href="javascript:{const fm = new FileManager('CASE', '{{ CaseDetails.id }}'); fm.showUploadModal();}"
-                               class="inline-icon add-icon"
-                               title="{{ "Add File" | translate }}"></a>
-                        </h2>
-                        <br />
-                        <ul class="collection-list">
-                            {% for fileDetails in CaseDetails.files %}
-                                {% include '/Partials/InlineFileField.html.twig' with {'_data': fileDetails, '_fileParentId': CaseDetails.id} %}
-                            {% else %}
-                                <li><em>{{ "File list empty" | translate }}</em></li>
-                            {% endfor %}
-                        </ul>
-                    </div>
+                    {% include '/VirtualPages/CaseOverviewPage/FilesSection.html.twig' with { '_canDelete': true } %}
 
-                    <div class="marked-section">
-                        <h2>
-                            {{ "Messages" | translate }}
-                            <a href="javascript:{const mm = new MessageManager('{{ CaseDetails.id }}'); mm.showCreateModal();}"
-                               class="inline-icon add-icon"
-                               title="{{ "Compose Message" | translate }}"></a>
-                        </h2>
-                        <div id="messages-container">
-                            <ul class="collection-list message-list">
-                                {% for messageURL in CaseDetails.messages %}
-                                    {% include '/Partials/MessageField.html.twig' with {'_data': messageURL} %}
-                                {% else %}
-                                    <li><em>{{ "No messages" | translate }}</em></li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </div>
+                    {% include '/VirtualPages/CaseOverviewPage/MessagesSection.html.twig' %}
                 </div>
             </div>
         </div>

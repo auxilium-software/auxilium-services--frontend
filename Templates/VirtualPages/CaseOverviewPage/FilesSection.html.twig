@@ -1,0 +1,46 @@
+
+{% set _boxId = 'case_files' %}
+<div class="marked-section">
+    <h2 class="heading-of-hideable-content">
+        <a class="heading-toggle" href="javascript:toggle_hidden_box('{{ _boxId }}', true);">
+            {{ "Files" | translate }}
+            <span class="heading-count">({{ DocumentFiles | length }})</span>
+            <span id="hidden_box_{{ _boxId }}_toggle_button" class="inline-icon-low-margin expand-more-icon" style="display: none;"></span>
+        </a>
+        <a href="javascript:{const fm = new FileManager('CASE', '{{ CaseDetails.id }}'); fm.showUploadModal();}"
+           class="inline-icon add-icon"
+           title="{{ "Add File" | translate }}"></a>
+    </h2>
+    <div id="hidden_box_{{ _boxId }}" class="logical-box">
+        <ul class="collection-list">
+            {% for file in DocumentFiles %}
+                {% set _fileUrl = '/cases/' ~ CaseDetails.id ~ '/files/' ~ file.id %}
+                <li>
+                    <a class="navigational-link" href="{{ _fileUrl }}">
+                        <span class="inline-icon-shift-left inline-icon-low-margin file-present-icon" title="{{ "File" | translate }}"></span>
+                        {{- file.filename -}}
+                    </a>
+                    <a href="{{ _fileUrl }}/download"
+                       class="inline-icon download-icon"
+                       title="{{ "Download" | translate }}"></a>
+                    {% if _canDelete | default(false) %}
+                        <a href="#"
+                           class="inline-icon link-off-icon"
+                           title="{{ "Delete File" | translate }}"
+                           onclick="event.preventDefault(); {const fm = new FileManager('CASE', '{{ CaseDetails.id }}'); fm.removeFile('auxlfs://localhost/case-file/{{ file.id }}', true).then((deleted) => { if (deleted) window.location.reload(); });}"
+                        ></a>
+                    {% endif %}
+                    <br />
+                    <small>
+                        {{ file.size | default(0) | human_filesize }}
+                        · {{ file.createdAt | date("j M Y") }}
+                        {% if file.description is not empty %}· {{ file.description }}{% endif %}
+                    </small>
+                </li>
+            {% else %}
+                <li><em>{{ "File list empty" | translate }}</em></li>
+            {% endfor %}
+        </ul>
+    </div>
+    <script>restore_hidden_box("{{ _boxId }}");</script>
+</div>

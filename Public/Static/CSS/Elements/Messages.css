@@ -120,3 +120,33 @@
 .message-id {
     font-family: "IBM Plex Mono", monospace;
 }
+
+
+
+
+.message-badge-email {
+    border: var(--outline-width) solid var(--foreground-color);
+}
+
+.message-email-recipients {
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.message-email-attachments {
+    margin: 0 0 0.6rem 0;
+    font-size: 0.9rem;
+}
+
+.message-email-attachments .collection-list {
+    margin: 0.2rem 0 0 0;
+}
+
+.email-html-body {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 20rem;
+    border: var(--outline-width) solid var(--foreground-color);
+    background: #ffffff;
+}

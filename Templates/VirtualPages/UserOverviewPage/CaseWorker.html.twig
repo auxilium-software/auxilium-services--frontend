@@ -36,78 +36,11 @@
                 <div class="left-preferential-box">
 
                     {% set _isSelf = UserDetails.id == _CURRENTLY_LOGGED_IN_USER_USER_ID_ %}
-                    {% set _redacted = "[REDACTED]" %}
-                    {% set _canSeeContact = UserDetails.telephoneNumber is defined and UserDetails.telephoneNumber != _redacted %}
-                    {% set _canSeeAddress = UserDetails.addressLine1 is defined and UserDetails.addressLine1 != _redacted %}
-                    {% set _addressLines = [
-                        UserDetails.addressLine1 ?? null,
-                        UserDetails.addressLine2 ?? null,
-                        UserDetails.town ?? null,
-                        UserDetails.county ?? null,
-                        UserDetails.postcode ?? null,
-                        UserDetails.country ?? null,
-                    ] | filter(line => line is not empty and line != _redacted) %}
-                    {% if _canSeeContact or _canSeeAddress %}
-                        <div class="marked-section">
-                            <h2>
-                                {{ "Personal Details" | translate }}
-                                {% if _isSelf or _IS_ADMIN_ %}
-                                    <a href="javascript:{const um = new UserManager('{{ UserDetails.id }}', {{ _isSelf ? 'true' : 'false' }}); um.modifyCoreDetails();}"
-                                       class="inline-icon edit-icon"
-                                       title="{{ "Edit Personal Details" | translate }}"
-                                    ></a>
-                                {% endif %}
-                            </h2>
-                            <br />
-                            <dl>
-                                {% if _canSeeContact %}
-                                    <dt>{{ "Email Address" | translate }}</dt>
-                                    <dd>
-                                        {% if UserDetails.emailAddress is not empty %}
-                                            <a href="mailto:{{ UserDetails.emailAddress }}">{{ UserDetails.emailAddress }}</a>
-                                        {% else %}
-                                            <em>{{ "None" | translate }}</em>
-                                        {% endif %}
-                                    </dd>
-                                {% endif %}
-
-                                {% if _canSeeContact %}
-                                    <dt>{{ "Telephone Number" | translate }}</dt>
-                                    <dd>
-                                        {% if UserDetails.telephoneNumber is not empty %}
-                                            <a href="tel:{{ UserDetails.telephoneNumber | replace({' ': ''}) }}">{{ UserDetails.telephoneNumber }}</a>
-                                        {% else %}
-                                            <em>{{ "None" | translate }}</em>
-                                        {% endif %}
-                                    </dd>
-
-                                    <dt>{{ "Date of Birth" | translate }}</dt>
-                                    <dd>
-                                        {% if UserDetails.dateOfBirth is not empty %}
-                                            {{ UserDetails.dateOfBirth | date("jS F Y") }}
-                                        {% else %}
-                                            <em>{{ "Unknown" | translate }}</em>
-                                        {% endif %}
-                                    </dd>
-                                {% endif %}
-
-                                {% if _canSeeAddress %}
-                                    <dt>{{ "Address" | translate }}</dt>
-                                    <dd>
-                                        {% if _addressLines is not empty %}
-                                            <address style="font-style: normal;">
-                                                {% for line in _addressLines %}
-                                                    {{ line }}{% if not loop.last %}<br />{% endif %}
-                                                {% endfor %}
-                                            </address>
-                                        {% else %}
-                                            <em>{{ "None" | translate }}</em>
-                                        {% endif %}
-                                    </dd>
-                                {% endif %}
-                            </dl>
-                        </div>
-                    {% endif %}
+                    {% include '/Partials/UserPersonalDetails.html.twig' with {
+                        '_user': UserDetails,
+                        '_canEdit': _isSelf or _IS_ADMIN_,
+                        '_isSelf': _isSelf,
+                    } %}
 
                     <div class="marked-section">
                         <h2>
@@ -149,6 +82,37 @@
                 </div>
 
                 <div class="right-preferential-box">
+                    <div class="marked-section">
+                        <h2>{{ "Cases" | translate }}</h2>
+                        <br />
+                        <ul class="collection-list">
+                            {% for clientCase in ClientCases %}
+                                <li>
+                                    <a class="navigational-link" href="/cases/{{ clientCase.id }}">
+                                        <span class="inline-icon-shift-left inline-icon-low-margin cases-icon" title="{{ "Case" | translate }}"></span>
+                                        {%- if clientCase.title is not empty -%}
+                                            {{ clientCase.title }}
+                                        {%- else -%}
+                                            <em>{{ "Untitled case" | translate }}</em>
+                                        {%- endif -%}
+                                    </a>
+                                    {% if clientCase.status is not empty %}
+                                        <span class="case-status status-{{ clientCase.status | lower }}">{{ clientCase.status | translate }}</span>
+                                    {% endif %}
+                                    <br />
+                                    <small>
+                                        {{ "Opened" | translate }} {{ clientCase.createdAt | date("j M Y") }}
+                                        {%- if clientCase.lastUpdatedAt is not empty and clientCase.lastUpdatedAt != clientCase.createdAt -%}
+                                            , {{ "updated" | translate }} {{ clientCase.lastUpdatedAt | date("j M Y") }}
+                                        {%- endif %}
+                                    </small>
+                                </li>
+                            {% else %}
+                                <li><em>{{ "Not a client on any cases you can see" | translate }}</em></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
                     <div class="marked-section">
                         <h2>{{ "Files" | translate }}
                             <a href="javascript:{const cm = new FileManager('USER', '{{ UserDetails.id }}'); cm.showUploadModal();}"

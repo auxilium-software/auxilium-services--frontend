@@ -195,7 +195,7 @@ final class APIInteractions
         foreach (explode("\r\n", $headerString) as $line) {
             if (strpos($line, ':') !== false) {
                 list($key, $value) = explode(':', $line, 2);
-                $key = trim($key);
+                $key = strtolower(trim($key));
                 $value = trim($value);
 
                 // Store multiple values for same header (rare but possible)

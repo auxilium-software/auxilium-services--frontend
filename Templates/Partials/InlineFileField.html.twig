@@ -38,7 +38,7 @@
                 <a href="#"
                     class="inline-icon link-off-icon"
                     title="{{ "Delete File" | translate }}"
-                    onclick="{const fm = new FileManager('{{ _fileParentType }}', '{{ _fileParentId }}'); fm.removeFile('{{ _data }}', true).then(() => {window.location.reload();});}"
+                    onclick="{const fm = new FileManager('{{ _fileParentType }}', '{{ _fileParentId }}'); fm.removeFile('{{ _data }}', true).then((deleted) => { if (deleted) window.location.reload(); });}"
                 ></a>
             `;
         });

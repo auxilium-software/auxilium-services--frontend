@@ -29,7 +29,7 @@
             <div class="separator"></div>
 
             <div class="filters-container logical-box" style="margin-bottom: 20px;">
-                <input type="text" id="CaseFilter-Search" placeholder="{{ 'search cases' | translate }}" aria-label="{{ 'search cases' | translate }}" class="search-input">
+                <input type="text" id="CaseFilter-Search" placeholder="{{ 'search by title, description or client name' | translate }}" aria-label="{{ 'search cases' | translate }}" class="search-input">
                 <select id="CaseFilter-Status" class="status-select" aria-label="{{ 'Status' | translate }}">
                     <option value="">{{ 'All cases' | translate }}</option>
                     {% for StatusKey, Status in CaseStatuses %}
@@ -53,6 +53,10 @@
                         <h3 class="result-card__title" data-slot="title">
                             <a class="result-card__link" data-slot="link"></a>
                         </h3>
+                        <p class="result-card__subtitle" data-slot="people" hidden>
+                            <span class="inline-icon-low-margin group-icon" aria-hidden="true"></span>
+                            <span data-slot="people-names"></span>
+                        </p>
                         <p class="result-card__description" data-slot="description"></p>
                         <dl class="result-card__meta">
                             <div class="result-card__meta-item" data-slot="created">
@@ -63,11 +67,6 @@
                             <div class="result-card__meta-item" data-slot="updated">
                                 <span class="inline-icon-low-margin update-icon" aria-hidden="true"></span>
                                 <dt>{{ "Updated" | translate }}</dt>
-                                <dd></dd>
-                            </div>
-                            <div class="result-card__meta-item" data-slot="clients">
-                                <span class="inline-icon-low-margin group-icon" aria-hidden="true"></span>
-                                <dt>{{ "Clients" | translate }}</dt>
                                 <dd></dd>
                             </div>
                             <div class="result-card__meta-item" data-slot="workers">
@@ -87,9 +86,24 @@
                 const CaseCardTemplate = document.getElementById('CaseCardTemplate');
 
                 const BASE_PARAMS = {
-                    sort: 'created_at',
-                    order: 'desc',
+                    sortBy: 'createdAt',
+                    sortOrder: 'desc',
                 };
+
+                const caseController = new CaseController();
+
+                async function fillCasePeople(card, caseItem)
+                {
+                    const clients = await caseController.GetClientSummaries(caseItem);
+                    if (clients.length === 0)
+                    {
+                        return;
+                    }
+
+                    const names = clients.map(client => client.fullName || {{ "Unnamed client" | translate | json_encode | raw }});
+                    card.querySelector('[data-slot="people-names"]').textContent = names.join(', ');
+                    card.querySelector('[data-slot="people"]').hidden = false;
+                }
 
                 function buildCaseBadge(definitions, value)
                 {
@@ -194,7 +208,7 @@
                             updatedItem.title = Localisation.formatDate(caseItem.lastUpdatedAt, { dateStyle: 'long', timeStyle: 'short' });
                         }
 
-                        setCaseMeta(card, 'clients', Array.isArray(caseItem.clients) ? caseItem.clients.length : null);
+                        fillCasePeople(card, caseItem);
                         setCaseMeta(card, 'workers', Array.isArray(caseItem.workers) ? caseItem.workers.length : null);
 
                         return card;

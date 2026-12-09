@@ -176,42 +176,9 @@
                     </div>
                     #}
 
-                    <div class="marked-section">
-                        <h2>
-                            {{ "Files" | translate }}
-                            <a href="javascript:{const cm = new FileManager('CASE', '{{ CaseDetails.id }}'); cm.showUploadModal();}"
-                               class="inline-icon add-icon"
-                               title="{{ "Add File" | translate }}"></a>
-                        </h2>
-                        <br />
-                        <ul class="collection-list">
-                            {% set inline_node_expanded = true %}
-                            {% for fileDetails in CaseDetails.files %}
-                                {% include '/Partials/InlineFileField.html.twig' with {'_data': fileDetails, '_fileParentId': CaseDetails.id} %}
-                            {% else %}
-                                <li><em>{{ "File list empty"|translate }}</em></li>
-                            {% endfor %}
-                            {% set inline_node_expanded = false %}
-                        </ul>
-                    </div>
+                    {% include '/VirtualPages/CaseOverviewPage/FilesSection.html.twig' with { '_canDelete': false } %}
 
-                    <div class="marked-section">
-                        <h2>
-                            {{ "Messages" | translate }}
-                            <a href="javascript:{const mm = new MessageManager('{{ CaseDetails.id }}'); mm.showCreateModal();}"
-                               class="inline-icon add-icon"
-                               title="{{ "Compose Message" | translate }}"></a>
-                        </h2>
-                        <div id="messages-container">
-                            <ul class="collection-list message-list">
-                                {% for messageURL in CaseDetails.messages %}
-                                    {% include '/Partials/MessageField.html.twig' with {'_data': messageURL} %}
-                                {% else %}
-                                    <li><em>{{ "No messages" | translate }}</em></li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </div>
+                    {% include '/VirtualPages/CaseOverviewPage/MessagesSection.html.twig' %}
                 </div>
             </div>
         </div>

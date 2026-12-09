@@ -1,5 +1,6 @@
 class CaseController {
     #APIInstance = null;
+    static #userLookups = null;
 
     constructor() {
         this.#APIInstance = new APIInteractions();
@@ -102,6 +103,29 @@ class CaseController {
         }
 
         return allCases;
+    }
+
+    async GetClientSummaries(caseItem)
+    {
+        const clientIds = Array.isArray(caseItem?.clients) ? caseItem.clients : [];
+
+        if (Array.isArray(caseItem?.clientSummaries) && caseItem.clientSummaries.length > 0)
+        {
+            return caseItem.clientSummaries.map(summary => ({ id: summary.id, fullName: summary.fullName || null }));
+        }
+
+        CaseController.#userLookups ??= new Map();
+        const userController = new UserController();
+
+        return await Promise.all(clientIds.map(async (clientId) => {
+            if (!CaseController.#userLookups.has(clientId))
+            {
+                CaseController.#userLookups.set(clientId, userController.GetSingleUser(clientId).catch(() => null));
+            }
+
+            const user = await CaseController.#userLookups.get(clientId);
+            return { id: clientId, fullName: user?.fullName || null };
+        }));
     }
 
     async GetSingleCase(caseID)

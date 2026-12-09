@@ -25,10 +25,10 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', async function() {
-            document.getElementById('{{_fieldID}}-{% if _INLINE_NODE_NEW_TAB_ %}A{% else %}B{% endif %}').textContent
+            document.getElementById('{{_fieldID}}-{% if _INLINE_NODE_EXPANDED_ %}A{% else %}B{% endif %}').textContent
                     = (await (new UserController()).GetSingleUser('{{ _data }}'))['fullName'];
 
-            document.getElementById('{{_fieldID}}-{% if _INLINE_NODE_NEW_TAB_ %}A{% else %}B{% endif %}-RemoveButton').innerHTML = `
+            document.getElementById('{{_fieldID}}-{% if _INLINE_NODE_EXPANDED_ %}A{% else %}B{% endif %}-RemoveButton').innerHTML = `
                 <a href="#"
                     class="inline-icon link-off-icon"
                     title="{{ "Remove Person" | translate }}"

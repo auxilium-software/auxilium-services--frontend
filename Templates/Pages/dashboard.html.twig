@@ -100,12 +100,19 @@
             const casesListContainer = document.getElementById('cases-list-container');
 
             try {
-                const allMyCases = await caseController.GetAllMyCases_DontDoThisLol();
+                const [myCases, assignedCases] = await Promise.all([
+                    caseController.GetAllMyCases_DontDoThisLol(),
+                    caseController.GetAllAssignedCases_DontDoThisLol(),
+                ]);
 
-                if (allMyCases && allMyCases.length > 0) {
+                const casesById = new Map();
+                [...(myCases || []), ...(assignedCases || [])].forEach(caseItem => casesById.set(caseItem.id, caseItem));
+                const allMyCases = [...casesById.values()];
+
+                if (allMyCases.length > 0) {
                     casesListContainer.innerHTML = '';
 
-                    allMyCases.forEach(caseItem => {
+                    for (const caseItem of allMyCases) {
                         const li = document.createElement('li');
                         const link = document.createElement('a');
 
@@ -114,7 +121,7 @@
 
                         const icon = document.createElement('span');
                         icon.className = 'inline-icon-shift-left inline-icon-low-margin cases-icon';
-                        icon.title = '{{ "Case"|translate }}';
+                        icon.title = "{{ "Case"|translate }}";
 
                         const textSpan = document.createElement('span');
                         textSpan.textContent = caseItem.title || `Case #${caseItem.id}`;
@@ -122,8 +129,23 @@
                         link.appendChild(icon);
                         link.appendChild(textSpan);
                         li.appendChild(link);
+
+                        const peopleLine = document.createElement('div');
+                        peopleLine.hidden = true;
+                        const peopleText = document.createElement('small');
+                        peopleLine.appendChild(peopleText);
+                        li.appendChild(peopleLine);
+
                         casesListContainer.appendChild(li);
-                    });
+
+                        caseController.GetClientSummaries(caseItem).then(clients => {
+                            const names = clients.map(client => client.fullName).filter(Boolean);
+                            if (names.length > 0) {
+                                peopleText.textContent = names.join(', ');
+                                peopleLine.hidden = false;
+                            }
+                        });
+                    }
                 } else {
                     casesListContainer.innerHTML = '<li><em>{{ "No cases found"|translate }}</em></li>';
                 }

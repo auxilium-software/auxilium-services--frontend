@@ -64,23 +64,25 @@ if (is_file($rawFile))
 
 // 4. Custom regex routes
 $routes = [
-    "#^/API/BFFAPIFileProxy/.+#"                                                            => __DIR__ . '/../RoutedPages/BFFAPIFileProxy.php',
-    "#^/API/BFFAPIProxy/.+#"                                                                => __DIR__ . '/../RoutedPages/BFFAPIProxy.php',
+    "#^/API/BFFAPIFileProxy/.+#"                                                                                => __DIR__ . '/../RoutedPages/BFFAPIFileProxy.php',
+    "#^/API/BFFAPIProxy/.+#"                                                                                    => __DIR__ . '/../RoutedPages/BFFAPIProxy.php',
 
-    "#^/form/"  . UUIDUtilities::$Regex . '$#'                                              => __DIR__ . '/../RoutedPages/Form.php',
+    "#^/form/"  . UUIDUtilities::$Regex . '$#'                                                                  => __DIR__ . '/../RoutedPages/Form.php',
 
-    "#^/cases/" . UUIDUtilities::$Regex . '$#'                                              => __DIR__ . '/../RoutedPages/CaseOverview.php',
-    "#^/cases/" . UUIDUtilities::$Regex . '/todos/' . UUIDUtilities::$Regex . '$#'          => __DIR__ . '/../RoutedPages/TodoOverview.php',
-    "#^/cases/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '$#'          => __DIR__ . '/../RoutedPages/FileOverview.php',
-    "#^/cases/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '/render$#'   => __DIR__ . '/../RoutedPages/FileRender.php',
+    "#^/cases/" . UUIDUtilities::$Regex . '$#'                                                                  => __DIR__ . '/../RoutedPages/CaseOverview.php',
+    "#^/cases/" . UUIDUtilities::$Regex . '/todos/' . UUIDUtilities::$Regex . '$#'                              => __DIR__ . '/../RoutedPages/TodoOverview.php',
+    "#^/cases/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '$#'                              => __DIR__ . '/../RoutedPages/FileOverview.php',
+    "#^/cases/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '/(render|download)$#'            => __DIR__ . '/../RoutedPages/FileRender.php',
+    "#^/cases/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '/email(/attachments/[0-9]+)?$#'  => __DIR__ . '/../RoutedPages/FileEmail.php',
 
-    "#^/users/" . UUIDUtilities::$Regex . '$#'                                              => __DIR__ . '/../RoutedPages/UserOverview.php',
-    "#^/users/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '$#'          => __DIR__ . '/../RoutedPages/FileOverview.php',
-    "#^/users/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '/render$#'   => __DIR__ . '/../RoutedPages/FileRender.php',
+    "#^/users/" . UUIDUtilities::$Regex . '$#'                                                                  => __DIR__ . '/../RoutedPages/UserOverview.php',
+    "#^/users/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '$#'                              => __DIR__ . '/../RoutedPages/FileOverview.php',
+    "#^/users/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '/(render|download)$#'            => __DIR__ . '/../RoutedPages/FileRender.php',
+    "#^/users/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '/email(/attachments/[0-9]+)?$#'  => __DIR__ . '/../RoutedPages/FileEmail.php',
 
-    "#^/admin-console/object-management/user-management/" . UUIDUtilities::$Regex . "$#"    => __DIR__ . '/../RoutedPages/AdminConsoleUserOverviewPage.php',
-    "#^/admin-console/object-management/(user|case)-management/merge-tools$#"               => __DIR__ . '/../RoutedPages/AdminConsoleObjectMergePage.php',
-    "#^/admin-console#"                                                                     => __DIR__ . '/../RoutedPages/AdminConsoleFallback.php',
+    "#^/admin-console/object-management/user-management/" . UUIDUtilities::$Regex . "$#"                        => __DIR__ . '/../RoutedPages/AdminConsoleUserOverviewPage.php',
+    "#^/admin-console/object-management/(user|case)-management/merge-tools$#"                                   => __DIR__ . '/../RoutedPages/AdminConsoleObjectMergePage.php',
+    "#^/admin-console#"                                                                                         => __DIR__ . '/../RoutedPages/AdminConsoleFallback.php',
 
     /*
     "/new"              => "$routedDir/new.php",

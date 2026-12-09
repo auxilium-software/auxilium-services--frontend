@@ -1,0 +1,86 @@
+
+{% set _boxId = 'case_messages' %}
+{% set _messageCount = (CaseDetails.messages | length) + (EmailFiles | length) %}
+<div class="marked-section">
+    <h2 class="heading-of-hideable-content">
+        <a class="heading-toggle" href="javascript:toggle_hidden_box('{{ _boxId }}', true);">
+            {{ "Messages" | translate }}
+            <span class="heading-count">({{ _messageCount }})</span>
+            <span id="hidden_box_{{ _boxId }}_toggle_button" class="inline-icon-low-margin expand-more-icon" style="display: none;"></span>
+        </a>
+        <a href="javascript:{const mm = new MessageManager('{{ CaseDetails.id }}'); mm.showCreateModal();}"
+           class="inline-icon add-icon"
+           title="{{ "Compose Message" | translate }}"></a>
+    </h2>
+    <div id="hidden_box_{{ _boxId }}" class="logical-box">
+        <div id="messages-container">
+            <ul class="collection-list message-list" id="case-message-list">
+                {% for messageURL in CaseDetails.messages %}
+                    {% include '/Partials/MessageField.html.twig' with {'_data': messageURL} %}
+                {% endfor %}
+
+                {% for emailFile in EmailFiles %}
+                    <li class="message-item message-email message-loading"
+                        data-email-file-url="/cases/{{ CaseDetails.id }}/files/{{ emailFile.id }}"
+                        data-email-filename="{{ emailFile.filename }}"
+                        data-sort-date="{{ emailFile.createdAt }}">
+                        <div class="message-header">
+                            <span class="message-subject">{{ emailFile.filename }}</span>
+                        </div>
+                        <div class="message-byline"><span>{{ "Loading..." | translate }}</span></div>
+                    </li>
+                {% endfor %}
+
+                {% if _messageCount == 0 %}
+                    <li><em>{{ "No messages" | translate }}</em></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    <script>restore_hidden_box("{{ _boxId }}");</script>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const list = document.getElementById('case-message-list');
+        let sortTimer = null;
+
+        const sortMessages = () => {
+            clearTimeout(sortTimer);
+            sortTimer = setTimeout(() => {
+                const items = [...list.querySelectorAll(':scope > li.message-item')];
+                items
+                    .sort((a, b) => (b.dataset.sortDate || '').localeCompare(a.dataset.sortDate || ''))
+                    .forEach(item => list.appendChild(item));
+            }, 150);
+        };
+
+        document.addEventListener('case-message-loaded', sortMessages);
+
+        const queue = [...list.querySelectorAll('li[data-email-file-url]')];
+        const worker = async () => {
+            while (queue.length > 0)
+            {
+                const item = queue.shift();
+                const fileBaseUrl = item.dataset.emailFileUrl;
+                const email = await EmailView.load(fileBaseUrl);
+
+                if (email)
+                {
+                    await EmailView.render(item, email, { fileBaseUrl: fileBaseUrl });
+                }
+                else
+                {
+                    await EmailView.renderFailure(item, fileBaseUrl, item.dataset.emailFilename);
+                }
+
+                document.dispatchEvent(new CustomEvent('case-message-loaded'));
+            }
+        };
+
+        for (let i = 0; i < 4; i++)
+        {
+            worker();
+        }
+    });
+</script>

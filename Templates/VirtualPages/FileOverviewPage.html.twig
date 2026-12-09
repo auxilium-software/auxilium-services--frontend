@@ -3,22 +3,34 @@
 {% block title %}{{ "file overview" | translate }}{% endblock %}
 
 {% block content %}
-    {% if _IS_ADMIN_ %}
-        <code>
-            {{ FileDetails|json_encode }}
-        </code>
-    {% endif %}
+    {% set _renderUrl = FileBaseUrl ~ '/render' %}
+    {% set _downloadUrl = FileBaseUrl ~ '/download' %}
+    {% set _parentUrl = '/' ~ ParentType ~ '/' ~ ParentId %}
+    {% set _contentType = FileDetails.contentType | default('') | lower %}
+    {% set _isEmail = Email is not null or EmailError %}
 
     <div>
         <div class="inner-content">
             <div class="navigation-breadcrumb-container">
                 <a class="navigation-breadcrumb" href="/dashboard">{{ "Home" | translate }}</a>
-                <a class="navigation-breadcrumb" href="/file/{{ CaseID }}">{{ "File Overview" | translate }}</a>
+                {% if ParentType == 'cases' %}
+                    <a class="navigation-breadcrumb" href="/cases">{{ "All Cases" | translate }}</a>
+                    <a class="navigation-breadcrumb" href="{{ _parentUrl }}">{{ ParentName | default("Case Overview" | translate) }}</a>
+                {% else %}
+                    <a class="navigation-breadcrumb" href="/users">{{ "Users" | translate }}</a>
+                    <a class="navigation-breadcrumb" href="{{ _parentUrl }}">{{ ParentName | default("User Overview" | translate) }}</a>
+                {% endif %}
+                <a class="navigation-breadcrumb" href="{{ FileBaseUrl }}">{{ FileDetails.filename | default("File Overview" | translate) }}</a>
             </div>
 
             <h1>
-                <span class="inline-icon-shift-left inline-icon-low-margin file-present-icon" title="{{ "File details" | translate }}"></span>
-                {{ "File Overview" | translate }}
+                <span class="inline-icon-shift-left inline-icon-low-margin {{ _isEmail ? 'email-icon' : 'file-present-icon' }}"
+                      title="{{ (_isEmail ? "Email" : "File") | translate }}"></span>
+                {{ _isEmail and Email.subject is not empty ? Email.subject : FileDetails.filename }}
+                <a href="{{ _downloadUrl }}"
+                   class="inline-icon download-icon"
+                   title="{{ "Download" | translate }}"
+                ></a>
             </h1>
 
             <div class="separator"></div>
@@ -27,73 +39,133 @@
                 <div id="main-content" class="reference-element"></div>
 
                 <div class="left-preferential-box">
-                    {% if FileDetails.contentType starts with 'image' %}
-                        <img src="/{{ ParentType }}/{{ ParentId }}/files/{{ FileDetails.id }}/render"
-                             alt="{{ FileDetails.filename }}"
-                             style="max-width: 100%; height: auto;" />
-                    {% elseif FileDetails.contentType starts with 'video' %}
-                        <video width="auto" height="500" controls>
-                            <source src="/{{ ParentType }}/{{ ParentId }}/files/{{ FileDetails.id }}/render">
-                            Your browser does not support the video tag.
-                        </video>
-
-                    {% elseif FileDetails.contentType starts with 'audio' %}
-                        <audio controls src="/{{ ParentType }}/{{ ParentId }}/files/{{ FileDetails.id }}/render"></audio>
-
-                    {% elseif FileDetails.contentType == 'application/pdf' %}
-                        <iframe src="/{{ ParentType }}/{{ ParentId }}/files/{{ FileDetails.id }}/render" sandbox style="width: 100%; height: 600px; border: none;">
-                        </iframe>
-
-                    {% elseif FileDetails.contentType starts with 'text' %}
-                        <pre>
-                            <code id="text-preview" style="max-width: 100%; overflow-x: auto; white-space: pre-wrap;">
-                            </code>
-                        </pre>
+                    {% if Email is not null %}
+                        <ul class="collection-list message-list">
+                            <li id="email-view" class="message-item message-loading"></li>
+                        </ul>
                         <script>
                             document.addEventListener('DOMContentLoaded', async function() {
-                                const response = await fetch('/{{ ParentType }}/{{ ParentId }}/files/{{ FileDetails.id }}/render');
-                                document.getElementById('text-preview').textContent = await response.text();
+                                await EmailView.render(
+                                    document.getElementById('email-view'),
+                                    {{ Email | json_encode | raw }},
+                                    { fileBaseUrl: {{ FileBaseUrl | json_encode | raw }}, showFileLink: false, truncate: false }
+                                );
                             });
                         </script>
 
-                    {% elseif FileDetails.contentType starts with 'message' %}
-                        <pre>
-                            <code id="text-preview" style="max-width: 100%; overflow-x: auto; white-space: pre-wrap;">
-                            </code>
-                        </pre>
+                        {% if Email.html is not empty %}
+                            <div class="small-spacer"></div>
+                            <a href="javascript:toggle_hidden_box('email_html');"><strong>{{ "Formatted version" | translate }}</strong><span id="hidden_box_email_html_toggle_button" class="inline-icon-low-margin inline-icon-shift-right expand-more-icon" style="display: none;"></span></a>
+                            <div class="small-spacer"></div>
+                            <div id="hidden_box_email_html" class="logical-box">
+                                {# already sanitised server-side; the empty sandbox also stops any script or form from running #}
+                                <iframe class="email-html-body" sandbox="" referrerpolicy="no-referrer" srcdoc="{{ Email.html | e('html_attr') }}"></iframe>
+                            </div>
+                            <script>toggle_hidden_box("email_html");</script>
+                        {% endif %}
+
+                    {% elseif EmailError %}
+                        <p>{{ "This email could not be read. You can still download the original file." | translate }}</p>
+
+                    {% elseif _contentType starts with 'image/' %}
+                        <img src="{{ _renderUrl }}"
+                             alt="{{ FileDetails.filename }}"
+                             style="max-width: 100%; height: auto;" />
+
+                    {% elseif _contentType starts with 'video/' %}
+                        <video style="max-width: 100%;" height="500" controls>
+                            <source src="{{ _renderUrl }}" type="{{ FileDetails.contentType }}">
+                        </video>
+
+                    {% elseif _contentType starts with 'audio/' %}
+                        <audio controls src="{{ _renderUrl }}"></audio>
+
+                    {% elseif _contentType starts with 'application/pdf' %}
+                        {# no sandbox attribute: Chrome won't run its PDF viewer in a sandboxed frame #}
+                        <iframe src="{{ _renderUrl }}" title="{{ FileDetails.filename }}" style="width: 100%; height: 80vh; border: none;"></iframe>
+
+                    {% elseif _contentType starts with 'text/' or _contentType in ['application/json', 'application/xml'] %}
+                        <pre style="max-width: 100%; overflow-x: auto; white-space: pre-wrap;"><code id="text-preview">{{ "Loading..." | translate }}</code></pre>
                         <script>
                             document.addEventListener('DOMContentLoaded', async function() {
-                                const response = await fetch('/{{ ParentType }}/{{ ParentId }}/files/{{ FileDetails.id }}/render');
-                                document.getElementById('text-preview').textContent = await response.text();
+                                const preview = document.getElementById('text-preview');
+                                try
+                                {
+                                    const response = await fetch({{ _renderUrl | json_encode | raw }}, { credentials: 'same-origin' });
+                                    preview.textContent = response.ok
+                                        ? await response.text()
+                                        : {{ "Preview not available for this file type" | translate | json_encode | raw }};
+                                }
+                                catch (error)
+                                {
+                                    console.error('Failed to load file preview:', error);
+                                    preview.textContent = {{ "Preview not available for this file type" | translate | json_encode | raw }};
+                                }
                             });
                         </script>
 
                     {% else %}
                         <p>{{ "Preview not available for this file type" | translate }}</p>
-                        <p>{{ "File type" | translate }}: {{ FileDetails.contentType }}</p>
                     {% endif %}
+
+                    <div class="small-spacer"></div>
+                    <a class="navigational-link" href="{{ _downloadUrl }}">
+                        <span class="inline-icon-shift-left inline-icon-low-margin download-icon" aria-hidden="true"></span>
+                        {{ "Download" | translate }} {{ FileDetails.filename }}
+                    </a>
                 </div>
 
                 <div class="right-preferential-box">
-                    <h3>{{ "File Information" | translate }}</h3>
-                    <dl>
-                        <dt>{{ "Filename" | translate }}:</dt>
-                        <dd>{{ FileDetails.filename }}</dd>
+                    <div class="marked-section">
+                        <h2>{{ "File Information" | translate }}</h2>
+                        <br />
+                        <dl>
+                            <dt>{{ "Filename" | translate }}</dt>
+                            <dd>{{ FileDetails.filename }}</dd>
 
-                        <dt>{{ "File size" | translate }}:</dt>
-                        <dd>{{ FileDetails.human_filesize }}</dd>
+                            {% if FileDetails.description is not empty %}
+                                <dt>{{ "Description" | translate }}</dt>
+                                <dd>{{ FileDetails.description }}</dd>
+                            {% endif %}
 
-                        <dt>{{ "Content type" | translate }}:</dt>
-                        <dd>{{ FileDetails.contentType }}</dd>
+                            <dt>{{ "File size" | translate }}</dt>
+                            <dd>{{ FileDetails.size | default(0) | human_filesize }}</dd>
 
-                        <dt>{{ "Uploaded at" | translate }}:</dt>
-                        <dd>{{ FileDetails.createdAt|date('Y-m-d H:i:s') }}</dd>
+                            <dt>{{ "Content type" | translate }}</dt>
+                            <dd>{{ FileDetails.contentType }}</dd>
 
-                        <dt>{{ "Uploaded by" | translate }}:</dt>
-                        <dd>{% include '/Partials/InlineUserField.html.twig' with {'_personType': 'GENERIC', '_data': FileDetails.createdBy} %}</dd>
-                    </dl>
+                            <dt>{{ "Uploaded at" | translate }}</dt>
+                            <dd>{{ FileDetails.createdAt | date("jS F Y, g:ia T") }}</dd>
+
+                            <dt>{{ "Uploaded by" | translate }}</dt>
+                            <dd>
+                                {% if FileDetails.createdBy is not empty %}
+                                    <a class="navigational-link" href="/users/{{ FileDetails.createdBy }}" data-user-name-for="{{ FileDetails.createdBy }}">{{ FileDetails.createdBy }}</a>
+                                {% else %}
+                                    <em>{{ "System" | translate }}</em>
+                                {% endif %}
+                            </dd>
+
+                            <dt>{{ "Checksum" | translate }}</dt>
+                            <dd><code>{{ FileDetails.hash }}</code></dd>
+                        </dl>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            const userController = new UserController();
+            for (const element of document.querySelectorAll('[data-user-name-for]'))
+            {
+                const user = await userController.GetSingleUser(element.dataset.userNameFor).catch(() => null);
+                if (user && user.fullName)
+                {
+                    element.textContent = user.fullName;
+                }
+            }
+        });
+    </script>
 {% endblock %}
