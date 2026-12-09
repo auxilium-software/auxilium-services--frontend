@@ -33,22 +33,15 @@
         "ext-sodium": "*",
         "ext-mbstring": "*",
         "ext-fileinfo": "*",
-
         "ext-zip": "*",
         "ext-simplexml": "*",
         "ext-libxml": "*",
 
         "phpunit/phpunit": "11.5.50",
 
-        "twig/twig": "^3.15.0",
-        "fpdf/fpdf": "^1.83",
-
-        "endroid/qr-code-bundle": "^6.0",
-        "bigfish/pdf417": "^0.3.0",
+        "twig/twig": "3.31.1",
 
         "zbateson/mail-mime-parser": "^3.0",
-        "phpmailer/phpmailer": "^6.6",
-        "webklex/php-imap": "^6.1",
 
         "firebase/php-jwt": "7.0.0",
         "lcobucci/jwt": "5.6.1",
@@ -64,7 +57,8 @@
 
         "chillerlan/php-qrcode": "~5.0.5",
 
-        "phpoffice/phpspreadsheet": "5.10.0"
+        "phpoffice/phpspreadsheet": "5.10.0",
+        "setasign/tfpdf": "^1.34"
     },
     "require-dev": {
         "roave/security-advisories": "dev-latest",
