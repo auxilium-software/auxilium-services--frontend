@@ -20,6 +20,18 @@ class AuthenticationController
     }
 
 
+    async RequestPasswordReset(emailAddress, recaptchaToken)
+    {
+        return await this.#APIInstance.API_POST(
+            '/api/v3/authentication/forgot-password',
+            {
+                emailAddress: emailAddress,
+                recaptchaToken: recaptchaToken
+            }
+        );
+    }
+
+
     async Login(emailAddress, rawPassword, recaptchaToken)
     {
         return await this.#APIInstance.API_POST(

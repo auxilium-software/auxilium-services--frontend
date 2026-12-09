@@ -50,9 +50,24 @@ class SetInitialPasswordFormHandler
                 this.newPasswordField.value
             );
 
-            if(statusCode !== 200)
+            if (statusCode !== 200)
             {
-                throw new DOMException(response);
+                console.error('Set password error:', statusCode, response);
+
+                const detail = (typeof response === 'string') ? response : (response?.detail ?? '');
+                if (statusCode === 400 && /token/i.test(detail))
+                {
+                    this.form.style.display = 'none';
+                    this.tokenErrorMessage.style.display = 'block';
+                    return;
+                }
+
+                new ToastNotification(
+                    await Localisation.translate('Failed to set password. Please try again.'),
+                    'alert-circle',
+                    'error'
+                );
+                return;
             }
 
             new ToastNotification(
@@ -69,26 +84,11 @@ class SetInitialPasswordFormHandler
         catch (error)
         {
             console.error('Set password error:', error);
-
-            if (error.message?.includes('expired') || error.message?.includes('Invalid'))
-            {
-                this.form.style.display = 'none';
-                this.tokenErrorMessage.style.display = 'block';
-                return;
-            }
-
-            if (error.message)
-            {
-                new ToastNotification(error.message, 'alert-circle', 'error');
-            }
-            else
-            {
-                new ToastNotification(
-                    await Localisation.translate('Failed to set password. Please try again.'),
-                    'alert-circle',
-                    'error'
-                );
-            }
+            new ToastNotification(
+                await Localisation.translate('Failed to set password. Please try again.'),
+                'alert-circle',
+                'error'
+            );
         }
         finally
         {
