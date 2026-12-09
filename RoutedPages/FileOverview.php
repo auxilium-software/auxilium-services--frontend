@@ -79,7 +79,11 @@ try
             "is_admin" => SecurityUtilities::IsAdmin(),
             "ParentType" => $parentType,
             "ParentId" => $parentId,
+            "ParentName" => $parentName,
             "FileDetails" => $fileData,
+            "FileBaseUrl" => "/{$parentType}/{$parentId}/files/{$fileId}",
+            "Email" => $email,
+            "EmailError" => $emailError,
         ]
     );
 }
