@@ -191,11 +191,11 @@ if ($isAuthPath && $response->StatusCode === 200)
 http_response_code($response->StatusCode);
 header('Content-Type: application/json');
 
-if (isset($response->Headers['Set-Cookie']))
+if (isset($response->Headers['set-cookie']))
 {
-    $cookies = is_array($response->Headers['Set-Cookie'])
-        ? $response->Headers['Set-Cookie']
-        : [$response->Headers['Set-Cookie']];
+    $cookies = is_array($response->Headers['set-cookie'])
+        ? $response->Headers['set-cookie']
+        : [$response->Headers['set-cookie']];
 
     foreach ($cookies as $cookie)
     {
