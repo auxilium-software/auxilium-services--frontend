@@ -2,6 +2,7 @@
 
 namespace Auxilium\Utilities;
 
+use Auxilium\FormHandling\FormParameters;
 use Exception;
 use InvalidArgumentException;
 use RuntimeException;
