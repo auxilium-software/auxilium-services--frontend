@@ -1,9 +1,15 @@
 class UserController
 {
     #APIInstance = null;
+    #lastErrorDetail = null;
 
     constructor() {
         this.#APIInstance = new APIInteractions();
+    }
+
+    get LastErrorDetail()
+    {
+        return this.#lastErrorDetail;
     }
 
     async GetAllUsers_DontDoThisLol()
@@ -160,7 +166,9 @@ class UserController
             `/api/v3/users/${userID}`,
             totpCode
         );
-        return statusCode === 204 ? payload : false;
+
+        this.#lastErrorDetail = statusCode === 204 ? null : (payload?.detail ?? null);
+        return statusCode === 204;
     }
 
     async GetUserAuditLog(userID) {

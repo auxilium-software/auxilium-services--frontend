@@ -830,7 +830,7 @@
                     }
                     else
                     {
-                        showTotpFailure('{{ "Failed to delete user. Check your authenticator code and try again.  Also make sure that this user does not belong to any cases."|translate }}');
+                        showTotpFailure(api.LastErrorDetail ?? '{{ "Failed to delete user. Check your authenticator code and try again.  Also make sure that this user does not belong to any cases."|translate }}');
                     }
                     break;
             }
@@ -984,4 +984,3 @@
         });
     </script>
 {% endblock %}
-
