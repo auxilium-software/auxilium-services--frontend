@@ -102,6 +102,9 @@
                                             <em>{{ "Untitled case" | translate }}</em>
                                         {%- endif -%}
                                     </a>
+                                    {% if clientCase.customReference is not empty %}
+                                        <small>({{ clientCase.customReference }})</small>
+                                    {% endif %}
                                     {% if clientCase.status is not empty %}
                                         <span class="case-status status-{{ clientCase.status | lower }}">{{ clientCase.status | translate }}</span>
                                     {% endif %}

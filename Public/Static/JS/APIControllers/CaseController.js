@@ -111,7 +111,11 @@ class CaseController {
 
         if (Array.isArray(caseItem?.clientSummaries) && caseItem.clientSummaries.length > 0)
         {
-            return caseItem.clientSummaries.map(summary => ({ id: summary.id, fullName: summary.fullName || null }));
+            console.log(caseItem.clientSummaries);
+            return caseItem.clientSummaries.map(summary => ({
+                id: summary.id,
+                fullName: summary.fullName || null
+            }));
         }
 
         CaseController.#userLookups ??= new Map();
@@ -124,7 +128,10 @@ class CaseController {
             }
 
             const user = await CaseController.#userLookups.get(clientId);
-            return { id: clientId, fullName: user?.fullName || null };
+            return {
+                id: clientId,
+                fullName: user?.fullName || null
+            };
         }));
     }
 

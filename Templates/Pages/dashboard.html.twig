@@ -130,6 +130,12 @@
                         link.appendChild(textSpan);
                         li.appendChild(link);
 
+                        if (caseItem.customReference) {
+                            const reference = document.createElement('small');
+                            reference.textContent = ` (${caseItem.customReference})`;
+                            li.appendChild(reference);
+                        }
+
                         const peopleLine = document.createElement('div');
                         peopleLine.hidden = true;
                         const peopleText = document.createElement('small');

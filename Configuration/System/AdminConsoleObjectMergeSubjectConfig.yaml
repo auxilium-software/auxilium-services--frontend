@@ -22,7 +22,7 @@ case-management:
     Title: Merge Cases
     Subtitle: Combine a duplicate case into the case you keep
     StepSelect: Select Cases
-    SearchPlaceholder: Title or description...
+    SearchPlaceholder: Title, description or custom reference...
     TableCaption: Tick the two cases that are duplicates of each other
     MergeSetHeading: Cases to Merge
     MergeSetFooter: The primary case is kept. Everything from the other case is moved into it.
@@ -39,11 +39,12 @@ case-management:
     ViewKept: View Merged Case
 
   Columns:
-    - { Label: Case,        Key: title,       Format: Name,     Sort: title }
-    - { Label: Status,      Key: status,      Format: Badge }
-    - { Label: Sensitivity, Key: sensitivity, Format: Badge }
-    - { Label: Clients,     Key: clients,     Format: Count,    Class: cell-number }
-    - { Label: Created At,  Key: createdAt,   Format: DateTime, Sort: createdAt,  DefaultOrder: desc }
+    - { Label: Case,             Key: title,           Format: Name,     Sort: title }
+    - { Label: Custom Reference, Key: customReference, Format: Text }
+    - { Label: Status,           Key: status,          Format: Badge }
+    - { Label: Sensitivity,      Key: sensitivity,     Format: Badge }
+    - { Label: Clients,          Key: clients,         Format: Count,    Class: cell-number }
+    - { Label: Created At,       Key: createdAt,       Format: DateTime, Sort: createdAt,  DefaultOrder: desc }
 
   Filters:
     - Key: status
@@ -57,10 +58,11 @@ case-management:
 
   # the fields the merge preview can return; anything else is shown by its key
   Fields:
-    title:       { Label: Title }
-    description: { Label: Description }
-    status:      { Label: Status,       Format: Badge }
-    sensitivity: { Label: Sensitivity,  Format: Badge }
+    title:           { Label: Title }
+    customReference: { Label: Custom Reference }
+    description:     { Label: Description }
+    status:          { Label: Status,       Format: Badge }
+    sensitivity:     { Label: Sensitivity,  Format: Badge }
 
   # matched case-insensitively, as the API returns "Open" from the list and "open" from the preview
   Badges:
@@ -77,7 +79,7 @@ case-management:
       restricted:   { Label: Restricted,    Class: badge--critical }
 
   # review summary: the kept record, these fields as they will be after merging, the adapter's own rows, then these counts
-  ReviewFields: [ title, status, sensitivity ]
+  ReviewFields: [ title, customReference, status, sensitivity ]
   MovedAcross:
     - { Label: To-dos,                Entity: CaseTodo,               Property: CaseId }
     - { Label: Files,                 Entity: CaseFile,               Property: CaseId }

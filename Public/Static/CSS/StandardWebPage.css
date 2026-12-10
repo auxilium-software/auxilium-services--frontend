@@ -23,6 +23,8 @@
 @import url("/Static/CSS/Elements/ToastNotification.css");
 @import url("/Static/CSS/Elements/ToDos.css");
 
+@import url("/Static/CSS/ThirdParty/ReCAPTCHA.css");
+
 @font-face {
     font-family: "Atkinson Hyperlegible";
     font-display: swap;

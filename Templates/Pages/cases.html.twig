@@ -29,7 +29,7 @@
             <div class="separator"></div>
 
             <div class="filters-container logical-box" style="margin-bottom: 20px;">
-                <input type="text" id="CaseFilter-Search" placeholder="{{ 'search by title, description or client name' | translate }}" aria-label="{{ 'search cases' | translate }}" class="search-input">
+                <input type="text" id="CaseFilter-Search" placeholder="{{ 'search by title, description or custom reference' | translate }}" aria-label="{{ 'search cases' | translate }}" class="search-input">
                 <select id="CaseFilter-Status" class="status-select" aria-label="{{ 'Status' | translate }}">
                     <option value="">{{ 'All cases' | translate }}</option>
                     {% for StatusKey, Status in CaseStatuses %}
@@ -47,7 +47,7 @@
                 <article class="result-card result-card--case">
                     <div class="result-card__main">
                         <div class="result-card__eyebrow">
-                            <span class="result-card__reference" data-slot="reference"></span>
+                            <span class="result-card__reference" data-slot="reference" title="{{ "Custom Reference" | translate }}"></span>
                             <span class="result-card__badges" data-slot="badges"></span>
                         </div>
                         <h3 class="result-card__title" data-slot="title">
@@ -159,13 +159,10 @@
                         const status = CaseStatuses[String(caseItem.status ?? '').toLowerCase()];
                         card.dataset.tone = status?.Tone ?? 'quiet';
 
-                        // short reference: the first block of the id, full id on hover
+                        // optional, so the slot is hidden when the case doesn't have one
                         const reference = card.querySelector('[data-slot="reference"]');
-                        if (caseItem.customReference !== null)
-                        {
-                            reference.textContent = String(caseItem.customReference);
-                            reference.title = String(caseItem.customReference);
-                        }
+                        reference.textContent = caseItem.customReference || '';
+                        reference.hidden = !caseItem.customReference;
 
                         const badges = card.querySelector('[data-slot="badges"]');
                         [

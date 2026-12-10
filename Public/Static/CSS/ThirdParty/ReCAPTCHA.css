@@ -1,0 +1,14 @@
+
+body > div:has(> .grecaptcha-badge),
+.grecaptcha-badge,
+.grecaptcha-badge div,
+body > div:has(> div > iframe[src*="/recaptcha/"]),
+body > div:has(> div > iframe[src*="/recaptcha/"]) > div {
+    padding: 0;
+    box-sizing: content-box;
+    overflow: visible;
+}
+
+body > div:has(> div > iframe[src*="/recaptcha/"]) > div {
+    width: auto;
+}
