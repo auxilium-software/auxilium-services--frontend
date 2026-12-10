@@ -82,7 +82,6 @@ $response = curl_exec($ch);
 if ($response === false)
 {
     $error = curl_error($ch);
-    curl_close($ch);
     http_response_code(502);
     header('Content-Type: application/json');
     echo json_encode(['error' => 'Upstream request failed', 'detail' => $error]);
@@ -92,7 +91,6 @@ if ($response === false)
 
 $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-curl_close($ch);
 
 $responseHeaders = substr($response, 0, $headerSize);
 $responseBody    = substr($response, $headerSize);
