@@ -162,7 +162,7 @@
                         // short reference: the first block of the id, full id on hover
                         const reference = card.querySelector('[data-slot="reference"]');
                         reference.textContent = '#' + String(caseItem.id).split('-')[0].toUpperCase();
-                        reference.title = String(caseItem.id);
+                        reference.title = String(caseItem.customReference);
 
                         const badges = card.querySelector('[data-slot="badges"]');
                         [
