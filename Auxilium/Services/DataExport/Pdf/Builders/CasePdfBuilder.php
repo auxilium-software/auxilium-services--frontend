@@ -83,8 +83,8 @@ class CasePdfBuilder extends PdfBuilder
 
         $this->_heading($this->translate("Case Description"));
         $this->_text($this->_isBlank($this->CaseDetails["description"] ?? null)
-            ? $this->translate("None")
-            : $this->CaseDetails["description"]);
+                         ? $this->translate("None")
+                         : $this->CaseDetails["description"]);
 
         $this->_heading($this->translate("Clients"));
         $this->_clients();
@@ -132,11 +132,11 @@ class CasePdfBuilder extends PdfBuilder
 
         $this->SetFont(self::GENERAL_FONT, "I", self::META_SIZE);
         $this->SetTextColor(90);
-        $this->MultiCell(0, 5, 
-            $this->translate("Case summary") . "  -  "
-            . $this->translate("Generated") . " "
-            . $this->GeneratedAt->setTimezone($this->DisplayTimeZone)->format("d/m/Y H:i")
-        , 0, "L");
+        $this->MultiCell(0, 5,
+                         $this->translate("Case summary") . "  -  "
+                         . $this->translate("Generated") . " "
+                         . $this->GeneratedAt->setTimezone($this->DisplayTimeZone)->format("d/m/Y H:i")
+            ,            0, "L");
         $this->SetTextColor(0);
         $this->Ln(2);
     }
@@ -144,6 +144,10 @@ class CasePdfBuilder extends PdfBuilder
 
     private function _caseDetails(): void
     {
+        if(!$this->_isBlank($this->CaseDetails["customReference"] ?? null))
+        {
+            $this->_field($this->translate("Custom Reference"), $this->CaseDetails["customReference"]);
+        }
         $this->_field($this->translate("Status"), $this->_translatedEnum($this->CaseDetails["status"] ?? null));
         if($this->IncludeInternalDetail)
         {
@@ -184,8 +188,8 @@ class CasePdfBuilder extends PdfBuilder
             }
 
             $this->_subheading($this->_isBlank($client["fullName"] ?? null)
-                ? $this->translate("Unnamed client")
-                : $client["fullName"]);
+                                   ? $this->translate("Unnamed client")
+                                   : $client["fullName"]);
 
             $this->_field($this->translate("Email Address"), $client["emailAddress"] ?? null);
             $this->_field($this->translate("Telephone Number"), $client["telephoneNumber"] ?? null);
@@ -217,9 +221,9 @@ class CasePdfBuilder extends PdfBuilder
     private function _propertySections(array $sections): bool
     {
         $sections = array_values(array_filter(
-            $sections,
-            static fn(array $section) => count($section["Properties"] ?? []) > 0
-        ));
+                                     $sections,
+                                     static fn(array $section) => count($section["Properties"] ?? []) > 0
+                                 ));
 
         if(count($sections) === 0)
         {
@@ -234,8 +238,8 @@ class CasePdfBuilder extends PdfBuilder
             {
                 $group = $section["Group"];
                 $this->_groupHeading($group === null
-                    ? $this->translate("Other")
-                    : ($group["displayName"] ?? $group["canonicalName"] ?? ""));
+                                         ? $this->translate("Other")
+                                         : ($group["displayName"] ?? $group["canonicalName"] ?? ""));
             }
 
             foreach($section["Properties"] as $property)
@@ -365,9 +369,9 @@ class CasePdfBuilder extends PdfBuilder
         foreach($this->Files as $file)
         {
             $details = array_filter([
-                $this->_formatFileSize($file["size"] ?? null),
-                $this->_formatDateTime($file["createdAt"] ?? null),
-            ]);
+                                        $this->_formatFileSize($file["size"] ?? null),
+                                        $this->_formatDateTime($file["createdAt"] ?? null),
+                                    ]);
 
             $line = ($file["filename"] ?? $this->translate("Unknown file"))
                 . (count($details) > 0 ? "  (" . implode(", ", $details) . ")" : "");
@@ -382,9 +386,9 @@ class CasePdfBuilder extends PdfBuilder
         $this->SetY(-15);
         $this->SetFont(self::GENERAL_FONT, "I", 8);
         $this->SetTextColor(90);
-        $this->Cell(0, 10, 
-            $this->translate("Page {page} of {total}", ["{page}" => (string)$this->PageNo(), "{total}" => "{nb}"])
-        , 0, 0, "C");
+        $this->Cell(0, 10,
+                    $this->translate("Page {page} of {total}", ["{page}" => (string)$this->PageNo(), "{total}" => "{nb}"])
+            ,       0, 0, "C");
         $this->SetTextColor(0);
     }
 
@@ -596,3 +600,4 @@ class CasePdfBuilder extends PdfBuilder
         }
     }
 }
+
