@@ -177,7 +177,6 @@ final class APIInteractions
         if ($response === false)
         {
             $error = curl_error($this->CurlHandler);
-            curl_close($this->CurlHandler);
 
             PageBuilder::RenderInternalSystemError(new ApiException($error));
 
@@ -193,8 +192,8 @@ final class APIInteractions
         // Parse headers into array
         $headers = [];
         foreach (explode("\r\n", $headerString) as $line) {
-            if (strpos($line, ':') !== false) {
-                list($key, $value) = explode(':', $line, 2);
+            if (str_contains($line, ':')) {
+                [$key, $value] = explode(':', $line, 2);
                 $key = strtolower(trim($key));
                 $value = trim($value);
 
