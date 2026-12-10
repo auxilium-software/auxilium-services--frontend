@@ -83,7 +83,13 @@
 
                 <div class="right-preferential-box">
                     <div class="marked-section">
-                        <h2>{{ "Cases" | translate }}</h2>
+                        <h2>{{ "Cases" | translate }}
+                            {% if CanCreateCases %}
+                                <a href="/users/{{ UserDetails.id }}/new-case"
+                                   class="inline-icon add-icon"
+                                   title="{{ "Open New Case" | translate }}"></a>
+                            {% endif %}
+                        </h2>
                         <br />
                         <ul class="collection-list">
                             {% for clientCase in ClientCases %}
