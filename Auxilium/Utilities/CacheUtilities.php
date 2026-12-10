@@ -166,11 +166,17 @@ final class CacheUtilities
             $userID = JWTUtilities::GetJwtInfo()->Sub;
         }
 
+        $parameters = FormParameters::validate(
+            formSpec  : ConfigurationUtilities::GetFormDefinition(target: $formSpecName),
+            parameters: $parameters,
+        );
 
         $formDataTemplate = [
             "FormSpecID" => $formSpecName,
             "UserID" => $userID,
+            "Parameters" => $parameters,
             "Data" => [],
+            "CompletedRequests" => [],
             "CurrentPageIndex" => 0,  // track actual page index
             "Status" => "in_progress",
             "CreatedAt" => date('Y-m-d H:i:s'),
