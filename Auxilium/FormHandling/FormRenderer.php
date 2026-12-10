@@ -76,6 +76,7 @@ final class FormRenderer
      * @param array $visiblePages Array of visible pages
      * @param array $pageIndexMap Mapping of visible to actual page indices
      * @param int $storedPageIndex The currently stored page index
+     * @param array $vars Variables for expression evaluation
      */
     #[NoReturn]
     public function renderFormPage(
@@ -84,7 +85,8 @@ final class FormRenderer
         array  $formData,
         array  $visiblePages,
         array  $pageIndexMap,
-        int    $storedPageIndex
+        int    $storedPageIndex,
+        array  $vars
     ): void
     {
         $currentVisiblePageIndex = $this->navigator->getCurrentVisiblePageIndex(
@@ -100,7 +102,6 @@ final class FormRenderer
 
         $allowBack = ($currentPage['allowBack'] ?? 'false') === 'true';
 
-        $vars = ['formData' => $formData['Data'] ?? []];
         $hasPreviousPage = $this->navigator->findNextVisiblePage(
                 $formSpec['pages']['page'],
                 $actualPageIndex,

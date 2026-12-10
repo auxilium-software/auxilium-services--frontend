@@ -138,11 +138,11 @@ final class FormHandler
     /**
      * Gets the standard variables array used for AuxiliumScript expression evaluation
      *
-     * @return array Variables containing form data
+     * @return array Variables for expression evaluation
      */
     private function getExpressionVariables(): array
     {
-        return ['formData' => $this->formData['Data'] ?? []];
+        return ExpressionVariables::build($this->formSpec, $this->formData);
     }
 
     /**
@@ -277,20 +277,15 @@ final class FormHandler
 
         if($submissionResult->Success)
         {
-            CacheUtilities::MarkFormAsComplete($this->formInstanceID);
-
-
-            //TODO fix this bit
-            $redirectionTarget = AuxiliumScript::evaluate_variable_path(
+            // reload the form data, as the redirect might need something from the responses
+            $this->formData = CacheUtilities::GetFormData($this->formInstanceID);
+            $redirectionTarget = AuxiliumScript::evaluate_expression(
                 string: $this->formSpec['afterSubmissionRedirect']['target'],
-                vars: [
-                    'formData'=>[
-                        "case_id"=>"test"
-                    ],
-                ]
+                vars  : $this->getExpressionVariables()
             );
 
-            NavigationUtilities::Redirect(target: $redirectionTarget);
+            CacheUtilities::MarkFormAsComplete($this->formInstanceID);
+            NavigationUtilities::Redirect(target: $redirectionTarget ?: '/');
         }
 
         SessionUtilities::Set(key: SessionKey::FORM_SUBMISSION_ERROR, value: $submissionResult->Message);
@@ -366,7 +361,8 @@ final class FormHandler
             $this->formData,
             $this->visiblePages,
             $this->pageIndexMap,
-            $this->storedPageIndex
+            $this->storedPageIndex,
+            $this->getExpressionVariables()
         );
     }
 

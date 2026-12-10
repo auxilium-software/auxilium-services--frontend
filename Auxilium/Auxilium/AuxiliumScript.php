@@ -210,28 +210,21 @@ final class AuxiliumScript
     {
         if(str_starts_with($string, "\$"))
         {
-            // Handle array access like $formData["field_name"]
-            if(preg_match('/^\$(\w+)\["([^"]+)"\]$/', $string, $matches))
+            // Handle array access like $formData["field_name"], $formData['field_name'] or $responses["create_case"]["id"]
+            if(preg_match('/^\$(\w+)((?:\["[^"]+"\]|\[\'[^\']+\'\])+)$/', $string, $matches))
             {
-                $varName = $matches[1];
-                $key = $matches[2];
-                if(isset($vars[$varName]) && is_array($vars[$varName]))
-                {
-                    return $vars[$varName][$key] ?? null;
-                }
-                return null;
-            }
+                preg_match_all('/\["([^"]+)"\]|\[\'([^\']+)\'\]/', $matches[2], $keys, PREG_SET_ORDER);
 
-            // Handle array access with single quotes like $formData['field_name']
-            if(preg_match('/^\$(\w+)\[\'([^\']+)\'\]$/', $string, $matches))
-            {
-                $varName = $matches[1];
-                $key = $matches[2];
-                if(isset($vars[$varName]) && is_array($vars[$varName]))
+                $value = $vars[$matches[1]] ?? null;
+                foreach($keys as $key)
                 {
-                    return $vars[$varName][$key] ?? null;
+                    if(!is_array($value))
+                    {
+                        return null;
+                    }
+                    $value = $value[$key[2] ?? $key[1]] ?? null;
                 }
-                return null;
+                return $value;
             }
 
             $varName = substr($string, 1);

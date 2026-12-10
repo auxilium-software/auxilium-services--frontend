@@ -59,7 +59,7 @@ final class ConfigurationUtilities
     }
 
 
-    private const FORM_LIST_ELEMENTS = ['page', 'component', 'option', 'statement', 'item', 'apiRequest', 'translation'];
+    private const FORM_LIST_ELEMENTS = ['page', 'component', 'option', 'statement', 'item', 'apiRequest', 'translation', 'parameter'];
 
     private const XML_NAMESPACE = 'http://www.w3.org/XML/1998/namespace';
 

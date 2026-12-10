@@ -41,6 +41,13 @@ final class SecurityUtilities
         return self::fetchUserDetails()['IsAdministrator'] ?? false;
     }
 
+    public static function CanCreateCases(): bool
+    {
+        $details = self::fetchUserDetails();
+
+        return ($details['IsAdministrator'] ?? false) || ($details['IsCaseWorkerManager'] ?? false);
+    }
+
     public static function RequireAdmin(): void
     {
         if(!self::IsAdmin())

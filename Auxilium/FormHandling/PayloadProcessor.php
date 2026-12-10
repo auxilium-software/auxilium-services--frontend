@@ -143,7 +143,7 @@ final class PayloadProcessor
             throw new \LogicException('collectAdditionalProperties needs the form definition - construct PayloadProcessor with it');
         }
 
-        return (new AdditionalPropertyCollector($this->formSpec))->collect($subject, $vars['formData'] ?? []);
+        return (new AdditionalPropertyCollector($this->formSpec))->collect($subject, $vars);
     }
 
     /**

@@ -4,8 +4,7 @@ namespace Auxilium\FormHandling;
 
 use Auxilium\Auxilium\AuxiliumScript;
 use Auxilium\ServiceInteractions\APIInteractions;
-use Auxilium\Utilities\JWTUtilities;
-use Auxilium\Utilities\LocalisationUtilities;
+use Auxilium\Utilities\CacheUtilities;
 use JsonException;
 
 /**
@@ -51,7 +50,7 @@ final class FormSubmissionHandler
         }
 
         $results = [];
-        $vars = $this->buildVars($formData);
+        $vars = ExpressionVariables::build($this->formSpec, $formData);
 
         // normalize API requests to always be an array
         $apiRequests = $this->payloadProcessor->normalizeToArray(
@@ -59,8 +58,14 @@ final class FormSubmissionHandler
         );
 
         // execute each API request
-        foreach($apiRequests as $apiRequest)
+        foreach($apiRequests as $i => $apiRequest)
         {
+            // this one already succeeded on an earlier attempt at submitting, so don't do it twice
+            if(isset($formData['CompletedRequests'][$i]))
+            {
+                continue;
+            }
+
             $executeIf = $apiRequest['executeIf'] ?? 'true';
 
             if(!AuxiliumScript::evaluate_expression($executeIf, $vars))
@@ -76,9 +81,16 @@ final class FormSubmissionHandler
             {
                 return new FormSubmissionActionResultWrapper(
                     success: false,
-                    message: $result->Payload['message'] ?? 'An error occurred while executing the submission action',
+                    message: $result->Payload['detail'] ?? $result->Payload['message'] ?? 'An error occurred while executing the submission action',
                     results: $results
                 );
+            }
+
+            $requestID = $apiRequest['id'] ?? null;
+            CacheUtilities::RecordCompletedRequest($this->formInstanceID, $i, $requestID, $result->Payload);
+            if($requestID !== null)
+            {
+                $vars['responses'][$requestID] = $result->Payload;
             }
         }
 
@@ -87,25 +99,6 @@ final class FormSubmissionHandler
             message: 'All submission actions completed successfully',
             results: $results
         );
-    }
-
-    private function buildVars(array $formData): array
-    {
-        $vars = [
-            'formData' => $formData['Data'] ?? [],
-            'currentLocale' => LocalisationUtilities::GetActiveLocale(),
-        ];
-
-        if($this->formSpec['requireAuthentication'] === 'true' && JWTUtilities::IsLoggedIn())
-        {
-            $vars['currentUser'] = ['id' => JWTUtilities::GetJwtInfo()->Sub];
-        }
-        else
-        {
-            $vars['currentUser'] = ['id' => $formData['UserID'] ?? null];
-        }
-
-        return $vars;
     }
 
     /**
@@ -131,7 +124,7 @@ final class FormSubmissionHandler
         }
 
         return APIInteractions::Post(
-            endpoint   : $apiRequest['endpoint'],
+            endpoint   : AuxiliumScript::evaluate_expression($apiRequest['endpoint'], $vars),
             payload    : $payloadToSend,
             requireAuth: $this->formSpec['requireAuthentication'] === "true",
         );

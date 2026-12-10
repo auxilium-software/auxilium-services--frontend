@@ -27,9 +27,9 @@ final class AdditionalPropertyCollector
         );
     }
 
-    public function collect(AdditionalPropertySubject $subject, array $formData): array
+    public function collect(AdditionalPropertySubject $subject, array $vars): array
     {
-        $vars = ['formData' => $formData];
+        $formData = $vars['formData'] ?? [];
         $visible = $this->navigator->buildVisiblePagesList($this->formSpec['pages']['page'] ?? [], $vars);
 
         $properties = [];

@@ -134,7 +134,29 @@ final class CacheUtilities
         unlink(filename: self::GetFormDataDirectory() . "/$formInstanceID.json");
     }
 
-    public static function CreateNewForm(string $formSpecName, bool $requireAuth): string
+    public static function RecordCompletedRequest(
+        string  $formInstanceID,
+        int     $requestIndex,
+        ?string $requestID,
+        mixed   $response
+    ): void
+    {
+        $formData = self::GetFormData($formInstanceID);
+        $formData['CompletedRequests'][$requestIndex] = [
+            'ID'       => $requestID ?? "#$requestIndex",
+            'Response' => $response,
+        ];
+
+        file_put_contents(
+            filename: self::GetFormDataDirectory() . "/$formInstanceID.json",
+            data    : json_encode(
+                          $formData,
+                          JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT
+                      ),
+        );
+    }
+
+    public static function CreateNewForm(string $formSpecName, bool $requireAuth, array $parameters = []): string
     {
         $userID = "*";
         if($requireAuth)
