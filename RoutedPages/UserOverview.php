@@ -54,6 +54,7 @@ try
         variables: [
             "UserDetails" => $userData,
             "ClientCases" => $clientCases,
+            "CanCreateCases" => SecurityUtilities::CanCreateCases(),
             "PropertySections" => AdditionalPropertyGroupingUtilities::BuildSections(
                 groups: AdditionalPropertyGroupingUtilities::GetGroups(AdditionalPropertySubject::USERS),
                 properties: $properties,
