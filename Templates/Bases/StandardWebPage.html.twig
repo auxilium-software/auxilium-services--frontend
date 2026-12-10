@@ -63,7 +63,7 @@
                         <a href="{{ GetUserConfiguration("Instance", "Navigation", "About") }}">{{ "About"|translate }}</a>
                     {% endif %}
                     {% if _IS_LOGGED_IN_ %}
-                        <a href="/onboard-new-case">{{ "New Case"|translate }}</a>
+                        <a href="/new-case">{{ "New Case"|translate }}</a>
                         <a href="/dashboard">{{ "Case Portal"|translate }}</a>
                     {% else %}
                         <a href="/onboard-new-case">{{ "New Clients"|translate|title }}</a>
@@ -187,7 +187,7 @@
                 <a href="{{ ABOUT_PAGE_URL }}">{{ "About Us"|translate|ndsentence }}</a>
             {% endif %}
 
-            <li><a href="/onboard-new-case">{{ "Open New Case"|translate|ndsentence }}</a></li>
+            <li><a href="{{ _IS_LOGGED_IN_ ? '/new-case' : '/onboard-new-case' }}">{{ "Open New Case"|translate|ndsentence }}</a></li>
             <li><a href="/dashboard">{{ "Home"|translate|ndsentence }}</a></li>
             {% if _SELECTED_LANGUAGE_ == "en-GB" %}
                 <li><a href="/lang?switch=cy-GB" lang="cy-GB">Newid iaith i'r Gymraeg (Switch language to Welsh)</a></li>
@@ -205,4 +205,3 @@
 </footer>
 </body>
 </html>
-
