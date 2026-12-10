@@ -91,12 +91,12 @@
                 {% if GetUserConfiguration("Instance", "Contacts", "Operator") %}
                     <p>
                         {{
-                            "{instanceName} is owned by operated by {operatorName}."|translate({
-                                "{instanceName}": GetUserConfiguration("Instance", "Branding", "Name"),
+                            "{instanceName} is owned by operated by {operatorName}."|translate_html({
+                                "{instanceName}": GetUserConfiguration("Instance", "Branding", "Name")|e,
                                 "{operatorName}": "<a href=\"mailto: "
-                                    ~ GetUserConfiguration("Instance", "Contacts", "Operator", "EmailAddress")
+                                    ~ (GetUserConfiguration("Instance", "Contacts", "Operator", "EmailAddress")|e("html_attr"))
                                     ~ "\">"
-                                    ~ GetUserConfiguration("Instance", "Contacts", "Operator", "Name")
+                                    ~ (GetUserConfiguration("Instance", "Contacts", "Operator", "Name")|e)
                                     ~ "</a>"
                             })
                         }}

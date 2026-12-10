@@ -71,9 +71,17 @@ class BaseManager {
         }
     }
 
-    escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+    /**
+     * Escapes text for use in HTML, including inside attribute values.
+     * Use this for anything that comes from the API before putting it into innerHTML.
+     */
+    escapeHtml(value)
+    {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 }

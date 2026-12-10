@@ -11,11 +11,11 @@
             </p>
             <p>
                 {{
-                "If you think this is a mistake, you can contact the Auxilium IT department at {email_address_href}."|translate({
+                "If you think this is a mistake, you can contact the Auxilium IT department at {email_address_href}."|translate_html({
                     '{email_address_href}': '<a href="mailto:'
-                    ~ GetUserConfiguration("Instance", "Contacts", "Maintainer", "EmailAddress")
+                    ~ (GetUserConfiguration("Instance", "Contacts", "Maintainer", "EmailAddress")|e('html_attr'))
                     ~ '">'
-                    ~ GetUserConfiguration("Instance", "Contacts", "Maintainer", "EmailAddress")
+                    ~ (GetUserConfiguration("Instance", "Contacts", "Maintainer", "EmailAddress")|e)
                     ~ '</a>'
                 })
                 }}

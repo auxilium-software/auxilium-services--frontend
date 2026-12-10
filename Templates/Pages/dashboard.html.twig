@@ -14,7 +14,7 @@
                 {{ "{greeting}, {username}"|translate({
                     '{greeting}': ("Good "~TimePeriod)|translate,
                     '{username}': _CURRENTLY_LOGGED_IN_USER_FULL_NAME_,
-                })|raw }}
+                }) }}
             </h1>
 
             {% for paa in paa_output %}

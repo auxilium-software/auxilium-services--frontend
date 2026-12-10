@@ -424,15 +424,16 @@
         // ====================================================================================================
         // HELPERS
         // ====================================================================================================
-        function escapeHtml(str)
+        function escapeHtml(value)
         {
-            if (str === null || str === undefined)
-            {
-                return '';
-            }
-            const div = document.createElement('div');
-            div.textContent = String(str);
-            return div.innerHTML;
+            // quote-safe: also used inside attribute values and quoted JS strings
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function formatDate(dateStr)

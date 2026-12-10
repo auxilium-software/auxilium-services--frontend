@@ -15,9 +15,9 @@
             {% if ParentLabel %}
                 <h2>
                     {% if ParentHref %}
-                        {{ "Pages under {parent}"|translate({
+                        {{ "Pages under {parent}"|translate_html({
                             "{parent}": "<a href=\"" ~ (ParentHref|e('html_attr')) ~ "\">" ~ (ParentLabel|translate|e) ~ "</a>"
-                        })|raw }}
+                        }) }}
                     {% else %}
                         {{ "Pages under {parent}"|translate({ "{parent}": ParentLabel|translate }) }}
                     {% endif %}
