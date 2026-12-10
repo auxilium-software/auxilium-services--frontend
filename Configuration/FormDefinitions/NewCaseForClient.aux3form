@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<auxForm>
+    <id>NewCaseForClient</id>
+    <title>
+        <translation xml:lang="en-GB">New Case</translation>
+        <translation xml:lang="cy-GB"></translation>
+    </title>
+    <useReCAPTCHA>false</useReCAPTCHA>
+    <requireAuthentication>true</requireAuthentication>
+    <showReviewPage>true</showReviewPage>
+
+
+
+
+
+    <parameters>
+        <parameter>
+            <id>client_user_id</id>
+            <type>UUID</type>
+            <required>true</required>
+        </parameter>
+        <!-- only used to show who the case is for -->
+        <parameter>
+            <id>client_name</id>
+            <type>TEXT</type>
+            <required>false</required>
+        </parameter>
+    </parameters>
+
+
+
+
+
+    <pages>
+        <page>
+            <id>case_details</id>
+            <title>
+                <translation xml:lang="en-GB">Case details</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </title>
+            <renderIf>true</renderIf>
+            <components>
+                <component>
+                    <id>case_title</id>
+                    <type>TEXT_FIELD</type>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Case Title</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                </component>
+                <component>
+                    <id>case_description</id>
+                    <type>LARGE_TEXT_FIELD</type>
+                    <rows>12</rows>
+                    <required>true</required>
+                    <primaryLabel>
+                        <translation xml:lang="en-GB">Case Description</translation>
+                        <translation xml:lang="cy-GB"></translation>
+                    </primaryLabel>
+                </component>
+            </components>
+        </page>
+    </pages>
+
+
+
+
+
+    <reviewPage>
+        <components>
+            <component>
+                <type>SUBHEADING</type>
+                <value>
+                    <translation xml:lang="en-GB">Case details</translation>
+                    <translation xml:lang="cy-GB"></translation>
+                </value>
+                <jumpToPage>case_details</jumpToPage>
+                <if>true</if>
+            </component>
+            <component>
+                <type>DESCRIPTION_LIST</type>
+                <if>true</if>
+                <dictionary>
+                    <item>
+                        <key>
+                            <translation xml:lang="en-GB">Client</translation>
+                            <translation xml:lang="cy-GB"></translation>
+                        </key>
+                        <value>$parameters["client_name"]</value>
+                    </item>
+                    <item>
+                        <key>
+                            <translation xml:lang="en-GB">Case Title</translation>
+                            <translation xml:lang="cy-GB"></translation>
+                        </key>
+                        <value>$formData["case_title"]</value>
+                    </item>
+                    <item>
+                        <key>
+                            <translation xml:lang="en-GB">Case Description</translation>
+                            <translation xml:lang="cy-GB"></translation>
+                        </key>
+                        <value>$formData["case_description"]</value>
+                    </item>
+                </dictionary>
+            </component>
+        </components>
+    </reviewPage>
+
+
+
+
+
+    <submissionActions>
+        <apiRequest>
+            <id>create_case</id>
+            <executeIf>true</executeIf>
+            <endpoint>/api/v3/cases</endpoint>
+            <method>POST</method>
+            <payload>
+                <title>$formData["case_title"]</title>
+                <description>$formData["case_description"]</description>
+            </payload>
+        </apiRequest>
+        <apiRequest>
+            <id>add_client</id>
+            <executeIf>true</executeIf>
+            <endpoint>concat("/api/v3/cases/", $responses["create_case"]["id"], "/clients")</endpoint>
+            <method>POST</method>
+            <payload>
+                <userId>$parameters["client_user_id"]</userId>
+            </payload>
+        </apiRequest>
+    </submissionActions>
+
+
+
+
+
+    <afterSubmissionRedirect>
+        <target>concat("/cases/", $responses["create_case"]["id"])</target>
+    </afterSubmissionRedirect>
+</auxForm>
