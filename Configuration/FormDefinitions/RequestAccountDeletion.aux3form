@@ -24,6 +24,10 @@
                 <translation xml:lang="en-GB">Reason</translation>
                 <translation xml:lang="cy-GB">Rheswm</translation>
             </title>
+            <description>
+                <translation xml:lang="en-GB">Your account won't be deleted straight away. We'll let our case work team know, and they'll be in touch before anything is removed.</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </description>
             <renderIf>true</renderIf>
             <components>
                 <component>
@@ -39,25 +43,6 @@
             </components>
         </page>
 
-        <page>
-            <id>current_password</id>
-            <title>
-                <translation xml:lang="en-GB">Current Password</translation>
-                <translation xml:lang="cy-GB">Cyfrinair Cyfredol</translation>
-            </title>
-            <renderIf>true</renderIf>
-            <components>
-                <component>
-                    <id>current_password</id>
-                    <type>PASSWORD_FIELD</type>
-                    <required>true</required>
-                    <primaryLabel>
-                        <translation xml:lang="en-GB">Current Password</translation>
-                        <translation xml:lang="cy-GB">Cyfrinair Cyfredol</translation>
-                    </primaryLabel>
-                </component>
-            </components>
-        </page>
     </pages>
 
 
@@ -73,19 +58,6 @@
                 </title>
                 <value>$formData["reason"]</value>
                 <if>true</if>
-            </component>
-            <component>
-                <type>DESCRIPTION_LIST</type>
-                <if>true</if>
-                <dictionary>
-                    <item>
-                        <key>
-                            <translation xml:lang="en-GB">Password</translation>
-                            <translation xml:lang="cy-GB">Cyfrinair</translation>
-                        </key>
-                        <value>[REDACTED]</value>
-                    </item>
-                </dictionary>
             </component>
         </components>
     </reviewPage>
@@ -106,7 +78,6 @@
             <method>POST</method>
             <payload>
                 <reason>$formData["reason"]</reason>
-                <currentPasswordSha512>$formData["current_password"]</currentPasswordSha512>
             </payload>
         </apiRequest>
     </submissionActions>

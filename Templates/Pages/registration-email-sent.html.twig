@@ -1,0 +1,21 @@
+{% extends "/Bases/StandardWebPage.html.twig" %}
+
+{% block title %}{{ "Check your email"|translate }}{% endblock %}
+
+{% block content %}
+    <div>
+        <div class="inner-content">
+            <h1>{{ "Check your email"|translate }}</h1>
+
+            <div class="success-toast" role="status">
+                <span>{{ "Thank you, we've received your details."|translate }}</span>
+            </div>
+
+            <p>{{ "We've emailed you a link to set your password. You'll need to set it before you can log in. The link expires in 72 hours."|translate }}</p>
+            <p>{{ "If it doesn't arrive in a few minutes, check your spam folder. If you still can't find it, please get in touch with us."|translate }}</p>
+
+            <div class="separator"></div>
+            <a href="/login">{{ "Go to login"|translate }}</a>
+        </div>
+    </div>
+{% endblock %}

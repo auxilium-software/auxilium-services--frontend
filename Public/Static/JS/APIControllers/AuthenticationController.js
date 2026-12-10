@@ -14,8 +14,17 @@ class AuthenticationController
             '/api/v3/authentication/set-initial-password',
             {
                 token: token,
-                passwordSha512: await HashingUtilities.SHA512(rawPassword)
+                rawPassword: rawPassword
             }
+        );
+    }
+
+
+    async SendMyPasswordResetLink()
+    {
+        return await this.#APIInstance.API_POST(
+            '/api/v3/me/password-reset-link',
+            {}
         );
     }
 
@@ -78,7 +87,7 @@ class AuthenticationController
             '/api/v3/authentication/forced-password-change',
             {
                 passwordChangeToken: passwordChangeToken,
-                passwordSha512: await HashingUtilities.SHA512(newPasswordRaw)
+                rawPassword: newPasswordRaw
             },
             false
         );

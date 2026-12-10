@@ -627,9 +627,13 @@
         <page>
             <id>login_details</id>
             <title>
-                <translation xml:lang="en-GB">Create your Login details</translation>
+                <translation xml:lang="en-GB">Your email address</translation>
                 <translation xml:lang="cy-GB"></translation>
             </title>
+            <description>
+                <translation xml:lang="en-GB">When you send this form we'll email you a link to set your password. You'll need it to log in, so please make sure your email address is right.</translation>
+                <translation xml:lang="cy-GB"></translation>
+            </description>
             <renderIf>equals($formData["data_processing_consent"],"CONSENT_GIVEN")</renderIf>
             <components>
                 <component>
@@ -651,24 +655,6 @@
                         <translation xml:lang="cy-GB"></translation>
                     </primaryLabel>
                 </component>
-                <component>
-                    <id>password</id>
-                    <type>PASSWORD_FIELD</type>
-                    <required>true</required>
-                    <primaryLabel>
-                        <translation xml:lang="en-GB">Password</translation>
-                        <translation xml:lang="cy-GB">Cyfrinair</translation>
-                    </primaryLabel>
-                </component>
-                <component>
-                    <id>password_confirm</id>
-                    <type>PASSWORD_FIELD</type>
-                    <required>true</required>
-                    <primaryLabel>
-                        <translation xml:lang="en-GB">Confirm Password</translation>
-                        <translation xml:lang="cy-GB">Cadarnhau Cyfrinair</translation>
-                    </primaryLabel>
-                </component>
             </components>
         </page>
 
@@ -687,22 +673,6 @@
                 <translation xml:lang="cy-GB"></translation>
             </description>
             <renderIf>not(equals($formData["email_address"],$formData["email_address_confirm"]))</renderIf>
-            <abandonForm>true</abandonForm>
-            <allowBack>true</allowBack>
-            <components>
-            </components>
-        </page>
-        <page>
-            <id>passwords_not_equal</id>
-            <title>
-                <translation xml:lang="en-GB">Passwords do not match.</translation>
-                <translation xml:lang="cy-GB"></translation>
-            </title>
-            <description>
-                <translation xml:lang="en-GB">Please ensure you enter the same password into both fields.</translation>
-                <translation xml:lang="cy-GB"></translation>
-            </description>
-            <renderIf>not(equals($formData["password"],$formData["password_confirm"]))</renderIf>
             <abandonForm>true</abandonForm>
             <allowBack>true</allowBack>
             <components>
@@ -787,7 +757,6 @@
                 <howDidYouFindOutAboutOurService>$formData["how_did_you_find_out_about_our_service"]</howDidYouFindOutAboutOurService>
                 <onBehalfOf>$formData["on_behalf_of"]</onBehalfOf>
                 <emailAddress>$formData["email_address"]</emailAddress>
-                <passwordSha512>$formData["password"]</passwordSha512>
                 <caseTitle>$formData["case_title"]</caseTitle>
                 <caseDescription>$formData["case_description"]</caseDescription>
                 <languagePreference>$currentLocale</languagePreference>
@@ -795,6 +764,6 @@
         </apiRequest>
     </submissionActions>
     <afterSubmissionRedirect>
-        <target>/login</target>
+        <target>/registration-email-sent</target>
     </afterSubmissionRedirect>
 </auxForm>

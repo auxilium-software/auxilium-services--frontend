@@ -22,6 +22,7 @@ final class CommonFilters extends AbstractExtension
     {
         return [
             new TwigFilter('translate',                         [$this, 'translate'],                           ['is_safe' => ['html']]),
+            new TwigFilter('translate_html',                    [$this, 'translateHtml'],                       ['is_safe' => ['html']]),
             new TwigFilter('b64_url_safe',                      [$this, 'b64_url_safe']),
             new TwigFilter('un_b64_url_safe',                   [$this, 'un_b64_url_safe']),
             new TwigFilter('format_as_sentence',                [$this, 'format_as_sentence']),
@@ -41,6 +42,22 @@ final class CommonFilters extends AbstractExtension
 
 
     public function translate(?string $string, array $substitutions = []): ?string
+    {
+        if($string === null)
+        {
+            return null;
+        }
+
+        $escaped = [];
+        foreach($substitutions as $placeholder => $value)
+        {
+            $escaped[$placeholder] = htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+        }
+
+        return LocalisationUtilities::Translate($string, $escaped);
+    }
+
+    public function translateHtml(?string $string, array $substitutions = []): ?string
     {
         if($string === null)
         {

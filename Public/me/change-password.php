@@ -1,11 +1,17 @@
 <?php
 
-use Auxilium\Utilities\CacheUtilities;
-use Auxilium\Utilities\NavigationUtilities;
+use Auxilium\TwigHandling\PageBuilder;
+use Auxilium\Utilities\SecurityUtilities;
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
-$formInstanceID = CacheUtilities::CreateNewForm('ChangeMyPassword', true);
-NavigationUtilities::Redirect(
-    target: "/form/$formInstanceID",
-);
+try
+{
+    SecurityUtilities::RequireLogin();
+
+    PageBuilder::AutoRender();
+}
+catch(Exception $e)
+{
+    PageBuilder::RenderInternalSystemError($e);
+}

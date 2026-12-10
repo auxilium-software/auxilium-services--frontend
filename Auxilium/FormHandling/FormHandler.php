@@ -164,8 +164,7 @@ final class FormHandler
         // update form data for all actions except "back"
         if($action !== 'back')
         {
-            $this->hashPasswordFields();
-            CacheUtilities::UpdateFormData($this->formInstanceID, $_POST);
+            CacheUtilities::UpdateFormData($this->formInstanceID, $this->withoutPasswordFields($_POST));
             $this->formData = CacheUtilities::GetFormData($this->formInstanceID);
         }
 
@@ -368,31 +367,38 @@ final class FormHandler
 
 
 
-
-
-
-
-
-    private function hashPasswordFields(): void
+    private function withoutPasswordFields(array $posted): array
     {
-        $pages = $this->formSpec['pages']['page'];
-        $currentPage = $pages[$this->storedPageIndex] ?? null;
-
-        if(!$currentPage || !isset($currentPage['components']['component']))
+        $pages = $this->formSpec['pages']['page'] ?? [];
+        if(isset($pages['id']))
         {
-            return;
+            $pages = [$pages]; // a form with a single page
         }
 
-        foreach($currentPage['components']['component'] as $component)
+        foreach($pages as $page)
         {
-            if(($component['type'] ?? '') === 'PASSWORD_FIELD')
+            $components = $page['components']['component'] ?? [];
+            if(isset($components['type']))
             {
-                $fieldId = $component['id'];
-                if(isset($_POST[$fieldId]) && $_POST[$fieldId] !== '')
+                $components = [$components]; // a page with a single component
+            }
+
+            foreach($components as $component)
+            {
+                if(($component['type'] ?? '') !== 'PASSWORD_FIELD')
                 {
-                    $_POST[$fieldId] = hash('sha512', $_POST[$fieldId]);
+                    continue;
+                }
+
+                $fieldId = $component['id'] ?? null;
+                if($fieldId !== null && array_key_exists($fieldId, $posted))
+                {
+                    unset($posted[$fieldId]);
+                    error_log("[FormHandler] discarded a PASSWORD_FIELD ('$fieldId') - passwords must not be collected through forms");
                 }
             }
         }
+
+        return $posted;
     }
 }
