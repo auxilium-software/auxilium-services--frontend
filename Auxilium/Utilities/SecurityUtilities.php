@@ -48,6 +48,15 @@ final class SecurityUtilities
         return ($details['IsAdministrator'] ?? false) || ($details['IsCaseWorkerManager'] ?? false);
     }
 
+    public static function IsStaff(): bool
+    {
+        $details = self::fetchUserDetails();
+
+        return ($details['IsAdministrator'] ?? false)
+            || ($details['IsCaseWorker'] ?? false)
+            || ($details['IsCaseWorkerManager'] ?? false);
+    }
+
     public static function RequireAdmin(): void
     {
         if(!self::IsAdmin())
@@ -81,13 +90,7 @@ final class SecurityUtilities
 
     public static function NeedsOnboarding(): bool
     {
-        $details = self::fetchUserDetails();
-
-        $isStaff = ($details['IsAdministrator'] ?? false)
-            || ($details['IsCaseWorker'] ?? false)
-            || ($details['IsCaseWorkerManager'] ?? false);
-
-        return !$isStaff && empty($details['OnboardingCompletedAt']);
+        return !self::IsStaff() && empty(self::fetchUserDetails()['OnboardingCompletedAt']);
     }
 
 

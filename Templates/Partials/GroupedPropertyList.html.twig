@@ -1,4 +1,3 @@
-
 {% set _editable = _managerClass is defined and _managerClass is not empty %}
 {% set _anyGroups = _sections|filter(s => s.Group is not null)|length > 0 %}
 {% set _enumContentType = 'application/x-auxilium-data-enumumerator-value-id' %}
@@ -6,8 +5,8 @@
 <div class="property-groups">
     {% for section in _sections %}
         <section
-            class="property-group{{ section.Group is null ? ' property-group--ungrouped' }}"
-            data-group-id="{{ section.Group.id|default('') }}"
+                class="property-group{{ section.Group is null ? ' property-group--ungrouped' }}"
+                data-group-id="{{ section.Group.id|default('') }}"
         >
 
             {% if _anyGroups %}
@@ -35,9 +34,14 @@
                     {% for property_data in section.Properties %}
                         {% if not (property_data.displayName in (hidden_props|default([]))) %}
                             {% set _isEnum = property_data.contentType == _enumContentType %}
-                            {% set _label = _isEnum
-                                ? (property_data.dataEnumeratorDisplayName|default(property_data.displayName))
-                                : property_data.displayName
+                            {# the label is always the property's own name, the enumerator only supplies the value.
+                               (dataEnumeratorDisplayName is the name of the enumerator *type*, e.g. "Yes / No",
+                               so using it here labelled every property from a shared enumerator identically.)
+                               falls back to the enumerator's name only for a property that somehow has none,
+                               matching CasePdfBuilder::_propertySections() #}
+                            {% set _label = property_data.displayName is not empty
+                                ? property_data.displayName
+                                : (_isEnum ? property_data.dataEnumeratorDisplayName|default('') : '')
                             %}
                             {% set _value = _isEnum
                                 ? (property_data.displayValue|default(property_data.content))
@@ -51,33 +55,33 @@
                                 {% if _editable %}
                                     {% if _isEnum %}
                                         <a
-                                            class="edit-icon inline-icon"
-                                            title="{{ "Edit property"|translate }}"
-                                            href="javascript:void(0)"
-                                            onclick="{{ _managerClass }}.editEnumProperty('{{ _subjectId|e('js') }}', '{{ property_data.id|e('js') }}', '{{ property_data.content|e('js') }}', '{{ property_data.dataEnumeratorId|e('js') }}', '{{ _label|e('js') }}')"
+                                                class="edit-icon inline-icon"
+                                                title="{{ "Edit property"|translate }}"
+                                                href="javascript:void(0)"
+                                                onclick="{{ _managerClass }}.editEnumProperty('{{ _subjectId|e('js') }}', '{{ property_data.id|e('js') }}', '{{ property_data.content|e('js') }}', '{{ property_data.dataEnumeratorId|e('js') }}', '{{ _label|e('js') }}')"
                                         ></a>
                                     {% else %}
                                         <a
-                                            class="edit-icon inline-icon"
-                                            title="{{ "Edit property"|translate }}"
-                                            href="javascript:void(0)"
-                                            onclick="{{ _managerClass }}.editProperty('{{ _subjectId|e('js') }}', '{{ property_data.id|e('js') }}', '{{ property_data.content|e('js') }}', '{{ _label|e('js') }}')"
+                                                class="edit-icon inline-icon"
+                                                title="{{ "Edit property"|translate }}"
+                                                href="javascript:void(0)"
+                                                onclick="{{ _managerClass }}.editProperty('{{ _subjectId|e('js') }}', '{{ property_data.id|e('js') }}', '{{ property_data.content|e('js') }}', '{{ _label|e('js') }}')"
                                         ></a>
                                     {% endif %}
 
                                     {% if _anyGroups %}
                                         <a
-                                            class="folder-icon inline-icon"
-                                            title="{{ "Move to another group"|translate }}"
-                                            href="javascript:void(0)"
-                                            onclick="{{ _managerClass }}.moveProperty('{{ _subjectId|e('js') }}', '{{ property_data.id|e('js') }}', '{{ section.Group.id|default('')|e('js') }}', '{{ _label|e('js') }}')"></a>
+                                                class="folder-icon inline-icon"
+                                                title="{{ "Move to another group"|translate }}"
+                                                href="javascript:void(0)"
+                                                onclick="{{ _managerClass }}.moveProperty('{{ _subjectId|e('js') }}', '{{ property_data.id|e('js') }}', '{{ section.Group.id|default('')|e('js') }}', '{{ _label|e('js') }}')"></a>
                                     {% endif %}
 
                                     <a
-                                        class="delete-icon inline-icon"
-                                        title="{{ "Remove property"|translate }}"
-                                        href="javascript:void(0)"
-                                        onclick="{{ _managerClass }}.deleteProperty('{{ _subjectId|e('js') }}', '{{ property_data.id|e('js') }}', '{{ _label|e('js') }}')"
+                                            class="delete-icon inline-icon"
+                                            title="{{ "Remove property"|translate }}"
+                                            href="javascript:void(0)"
+                                            onclick="{{ _managerClass }}.deleteProperty('{{ _subjectId|e('js') }}', '{{ property_data.id|e('js') }}', '{{ _label|e('js') }}')"
                                     ></a>
                                 {% endif %}
                             </dd>

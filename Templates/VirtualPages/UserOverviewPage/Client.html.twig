@@ -1,0 +1,117 @@
+{% extends "/Bases/StandardWebPage.html.twig" %}
+
+{% block title %}{{ "user overview" | translate }}{% endblock %}
+
+{% block content %}
+    {% set _isSelf = UserDetails.id == _CURRENTLY_LOGGED_IN_USER_USER_ID_ %}
+
+    <div>
+        <div class="inner-content">
+            <div class="navigation-breadcrumb-container">
+                <a class="navigation-breadcrumb" href="/dashboard">{{ "Home" | translate }}</a>
+                <a class="navigation-breadcrumb" href="/users/{{ UserDetails.id }}">{{ "User Overview" | translate }}</a>
+            </div>
+
+            <h1>
+                <span class="inline-icon-shift-left inline-icon-low-margin account-box-icon" title="{{ "User account" | translate }}"></span>
+                {% if UserDetails.fullName %}
+                    {{ UserDetails.fullName }}
+                {% else %}
+                    {{ "{" ~ UserDetails.id ~ "}" }}
+                {% endif %}
+            </h1>
+
+            <div class="separator"></div>
+
+            <div>
+                <div id="main-content" class="reference-element"></div>
+
+                <div class="left-preferential-box">
+
+                    {# only renders when the API hasn't redacted contact/address details; editable only for yourself #}
+                    {% include '/Partials/UserPersonalDetails.html.twig' with {
+                        '_user': UserDetails,
+                        '_canEdit': _isSelf,
+                        '_isSelf': _isSelf,
+                    } %}
+
+                    {% set _hasProperties = PropertySections|filter(s => s.Properties|length > 0)|length > 0 %}
+                    {% if _hasProperties %}
+                        <div class="marked-section">
+                            <h2>{{ "Properties" | translate }}</h2>
+                            <br />
+                            {# read-only for clients: no _managerClass #}
+                            {% include '/Partials/GroupedPropertyList.html.twig' with {
+                                '_sections': PropertySections,
+                                '_subjectId': UserDetails.id,
+                            } %}
+                        </div>
+                    {% endif %}
+
+                    {% if _isSelf %}
+                        <div class="marked-section">
+                            <h2>{{ "Account Management" | translate }}</h2>
+                            <br />
+                            <a class="navigational-link" href="/me">{{ "Manage my Account" | translate }}</a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="right-preferential-box">
+                    <div class="marked-section">
+                        <h2>
+                            {% if _isSelf %}
+                                {{ "My Cases" | translate }}
+                            {% else %}
+                                {{ "Shared Cases" | translate }}
+                            {% endif %}
+                        </h2>
+                        <br />
+                        <ul class="collection-list">
+                            {% for sharedCase in SharedCases %}
+                                <li>
+                                    <a class="navigational-link" href="/cases/{{ sharedCase.id }}">
+                                        <span class="inline-icon-shift-left inline-icon-low-margin cases-icon" title="{{ "Case" | translate }}"></span>
+                                        {%- if sharedCase.title is not empty -%}
+                                            {{ sharedCase.title }}
+                                        {%- else -%}
+                                            <em>{{ "Untitled case" | translate }}</em>
+                                        {%- endif -%}
+                                    </a>
+                                    {% if sharedCase.customReference is not empty %}
+                                        <small>({{ sharedCase.customReference }})</small>
+                                    {% endif %}
+                                    {% if sharedCase.status is not empty %}
+                                        <span class="case-status status-{{ sharedCase.status | lower }}">{{ sharedCase.status | translate }}</span>
+                                    {% endif %}
+                                    {% if not _isSelf and UserDetails.id|lower in sharedCase.workers|default([])|map(w => w|lower) %}
+                                        <br />
+                                        <small>{{ "Case worker on this case" | translate }}</small>
+                                    {% endif %}
+                                </li>
+                            {% else %}
+                                <li><em>{{ "No cases to show" | translate }}</em></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    {% if UserDetails.files is not empty %}
+                        <div class="marked-section">
+                            <h2>{{ "Files" | translate }}</h2>
+                            <br />
+                            <ul class="collection-list">
+                                {% for fileDetails in UserDetails.files %}
+                                    {% include '/Partials/InlineFileField.html.twig' with {
+                                        '_data': fileDetails,
+                                        '_fileParentId': UserDetails.id,
+                                        '_canDelete': false,
+                                    } %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

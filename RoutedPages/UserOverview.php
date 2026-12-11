@@ -9,6 +9,48 @@ use Auxilium\Utilities\URIParsingUtilities;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+function GetCasesInvolvingUser(string $endpoint, array $parameters, string $userId, array $membershipKeys): array
+{
+    $response = APIInteractions::Get(
+        endpoint: $endpoint,
+        parameters: [
+            'page'      => 1,
+            'pageSize'  => 100,
+            'sortBy'    => 'updatedAt',
+            'sortOrder' => 'desc',
+            ...$parameters,
+        ],
+    );
+
+    if ($response->StatusCode !== 200 || !is_array($response->Payload['cases'] ?? null))
+    {
+        return [];
+    }
+
+    $userId = strtolower($userId);
+
+    return array_values(array_filter(
+        $response->Payload['cases'],
+        static function ($case) use ($userId, $membershipKeys): bool
+        {
+            if (!is_array($case))
+            {
+                return false;
+            }
+
+            foreach ($membershipKeys as $key)
+            {
+                if (in_array($userId, array_map('strtolower', $case[$key] ?? []), true))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        ));
+}
+
 try
 {
     SecurityUtilities::RequireLogin();
@@ -27,38 +69,44 @@ try
     $userData = $userResponse->Payload;
 
     $properties = is_array($userData['additionalProperties'] ?? null) ? $userData['additionalProperties'] : [];
+    $propertyGroups = AdditionalPropertyGroupingUtilities::GetGroups(AdditionalPropertySubject::USERS);
 
-    $casesResponse = APIInteractions::Get(
-        endpoint: '/api/v3/cases',
-        parameters: [
-            'clientId'  => $userId,
-            'page'      => 1,
-            'pageSize'  => 100,
-            'sortBy'    => 'updatedAt',
-            'sortOrder' => 'desc',
-        ],
-    );
-
-    $clientCases = [];
-    if ($casesResponse->StatusCode === 200 && is_array($casesResponse->Payload['cases'] ?? null))
+    if (SecurityUtilities::IsStaff())
     {
-        $clientCases = array_values(array_filter(
-            $casesResponse->Payload['cases'],
-            static fn($case) => is_array($case)
-                && in_array(strtolower($userId), array_map('strtolower', $case['clients'] ?? []), true)
-        ));
+        PageBuilder::Render(
+            template: '/VirtualPages/UserOverviewPage/CaseWorker.html.twig',
+            variables: [
+                "UserDetails" => $userData,
+                "ClientCases" => GetCasesInvolvingUser(
+                    endpoint: '/api/v3/cases',
+                    parameters: ['clientId' => $userId],
+                    userId: $userId,
+                    membershipKeys: ['clients'],
+                ),
+                "CanCreateCases" => SecurityUtilities::CanCreateCases(),
+                "PropertySections" => AdditionalPropertyGroupingUtilities::BuildSections(
+                    groups: $propertyGroups,
+                    properties: $properties,
+                    includeEmptyGroups: true
+                ),
+            ]
+        );
     }
 
     PageBuilder::Render(
-        template: '/VirtualPages/UserOverviewPage/CaseWorker.html.twig',
+        template: '/VirtualPages/UserOverviewPage/Client.html.twig',
         variables: [
             "UserDetails" => $userData,
-            "ClientCases" => $clientCases,
-            "CanCreateCases" => SecurityUtilities::CanCreateCases(),
+            "SharedCases" => GetCasesInvolvingUser(
+                endpoint: '/api/v3/cases/mine',
+                parameters: [],
+                userId: $userId,
+                membershipKeys: ['clients', 'workers'],
+            ),
             "PropertySections" => AdditionalPropertyGroupingUtilities::BuildSections(
-                groups: AdditionalPropertyGroupingUtilities::GetGroups(AdditionalPropertySubject::USERS),
+                groups: $propertyGroups,
                 properties: $properties,
-                includeEmptyGroups: true
+                includeEmptyGroups: false
             ),
         ]
     );
