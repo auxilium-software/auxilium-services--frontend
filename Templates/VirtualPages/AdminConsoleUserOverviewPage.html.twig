@@ -579,9 +579,11 @@
                     const prop = section.props[i];
                     const isEnum = prop.contentType === window.ENUM_REF_CONTENT_TYPE;
 
-                    const name = isEnum
-                            ? (prop.dataEnumeratorDisplayName || prop.displayName || prop.id)
-                            : (prop.displayName || prop.id);
+                    // label is the property's own name; the enumerator only supplies the value
+                    // (dataEnumeratorDisplayName is the enumerator *type's* name, e.g. "Yes / No")
+                    const name = prop.displayName
+                            || (isEnum ? prop.dataEnumeratorDisplayName : null)
+                            || prop.id;
 
                     const content = isEnum
                             ? (prop.displayValue || prop.content || '-')
