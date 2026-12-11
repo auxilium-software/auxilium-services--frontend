@@ -1,6 +1,6 @@
 
 Development:
-  CurrentVersion: Auxilium v3.0-dev
+  CurrentVersion: Auxilium v3.1-alpha
 
 Security:
   UserDetailsCacheTTL: 60  # seconds
