@@ -1,187 +1,456 @@
 {% extends '/Bases/AdminConsole.html.twig' %}
 
-{% block content %}
+{% block admin_content %}
     <div class="page-title">
-        <div class="page-title__text">
-            <i class="ph-duotone ph-users"></i> {{ "Case Overview"|translate }}
-            <span class="page-title__sub">{{ "Manage all cases"|translate }}</span>
-        </div>
-        <div class="page-title__actions">
-            <button class="form-btn">
-                <i class="ph-duotone ph-export"></i> {{ "Export Options"|translate }}
-            </button>
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon cases-icon" aria-hidden="true"></span> {{ "Case Overview"|translate }}</h1>
+            <p class="page-title__sub">{{ "Manage all cases"|translate }}</p>
         </div>
     </div>
 
     <div class="stat-cards">
         <div class="stat-card">
-            <div class="stat-card__value" id="StatCard-TotalUsers">{{ "Loading..."|translate }}</div>
-            <div class="stat-card__label">{{ "Total Users"|translate }}</div>
-            <div class="stat-card__change" id="StatCard-TotalUsers-Change">&nbsp;</div>
+            <div class="stat-card__value" id="StatCard-Total">{{ "Loading..."|translate }}</div>
+            <div class="stat-card__label">{{ "Total Cases"|translate }}</div>
         </div>
         <div class="stat-card">
-            <div class="stat-card__value" id="StatCard-TotalCaseWorkers">{{ "Loading..."|translate }}</div>
-            <div class="stat-card__label">{{ "Total Case Workers"|translate }}</div>
-            <div class="stat-card__change" id="StatCard-TotalCaseWorkers-Change">&nbsp;</div>
+            <div class="stat-card__value" id="StatCard-Staging">{{ "Loading..."|translate }}</div>
+            <div class="stat-card__label">{{ "Staging"|translate }}</div>
         </div>
         <div class="stat-card">
-            <div class="stat-card__value" id="StatCard-TotalCaseWorkerManagers">{{ "Loading..."|translate }}</div>
-            <div class="stat-card__label">{{ "Total Case Worker Managers"|translate }}</div>
-            <div class="stat-card__change" id="StatCard-TotalCaseWorkerManagers-Change">&nbsp;</div>
+            <div class="stat-card__value" id="StatCard-Open">{{ "Loading..."|translate }}</div>
+            <div class="stat-card__label">{{ "Open"|translate }}</div>
         </div>
         <div class="stat-card">
-            <div class="stat-card__value" id="StatCard-TotalAdministrators">{{ "Loading..."|translate }}</div>
-            <div class="stat-card__label">{{ "Total Administrators"|translate }}</div>
-            <div class="stat-card__change" id="StatCard-TotalAdministrators-Change">&nbsp;</div>
+            <div class="stat-card__value" id="StatCard-Closed">{{ "Loading..."|translate }}</div>
+            <div class="stat-card__label">{{ "Closed"|translate }}</div>
         </div>
-    </div>
-
-    <div class="chart-grid chart-grid--2col">
-        <div class="chart-container">
-            <div class="chart-container__header">
-                {{ "Total Users over Time"|translate }}
-                <div class="chart-container__header-actions">
-                    <button class="chart-container__header-btn is-active" data-period="week">{{ "Week"|translate }}</button>
-                    <button class="chart-container__header-btn" data-period="month">{{ "Month"|translate }}</button>
-                    <button class="chart-container__header-btn" data-period="year">{{ "Year"|translate }}</button>
-                    <button class="chart-container__header-btn" data-period="all">{{ "All Time"|translate }}</button>
-                </div>
-            </div>
-            <div class="chart-container__body">
-                <div class="chart-canvas-wrapper chart-canvas-wrapper--md">
-                    <canvas id="lineChart1"></canvas>
-                </div>
-            </div>
-            <div class="chart-container__footer" id="lineChartFooter">
-                <span></span>
-                <span>{{ "Loading..."|translate }}</span>
-            </div>
-        </div>
-
-        <div class="chart-container">
-            <div class="chart-container__header">{{ "Languages"|translate }}</div>
-            <div class="chart-container__body">
-                <div class="chart-canvas-wrapper chart-canvas-wrapper--md">
-                    <canvas id="pieChart"></canvas>
-                </div>
-            </div>
-            <div class="chart-container__footer" id="pieChartFooter">
-                <span></span>
-                <span>{{ "Loading..."|translate }}</span>
-            </div>
+        <div class="stat-card">
+            <div class="stat-card__value" id="StatCard-Archived">{{ "Loading..."|translate }}</div>
+            <div class="stat-card__label">{{ "Archived"|translate }}</div>
         </div>
     </div>
 
     <div class="toolbar">
         <div class="toolbar__group">
-            <span class="toolbar__label">{{ "Search"|translate }}:</span>
-            <input type="text" class="form-input form-input--search" placeholder="{{ "Name, email or ID..."|translate }}" id="userSearch">
-            <button class="form-btn" onclick="filterUsers()">
-                <i class="ph-duotone ph-magnifying-glass"></i> {{ "Find"|translate }}
+            <label class="toolbar__label" for="caseSearch">{{ "Search"|translate }}:</label>
+            <input type="text" class="form-input form-input--search" placeholder="{{ "Reference, title or description..."|translate }}" id="caseSearch">
+            <button class="form-btn" onclick="filterCases()">
+                <span class="inline-icon search-icon" aria-hidden="true"></span> {{ "Find"|translate }}
             </button>
         </div>
 
         <div class="toolbar__separator"></div>
 
         <div class="toolbar__group">
-            <span class="toolbar__label">{{ "Role"|translate }}:</span>
-            <select class="form-select" id="filterRole">
-                <option value="">{{ "All Roles"|translate }}</option>
-                <option value="admin">{{ "Administrator"|translate }}</option>
-                <option value="caseworker">{{ "Case Worker"|translate }}</option>
-                <option value="caseworker-manager">{{ "Case Worker Manager"|translate }}</option>
-                <option value="user">{{ "User"|translate }}</option>
-            </select>
-        </div>
-
-        <div class="toolbar__group">
-            <span class="toolbar__label">{{ "Status"|translate }}:</span>
-            <select class="form-select" id="filterStatus">
+            <label class="toolbar__label" for="filterStatus">{{ "Status"|translate }}:</label>
+            <select class="form-select" id="filterStatus" onchange="filterCases()">
                 <option value="">{{ "All"|translate }}</option>
-                <option value="active">{{ "Active"|translate }}</option>
-                <option value="inactive">{{ "Inactive"|translate }}</option>
-                <option value="suspended">{{ "Suspended"|translate }}</option>
+                <option value="Staging">{{ "Staging"|translate }}</option>
+                <option value="Open">{{ "Open"|translate }}</option>
+                <option value="Closed">{{ "Closed"|translate }}</option>
+                <option value="Archived">{{ "Archived"|translate }}</option>
             </select>
         </div>
 
         <div class="toolbar__spacer"></div>
 
         <div class="toolbar__group">
-            <button class="form-btn form-btn--sm" onclick="resetFilters()">✕ {{ "Clear"|translate }}</button>
+            <button class="form-btn form-btn--sm" onclick="resetFilters()"><span class="inline-icon close-icon" aria-hidden="true"></span> {{ "Clear"|translate }}</button>
             <span class="toolbar__label" id="resultCount"></span>
         </div>
     </div>
 
     <div class="table-container">
-        <table class="admin-table" id="usersTable">
-            <caption>{{ "Paginated Users (50 per page)"|translate }}</caption>
+        <table class="admin-table" id="casesTable">
+            <caption>{{ "Paginated Cases (50 per page)"|translate }}</caption>
             <thead>
             <tr>
-                {# <th class="cell-checkbox"><input type="checkbox" id="selectAll"></th>  #}
-                <th class="is-sortable" data-sort="fullname">{{ "User"|translate }}</th>
+                <th class="is-sortable" data-sort="title">{{ "Case"|translate }}</th>
+                <th>{{ "Clients"|translate }}</th>
+                <th class="is-sortable" data-sort="status">{{ "Status"|translate }}</th>
+                <th>{{ "Sensitivity"|translate }}</th>
+                <th>{{ "Case Workers"|translate }}</th>
                 <th class="is-sortable is-sorted-desc" data-sort="createdat">{{ "Created At"|translate }}</th>
-                <th>{{ "Created By"|translate }}</th>
-                <th>{{ "Telephone"|translate }}</th>
-                <th>{{ "Date of Birth"|translate }}</th>
-                <th>{{ "Language"|translate }}</th>
-                <th>{{ "Email Verified?"|translate }}</th>
-                <th>{{ "Allow Login?"|translate }}</th>
+                <th class="is-sortable" data-sort="updatedat">{{ "Last Updated"|translate }}</th>
                 <th>{{ "Controls"|translate }}</th>
             </tr>
             </thead>
-            <tbody id="AllUsersTableBody">
+            <tbody id="AllCasesTableBody">
+            <tr><td colspan="8" class="empty-state">{{ "Loading..."|translate }}</td></tr>
             </tbody>
         </table>
     </div>
 
-    <div class="pagination" id="Pagination">
-        <div class="toolbar__group" id="bulkActionsGroup">
-            {#
-            <span class="toolbar__label">{{ "With selected"|translate }}:</span>
-            <select class="form-select" id="bulkAction">
-                <option value="">-- {{ "Action"|translate }} --</option>
-                <option value="activate">{{ "Activate"|translate }}</option>
-                <option value="deactivate">{{ "Deactivate"|translate }}</option>
-                <option value="suspend">{{ "Suspend"|translate }}</option>
-                <option value="export">{{ "Export"|translate }}</option>
-            </select>
-            <button class="form-btn form-btn--sm" onclick="applyBulkAction()">{{ "Apply"|translate }}</button>
-            #}
-        </div>
-    </div>
-
-    <div id="addUserDialog" style="display:none; position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,0.5);">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:400px;">
-            <div class="panel">
-                <div class="panel__header">
-                    <i class="ph-duotone ph-user-plus"></i> {{ "Add New User"|translate }}
-                    <button class="chart-container__header-btn" onclick="document.getElementById('addUserDialog').style.display='none'"><i class="ph-duotone ph-x"></i></button>
-                </div>
-                <div class="panel__body">
-                    <div class="detail-list" style="grid-template-columns: 100px 1fr;">
-                        <dt>{{ "Full Name"|translate }}</dt>
-                        <dd><input type="text" class="form-input" id="newUserName" style="width:100%;"></dd>
-
-                        <dt>{{ "Email"|translate }}</dt>
-                        <dd><input type="email" class="form-input" id="newUserEmail" style="width:100%;"></dd>
-
-                        <dt>{{ "Language"|translate }}</dt>
-                        <dd>
-                            <select class="form-select" id="newUserLanguage" style="width:100%;">
-                                <option value="en-GB">British English</option>
-                                <option value="cy-GB">Cymraeg</option>
-                            </select>
-                        </dd>
-                    </div>
-                </div>
-                <div class="panel__footer" style="display:flex; justify-content:flex-end; gap:6px;">
-                    <button class="form-btn" onclick="document.getElementById('addUserDialog').style.display='none'">{{ "Cancel"|translate }}</button>
-                    <button class="form-btn form-btn--primary" onclick="createUser()"><i class="ph-duotone ph-floppy-disk"></i> {{ "Create User"|translate }}</button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <div class="pagination" id="Pagination"></div>
 {% endblock %}
 
 {% block scripts %}
+    <script>
+        const caseController = new CaseController();
+
+        const allCasesTableBody = document.getElementById('AllCasesTableBody');
+        const paginationContainer = document.getElementById('Pagination');
+
+        const COLUMN_COUNT = 8;
+        const pageSize = 50;
+
+        let currentPage = 1;
+        let totalPages = 1;
+        let totalRecords = 0;
+
+        // keys match ControllerUtilities.ApplySortingForCases in the API (which lowercases them)
+        let currentSortBy = 'createdat';
+        let currentSortOrder = 'desc';
+        let currentSearch = '';
+        let currentStatusFilter = '';
+
+        const STATUSES = {
+            Staging:  { label: '{{ "Staging"|translate }}',  badge: 'badge--pending' },
+            Open:     { label: '{{ "Open"|translate }}',     badge: 'badge--active' },
+            Closed:   { label: '{{ "Closed"|translate }}',   badge: 'badge--inactive' },
+            Archived: { label: '{{ "Archived"|translate }}', badge: 'badge--info' },
+        };
+
+        const SENSITIVITIES = {
+            Public:       { label: '{{ "Public"|translate }}',       badge: 'badge--user' },
+            Internal:     { label: '{{ "Internal"|translate }}',     badge: 'badge--info' },
+            Confidential: { label: '{{ "Confidential"|translate }}', badge: 'badge--warning' },
+            Restricted:   { label: '{{ "Restricted"|translate }}',   badge: 'badge--critical' },
+        };
+
+
+
+
+
+        // ====================================================================================================
+        // STAT CARDS
+        // ====================================================================================================
+        // there's no case statistics endpoint yet, so each count is a 1-row page filtered by status, using its total
+        async function loadStats()
+        {
+            const keys = ['Total'].concat(Object.keys(STATUSES));
+
+            await Promise.all(keys.map(async function(key)
+            {
+                const status = (key === 'Total') ? '' : key;
+                const result = await caseController.GetCasesPage(1, 1, 'createdat', 'desc', '', status);
+                updateStatCard(key, result ? result.total : null);
+            }));
+        }
+
+        function updateStatCard(id, value)
+        {
+            const valueEl = document.getElementById('StatCard-' + id);
+            if (!valueEl) return;
+            valueEl.textContent = (typeof value === 'number') ? value.toLocaleString() : '-';
+        }
+
+
+
+
+
+        // ====================================================================================================
+        // SORTING
+        // ====================================================================================================
+        function setupSortableHeaders()
+        {
+            const headers = document.querySelectorAll('#casesTable thead th.is-sortable[data-sort]');
+
+            headers.forEach(function(th)
+            {
+                th.addEventListener('click', function()
+                {
+                    const sortField = th.dataset.sort;
+
+                    if (currentSortBy === sortField)
+                    {
+                        currentSortOrder = (currentSortOrder === 'asc') ? 'desc' : 'asc';
+                    }
+                    else
+                    {
+                        currentSortBy = sortField;
+                        currentSortOrder = 'asc';
+                    }
+
+                    headers.forEach(function(h) { h.classList.remove('is-sorted-asc', 'is-sorted-desc'); });
+                    th.classList.add(currentSortOrder === 'asc' ? 'is-sorted-asc' : 'is-sorted-desc');
+
+                    goToPage(1);
+                });
+            });
+        }
+
+
+
+
+
+        // ====================================================================================================
+        // FILTERS
+        // ====================================================================================================
+        function filterCases()
+        {
+            currentSearch = document.getElementById('caseSearch').value.trim();
+            currentStatusFilter = document.getElementById('filterStatus').value;
+            goToPage(1);
+        }
+
+        function resetFilters()
+        {
+            document.getElementById('caseSearch').value = '';
+            document.getElementById('filterStatus').value = '';
+            currentSearch = '';
+            currentStatusFilter = '';
+            goToPage(1);
+        }
+
+        function setupSearchEnter()
+        {
+            const searchInput = document.getElementById('caseSearch');
+            if (!searchInput) return;
+
+            searchInput.addEventListener('keydown', function(e)
+            {
+                if (e.key === 'Enter')
+                {
+                    e.preventDefault();
+                    filterCases();
+                }
+            });
+        }
+
+
+
+
+
+        // ====================================================================================================
+        // TABLE RENDERING
+        // ====================================================================================================
+        function formatDateTime(dateStr)
+        {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+                    + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(value)
+        {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function badge(map, value)
+        {
+            if (!value) return '-';
+            const entry = map[value];
+            if (!entry) return '<span class="badge badge--user">' + escapeHtml(value) + '</span>';
+            return '<span class="badge ' + entry.badge + '">' + entry.label + '</span>';
+        }
+
+        function clientNames(caseItem)
+        {
+            const summaries = caseItem.clientSummaries || [];
+            if (summaries.length === 0)
+            {
+                return (caseItem.clients || []).length > 0 ? String(caseItem.clients.length) : '-';
+            }
+            return summaries.map(function(c) { return escapeHtml(c.fullName || '-'); }).join('<br>');
+        }
+
+        function showMessageRow(message)
+        {
+            allCasesTableBody.innerHTML = '';
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = COLUMN_COUNT;
+            cell.className = 'empty-state';
+            cell.textContent = message;
+            row.appendChild(cell);
+            allCasesTableBody.appendChild(row);
+        }
+
+        async function renderCases(cases)
+        {
+            if (cases.length === 0)
+            {
+                showMessageRow('{{ "No cases found matching your criteria."|translate }}');
+                document.getElementById('resultCount').textContent = '';
+                return;
+            }
+
+            allCasesTableBody.innerHTML = '';
+
+            for (const caseItem of cases)
+            {
+                const row = document.createElement('tr');
+
+                const caseCell = document.createElement('td');
+                caseCell.innerHTML =
+                        '<div class="user-cell__info">' +
+                        '<span class="user-cell__name">' + escapeHtml(caseItem.title || '-') + '</span>' +
+                        '<span class="user-cell__email">' + escapeHtml(caseItem.customReference || caseItem.id) + '</span>' +
+                        '</div>';
+                row.appendChild(caseCell);
+
+                const clientsCell = document.createElement('td');
+                clientsCell.innerHTML = clientNames(caseItem);
+                row.appendChild(clientsCell);
+
+                const statusCell = document.createElement('td');
+                statusCell.innerHTML = badge(STATUSES, caseItem.status);
+                row.appendChild(statusCell);
+
+                const sensitivityCell = document.createElement('td');
+                sensitivityCell.innerHTML = badge(SENSITIVITIES, caseItem.sensitivity);
+                row.appendChild(sensitivityCell);
+
+                const workersCell = document.createElement('td');
+                workersCell.className = 'cell-number';
+                workersCell.textContent = (caseItem.workers || []).length;
+                row.appendChild(workersCell);
+
+                const createdAtCell = document.createElement('td');
+                createdAtCell.textContent = formatDateTime(caseItem.createdAt);
+                row.appendChild(createdAtCell);
+
+                const updatedAtCell = document.createElement('td');
+                updatedAtCell.textContent = formatDateTime(caseItem.lastUpdatedAt);
+                row.appendChild(updatedAtCell);
+
+                const controlsCell = document.createElement('td');
+                controlsCell.className = 'cell-actions';
+                controlsCell.innerHTML = '<a class="form-btn form-btn--sm" href="/cases/' + encodeURIComponent(caseItem.id) + '"><span class="inline-icon open-icon" aria-hidden="true"></span> {{ "View"|translate }}</a>';
+                row.appendChild(controlsCell);
+
+                allCasesTableBody.appendChild(row);
+            }
+
+            const start = ((currentPage - 1) * pageSize) + 1;
+            const end = Math.min(currentPage * pageSize, totalRecords);
+            document.getElementById('resultCount').textContent = await Localisation.translate(
+                    "Showing {start}-{end} of {totalRecords}",
+                    {
+                        "{start}": start,
+                        "{end}": end,
+                        "{totalRecords}": totalRecords
+                    }
+            );
+        }
+
+
+
+
+
+        // ====================================================================================================
+        // PAGINATION
+        // ====================================================================================================
+        async function renderPagination()
+        {
+            paginationContainer.innerHTML = '';
+            if (totalRecords === 0) return;
+
+            const info = document.createElement('span');
+            info.className = 'pagination__info';
+            info.style.marginLeft = 'auto';
+            info.textContent = await Localisation.translate(
+                    "Page {currentPage} of {totalPages} ({totalRecords} total records)",
+                    {
+                        "{currentPage}": currentPage,
+                        "{totalPages}": totalPages,
+                        "{totalRecords}": totalRecords
+                    }
+            );
+            paginationContainer.appendChild(info);
+
+            addPageBtn('<span class="inline-icon chevron-right-icon admin-icon-flip" aria-hidden="true"></span> {{ "First"|translate }}', 1, currentPage === 1);
+            addPageBtn('<span class="inline-icon chevron-right-icon admin-icon-flip" aria-hidden="true"></span> {{ "Prev"|translate }}', currentPage - 1, currentPage === 1);
+
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, startPage + 4);
+
+            if (startPage > 1)
+            {
+                addPageBtn('1', 1, false);
+                if (startPage > 2) addEllipsis();
+            }
+
+            for (let i = startPage; i <= endPage; i++)
+            {
+                const btn = document.createElement('button');
+                btn.className = 'pagination__btn';
+                if (i === currentPage) btn.classList.add('is-current');
+                btn.textContent = i;
+                btn.addEventListener('click', function() { goToPage(i); });
+                paginationContainer.appendChild(btn);
+            }
+
+            if (endPage < totalPages)
+            {
+                if (endPage < totalPages - 1) addEllipsis();
+                addPageBtn(String(totalPages), totalPages, false);
+            }
+
+            addPageBtn('{{ "Next"|translate }} <span class="inline-icon chevron-right-icon" aria-hidden="true"></span>', currentPage + 1, currentPage === totalPages);
+            addPageBtn('{{ "Last"|translate }} <span class="inline-icon chevron-right-icon" aria-hidden="true"></span>', totalPages, currentPage === totalPages);
+        }
+
+        function addPageBtn(label, page, disabled)
+        {
+            const btn = document.createElement('button');
+            btn.className = 'pagination__btn';
+            btn.innerHTML = label;
+            btn.disabled = disabled;
+            btn.addEventListener('click', function() { goToPage(page); });
+            paginationContainer.appendChild(btn);
+        }
+
+        function addEllipsis()
+        {
+            const dots = document.createElement('span');
+            dots.className = 'pagination__btn';
+            dots.style.cssText = 'border:none; background:none; box-shadow:none; cursor:default;';
+            dots.textContent = '...';
+            paginationContainer.appendChild(dots);
+        }
+
+        async function goToPage(page)
+        {
+            const result = await caseController.GetCasesPage(page, pageSize, currentSortBy, currentSortOrder, currentSearch, currentStatusFilter);
+            if (!result)
+            {
+                showMessageRow('{{ "Cases could not be loaded. Please try again."|translate }}');
+                paginationContainer.innerHTML = '';
+                return;
+            }
+
+            currentPage = result.page;
+            totalPages = Math.max(1, result.totalPages);
+            totalRecords = result.total;
+
+            await renderCases(result.cases || []);
+            await renderPagination();
+        }
+
+
+
+
+
+        // ====================================================================================================
+        // INIT
+        // ====================================================================================================
+        document.addEventListener('DOMContentLoaded', function()
+        {
+            loadStats();
+            setupSortableHeaders();
+            setupSearchEnter();
+            goToPage(1);
+        });
+    </script>
 {% endblock %}
