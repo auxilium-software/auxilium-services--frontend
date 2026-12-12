@@ -5,16 +5,12 @@ namespace Auxilium\Utilities;
 use Auxilium\FormHandling\FormParameters;
 use Exception;
 use InvalidArgumentException;
+use JsonException;
 use RuntimeException;
-use SodiumException;
 
 final class CacheUtilities
 {
     public const int FORM_LIFETIME_HOURS = 48;
-
-    private const string FILE_MAGIC = "AUX3FORMV1";
-
-    private static ?string $encryptionKey = null;
 
 
 
@@ -226,37 +222,16 @@ final class CacheUtilities
             throw new Exception("Could not read form data file");
         }
 
-        $nonceLength = SODIUM_CRYPTO_SECRETBOX_NONCEBYTES;
-        $magicLength = strlen(self::FILE_MAGIC);
-
-        if(!str_starts_with($contents, self::FILE_MAGIC) || strlen($contents) <= $magicLength + $nonceLength)
+        try
+        {
+            $formData = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+        }
+        catch(JsonException)
         {
             error_log("[CacheUtilities] deleting unreadable form file $formInstanceID");
             @unlink($filePath);
             return null;
         }
-
-        $nonce = substr($contents, $magicLength, $nonceLength);
-        $ciphertext = substr($contents, $magicLength + $nonceLength);
-
-        try
-        {
-            $plaintext = sodium_crypto_secretbox_open($ciphertext, $nonce, self::getEncryptionKey());
-        }
-        catch(SodiumException)
-        {
-            $plaintext = false;
-        }
-
-        if($plaintext === false)
-        {
-            error_log("[CacheUtilities] deleting form file $formInstanceID that failed to decrypt");
-            @unlink($filePath);
-            return null;
-        }
-
-        $formData = json_decode($plaintext, true, 512, JSON_THROW_ON_ERROR);
-        sodium_memzero($plaintext);
 
         return is_array($formData) ? $formData : null;
     }
@@ -270,17 +245,14 @@ final class CacheUtilities
 
         self::ensureFormDataDirectory();
 
-        $plaintext = json_encode($formData, JSON_THROW_ON_ERROR);
-        $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-        $ciphertext = sodium_crypto_secretbox($plaintext, $nonce, self::getEncryptionKey());
-        sodium_memzero($plaintext);
+        $json = json_encode($formData, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         $filePath = self::formFilePath($formInstanceID);
 
         $previousUmask = umask(0077);
         try
         {
-            $written = file_put_contents($filePath, self::FILE_MAGIC . $nonce . $ciphertext, LOCK_EX);
+            $written = file_put_contents($filePath, $json, LOCK_EX);
         }
         finally
         {
@@ -293,24 +265,5 @@ final class CacheUtilities
         }
 
         @chmod($filePath, 0600);
-    }
-
-    private static function getEncryptionKey(): string
-    {
-        if(self::$encryptionKey !== null)
-        {
-            return self::$encryptionKey;
-        }
-
-        $secret = ConfigurationUtilities::GetUserConfiguration()['JWT']['SecretKey'] ?? '';
-        if(!is_string($secret) || strlen($secret) < 32)
-        {
-            throw new RuntimeException('JWT.SecretKey must be set (at least 32 characters) to store form data');
-        }
-
-        // a separate key for form storage, so the JWT signing key is never used for encryption directly
-        self::$encryptionKey = hash_hkdf('sha256', $secret, SODIUM_CRYPTO_SECRETBOX_KEYBYTES, 'auxilium-portal-formdata-v1');
-
-        return self::$encryptionKey;
     }
 }
