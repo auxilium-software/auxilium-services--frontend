@@ -1,4 +1,3 @@
-
 input[type=button],
 input[type=submit] {
     display: block;
@@ -320,3 +319,71 @@ input[type=checkbox].slider:checked::before {
     color: var(--brand-color-contrast);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.password-requirements {
+    width: var(--form-max-width-small);
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: -0.5rem 0 1rem 0;
+    padding: 0.5em 1em;
+    border-left: var(--outline-width) solid var(--foreground-color-outlines);
+}
+
+.password-requirements[hidden],
+.password-requirements__item[hidden] {
+    display: none;
+}
+
+.password-requirements__heading {
+    margin: 0 0 0.25em 0;
+    font-weight: bold;
+}
+
+.password-requirements__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.password-requirements__item {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0.15em 0;
+}
+
+.password-requirements__icon {
+    flex: none;
+    box-sizing: border-box;
+}
+
+.password-requirements__item.is-pending .password-requirements__icon {
+    background-image: none;
+    border: 0.12em solid var(--foreground-color-outlines);
+    border-radius: 50%;
+    height: 0.8em;
+    width: 0.8em;
+    margin: 0 0.225em;
+}
+
+.password-requirements__item.is-met {
+    color: color-mix(in srgb, var(--positive-badge-color) 75%, var(--foreground-color));
+}
+
+.password-requirements__item.is-unmet {
+    color: color-mix(in srgb, var(--error-color) 80%, var(--foreground-color));
+}

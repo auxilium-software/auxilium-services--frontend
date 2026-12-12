@@ -1,4 +1,3 @@
-
 class SystemSettingsUtilities
 {
     static #apiInteractions = new APIInteractions();
@@ -15,5 +14,23 @@ class SystemSettingsUtilities
         }
 
         throw new DOMException("SystemSettingsUtilities: response is not 200.");
+    }
+    static async getVisibleSystemSettings()
+    {
+        const [status, payload] = await SystemSettingsUtilities.#apiInteractions.API_GET(
+            `/api/v3/system-settings/visible`
+        );
+
+        if (status !== 200 || !Array.isArray(payload))
+        {
+            throw new DOMException("SystemSettingsUtilities: response is not 200.");
+        }
+
+        const settings = {};
+        for (const setting of payload)
+        {
+            settings[setting.key] = setting.value;
+        }
+        return settings;
     }
 }
