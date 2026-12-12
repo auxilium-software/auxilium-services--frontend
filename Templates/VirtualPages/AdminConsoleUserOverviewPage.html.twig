@@ -492,30 +492,28 @@
             document.getElementById('fieldUpdatedAt').textContent = user.lastUpdatedAt ? formatDateTime(user.lastUpdatedAt) : '{{ "Never"|translate }}';
             document.getElementById('fieldUpdatedBy').textContent = user.lastUpdatedBy || '-';
 
-            // Login status from API's allowLogin field
+            // login status from the API's allowLogin field
             const isBlocked = user.allowLogin === false;
             document.getElementById('chkBlockLogin').checked = isBlocked;
             updateBlockLabel(isBlocked);
+        }
 
-            // ●
-            if (isBlocked)
-                document.getElementById('fieldStatus').innerHTML = '<span class="status-indicator status-indicator--blocked"><span class="inline-icon status-dot-icon" aria-hidden="true"></span> {{ "Blocked"|translate }}</span>';
-            else
-                document.getElementById('fieldStatus').innerHTML = '<span class="status-indicator status-indicator--active"><span class="inline-icon status-dot-icon" aria-hidden="true"></span> {{ "Active"|translate }}</span>';
+        // =========================
+        // RENDER: STATUS
+        // =========================
+        // single source for the status line, so it looks the same on load and after blocking/unblocking
+        function renderStatus(user)
+        {
+            let html = user.allowLogin === false
+                    ? '<span class="status-indicator status-indicator--blocked"><span class="inline-icon status-dot-icon" aria-hidden="true"></span> {{ "Blocked"|translate }}</span>'
+                    : '<span class="status-indicator status-indicator--active"><span class="inline-icon status-dot-icon" aria-hidden="true"></span> {{ "Active"|translate }}</span>';
 
-            // email verification
             if (user.isEmailVerified === true)
-            {
-                let statusHtml = document.getElementById('fieldStatus').innerHTML;
-                statusHtml += ' <span class="badge badge--active" style="margin-left:4px;">{{ "Email Verified"|translate }}</span>';
-                document.getElementById('fieldStatus').innerHTML = statusHtml;
-            }
+                html += ' <span class="badge badge--active" style="margin-left:4px;">{{ "Email Verified"|translate }}</span>';
             else if (user.isEmailVerified === false)
-            {
-                let statusHtml2 = document.getElementById('fieldStatus').innerHTML;
-                statusHtml2 += ' <span class="badge badge--pending" style="margin-left:4px;">{{ "Unverified"|translate }}</span>';
-                document.getElementById('fieldStatus').innerHTML = statusHtml2;
-            }
+                html += ' <span class="badge badge--pending" style="margin-left:4px;">{{ "Unverified"|translate }}</span>';
+
+            document.getElementById('fieldStatus').innerHTML = html;
         }
 
         // =========================
@@ -862,16 +860,8 @@
                 label.textContent = '{{ "Allowed"|translate }}';
             }
 
-            // Update status indicator
-            const statusEl = document.getElementById('fieldStatus');
-            if (isBlocked)
-            {
-                statusEl.innerHTML = '<span class="status-indicator status-indicator--blocked">● {{ "Blocked"|translate }}</span>';
-            }
-            else
-            {
-                statusEl.innerHTML = '<span class="status-indicator status-indicator--active">● {{ "Active"|translate }}</span>';
-            }
+            if (userData)
+                renderStatus(userData);
         }
 
         // =========================
@@ -920,11 +910,11 @@
             // quote-safe: also used inside attribute values and quoted JS strings
             if (value === null || value === undefined) return '';
             return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
         }
 
         function formatDate(dateStr)
