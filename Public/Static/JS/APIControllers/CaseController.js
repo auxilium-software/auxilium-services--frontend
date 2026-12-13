@@ -1,9 +1,15 @@
 class CaseController {
     #APIInstance = null;
+    #lastErrorDetail = null;
     static #userLookups = null;
 
     constructor() {
         this.#APIInstance = new APIInteractions();
+    }
+
+    get LastErrorDetail()
+    {
+        return this.#lastErrorDetail;
     }
 
     async GetAllCases_DontDoThisLol()
@@ -159,6 +165,17 @@ class CaseController {
             `/api/v3/cases?${parameters.toString()}`,
         );
         return statusCode === 200 ? payload : false;
+    }
+
+    async DeleteCase(caseID, totpCode)
+    {
+        const [statusCode, payload] = await this.#APIInstance.API_DELETE(
+            `/api/v3/cases/${caseID}`,
+            totpCode,
+        );
+
+        this.#lastErrorDetail = statusCode === 204 ? null : (payload?.detail ?? null);
+        return statusCode === 204;
     }
 
     async PreviewCaseMerge(survivorCaseID, duplicateCaseID)
