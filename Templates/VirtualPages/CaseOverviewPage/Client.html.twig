@@ -160,22 +160,6 @@
                         </ul>
                     </div>
 
-                    {#
-                    <div class="marked-section">
-                        <h2>{{ "Case Management" | translate }}</h2><br />
-                        {% if _IS_ADMIN_ %}
-
-                            <a href="javascript:{const cm = new CaseManager('{{ CaseDetails.id }}'); cm.deleteCase();}" class="action-link action-link-delete">
-                                {{ "Delete Case" | translate }}
-                            </a>
-                            <br />
-                        {% endif %}
-                        <a class="navigational-link" href="/map?document-type=CASE&document-id={{ CaseDetails.id }}">{{ "See References" | translate }}</a>
-                        <br>
-                        <a class="navigational-link" href="/cases/{{ CaseDetails.id }}/export/pdf">{{ "Generate PDF" | translate }}</a>
-                    </div>
-                    #}
-
                     <div class="marked-section">
                         <h2>
                             {{ "Files" | translate }}
@@ -217,5 +201,3 @@
         </div>
     </div>
 {% endblock %}
-
-

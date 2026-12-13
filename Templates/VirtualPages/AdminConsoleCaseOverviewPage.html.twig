@@ -1,0 +1,350 @@
+{% extends '/Bases/AdminConsole.html.twig' %}
+
+{% block admin_title %}{{ "Case Details"|translate }}{% endblock %}
+
+{% block admin_content %}
+    {% set _statusBadges = {
+        'Staging':  'badge--pending',
+        'Open':     'badge--active',
+        'Closed':   'badge--inactive',
+        'Archived': 'badge--info',
+    } %}
+    {% set _sensitivityBadges = {
+        'Public':       'badge--user',
+        'Internal':     'badge--info',
+        'Confidential': 'badge--warning',
+        'Restricted':   'badge--critical',
+    } %}
+
+    {# ===== PAGE TITLE ===== #}
+    <div class="page-title">
+        <div class="page-title__heading">
+            <h1 class="page-title__text"><span class="inline-icon cases-icon" aria-hidden="true"></span> {{ "Case Details"|translate }}</h1>
+            <p class="page-title__sub">
+                {{ CaseDetails.title }}
+                {% if CaseDetails.customReference is not empty %}({{ CaseDetails.customReference }}){% endif %}
+            </p>
+        </div>
+        <div class="page-title__actions">
+            <a href="/admin-console/object-management/case-management" class="form-btn">
+                <span class="inline-icon reverse-internal-link-marker-icon" aria-hidden="true"></span> {{ "Back to Cases"|translate }}
+            </a>
+            <a href="/cases/{{ CaseID }}" class="form-btn form-btn--primary">
+                <span class="inline-icon open-icon" aria-hidden="true"></span> {{ "Open in Portal"|translate }}
+            </a>
+        </div>
+    </div>
+
+    {# ===== MAIN DETAIL GRID ===== #}
+    <div class="detail-grid">
+        {# ---- LEFT COLUMN ---- #}
+        <div>
+            <div class="panel">
+                <div class="panel__header">
+                    <span class="inline-icon content-paste-icon" aria-hidden="true"></span>
+                    {{ "Core Properties"|translate }}
+                </div>
+                <div class="panel__body">
+                    <dl class="detail-list">
+                        <dt>{{ "Title"|translate }}</dt>
+                        <dd>{{ CaseDetails.title }}</dd>
+
+                        <dt>{{ "Custom Reference"|translate }}</dt>
+                        <dd>{{ CaseDetails.customReference|default('-') }}</dd>
+
+                        <dt>{{ "Status"|translate }}</dt>
+                        <dd>
+                            {% if CaseDetails.status is not empty %}
+                                <span class="badge {{ _statusBadges[CaseDetails.status]|default('badge--user') }}">{{ CaseDetails.status|translate }}</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </dd>
+
+                        <dt>{{ "Sensitivity"|translate }}</dt>
+                        <dd>
+                            {% if CaseDetails.sensitivity is not empty %}
+                                <span class="badge {{ _sensitivityBadges[CaseDetails.sensitivity]|default('badge--user') }}">{{ CaseDetails.sensitivity|translate }}</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel__header">
+                    <span class="inline-icon group-icon" aria-hidden="true"></span>
+                    {{ "People"|translate }}
+                </div>
+                <div class="panel__body">
+                    <dl class="detail-list">
+                        <dt>{{ "Clients"|translate }}</dt>
+                        <dd>
+                            {% for clientId in CaseDetails.clients|default([]) %}
+                                <a href="/admin-console/object-management/user-management/{{ clientId }}" data-user-name-for="{{ clientId }}">{{ clientId }}</a>{% if not loop.last %}<br>{% endif %}
+                            {% else %}
+                                -
+                            {% endfor %}
+                        </dd>
+
+                        <dt>{{ "Case Workers"|translate }}</dt>
+                        <dd>
+                            {% for workerId in CaseDetails.workers|default([]) %}
+                                <a href="/admin-console/object-management/user-management/{{ workerId }}" data-user-name-for="{{ workerId }}">{{ workerId }}</a>{% if not loop.last %}<br>{% endif %}
+                            {% else %}
+                                -
+                            {% endfor %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        {# ---- RIGHT COLUMN ---- #}
+        <div>
+            <div class="panel">
+                <div class="panel__header">
+                    <span class="inline-icon key-icon" aria-hidden="true"></span>
+                    {{ "Record Information"|translate }}
+                </div>
+                <div class="panel__body">
+                    <dl class="detail-list">
+                        <dt>{{ "Case ID"|translate }}</dt>
+                        <dd style="font-family: monospace; font-size: 0.75rem;">{{ CaseID }}</dd>
+
+                        <dt>{{ "Created At"|translate }}</dt>
+                        <dd>{{ CaseDetails.createdAt is not empty ? CaseDetails.createdAt|date("j M Y, H:i") : '-' }}</dd>
+
+                        <dt>{{ "Created By"|translate }}</dt>
+                        <dd>
+                            {% if CaseDetails.createdBy is not empty %}
+                                <a href="/admin-console/object-management/user-management/{{ CaseDetails.createdBy }}" data-user-name-for="{{ CaseDetails.createdBy }}">{{ CaseDetails.createdBy }}</a>
+                            {% else %}
+                                {{ "System"|translate }}
+                            {% endif %}
+                        </dd>
+
+                        <dt>{{ "Last Updated"|translate }}</dt>
+                        <dd>{{ CaseDetails.lastUpdatedAt is not empty ? CaseDetails.lastUpdatedAt|date("j M Y, H:i") : "Never"|translate }}</dd>
+
+                        <dt>{{ "Updated By"|translate }}</dt>
+                        <dd>
+                            {% if CaseDetails.lastUpdatedBy is not empty %}
+                                <a href="/admin-console/object-management/user-management/{{ CaseDetails.lastUpdatedBy }}" data-user-name-for="{{ CaseDetails.lastUpdatedBy }}">{{ CaseDetails.lastUpdatedBy }}</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </dd>
+
+                        <dt>{{ "Files"|translate }}</dt>
+                        <dd>{{ CaseDetails.files|default([])|length }}</dd>
+
+                        <dt>{{ "Messages"|translate }}</dt>
+                        <dd>{{ CaseDetails.messages|default([])|length }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            {# Danger Zone #}
+            <div class="panel panel--danger" id="danger-zone">
+                <div class="panel__header">
+                    <span class="inline-icon dangerous-icon" aria-hidden="true"></span>
+                    {{ "Danger Zone"|translate }}
+                </div>
+                <div class="panel__body">
+                    <div class="action-card" style="border-color: var(--admin-hairline);">
+                        <div class="action-card__info">
+                            <div class="action-card__title" style="color: var(--negative-badge-color);">{{ "Delete Case"|translate }}</div>
+                            <div class="action-card__desc">{{ "This will permanently delete this case and everything attached to it. This cannot be undone."|translate }}</div>
+                        </div>
+                        <div class="action-card__control">
+                            <button class="form-btn form-btn--danger form-btn--sm" onclick="openDeleteConfirm()">
+                                <span class="inline-icon delete-icon" aria-hidden="true"></span>
+                                {{ "Delete"|translate }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ===== CONFIRMATION DIALOG ===== #}
+    <div class="confirm-overlay" id="confirmOverlay">
+        <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <div class="panel">
+                <div class="panel__header">
+                    <span class="inline-icon warning-icon" aria-hidden="true"></span>
+                    {{ "Delete Case"|translate }}
+                </div>
+                <div class="panel__body">
+                    <div style="margin-bottom: 12px;">
+                        <div style="font-weight: bold; margin-bottom: 6px;" id="confirmTitle">
+                            {{ CaseDetails.title }}
+                            {% if CaseDetails.customReference is not empty %}({{ CaseDetails.customReference }}){% endif %}
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--admin-muted);">
+                            {{ "This will permanently delete this case and everything attached to it. This cannot be undone."|translate }}
+                        </div>
+                    </div>
+                    <div style="background: var(--admin-warning-wash); border: 1px solid var(--neutral-badge-color); padding: 8px 10px; margin-bottom: 10px; font-size: 0.75rem;">
+                        <span class="inline-icon key-icon" aria-hidden="true"></span>
+                        {{ "This action requires two-factor authentication."|translate }}
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <label for="totpInput" style="font-weight: bold; white-space: nowrap;">{{ "Authenticator Code"|translate }}:</label>
+                        <input type="text"
+                               id="totpInput"
+                               class="form-input"
+                               maxlength="6"
+                               placeholder="000000"
+                               autocomplete="one-time-code"
+                               inputmode="numeric"
+                               pattern="[0-9]{6}"
+                               style="width: 100px; font-size: 1rem; text-align: center; letter-spacing: 4px; font-family: monospace;">
+                    </div>
+                    <div id="totpError" role="alert" style="color: var(--negative-badge-color); font-size: 0.75rem; margin-top: 4px; display: none;"></div>
+                </div>
+                <div class="panel__footer" style="display: flex; justify-content: flex-end; gap: 6px;">
+                    <button class="form-btn" onclick="closeDeleteConfirm()">{{ "Cancel"|translate }}</button>
+                    <button class="form-btn form-btn--danger" id="confirmBtn" onclick="executeDelete()">{{ "Delete Permanently"|translate }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const caseId = {{ CaseID|json_encode|raw }};
+        const caseController = new CaseController();
+
+        const confirmOverlay = document.getElementById('confirmOverlay');
+        const totpInput = document.getElementById('totpInput');
+        const totpError = document.getElementById('totpError');
+        const confirmBtn = document.getElementById('confirmBtn');
+
+        // =========================
+        // DELETE
+        // =========================
+        function openDeleteConfirm()
+        {
+            totpInput.value = '';
+            totpError.style.display = 'none';
+            confirmOverlay.classList.add('is-visible');
+            setTimeout(function() { totpInput.focus(); }, 100);
+        }
+
+        function closeDeleteConfirm()
+        {
+            confirmOverlay.classList.remove('is-visible');
+            totpInput.value = '';
+            totpError.style.display = 'none';
+
+            // don't reopen the dialog on refresh after cancelling
+            if (window.location.hash === '#delete')
+            {
+                history.replaceState(null, '', window.location.pathname);
+            }
+        }
+
+        function showTotpError(message)
+        {
+            totpError.textContent = message;
+            totpError.style.display = 'block';
+            totpInput.focus();
+            totpInput.select();
+        }
+
+        async function executeDelete()
+        {
+            if (confirmBtn.disabled) return;
+
+            const totpCode = totpInput.value.replace(/\s/g, '');
+            if (!/^\d{6}$/.test(totpCode))
+            {
+                showTotpError(await Localisation.translate('Please enter your 6-digit authenticator code.'));
+                return;
+            }
+
+            const originalText = confirmBtn.textContent;
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = await Localisation.translate('Deleting...');
+
+            if (await caseController.DeleteCase(caseId, totpCode))
+            {
+                new ToastNotification(await Localisation.translate('Case deleted.'), 'check-circle', 'success');
+                setTimeout(function() { window.location.href = '/admin-console/object-management/case-management'; }, 800);
+                return;
+            }
+
+            // keep the dialog open so a mistyped code can be retried
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = originalText;
+            totpInput.value = '';
+            showTotpError(await Localisation.translate('Failed to delete case: {error_message}', {
+                '{error_message}': caseController.LastErrorDetail ?? await Localisation.translate('Request failed'),
+            }));
+        }
+
+        // =========================
+        // USER NAMES
+        // =========================
+        async function resolveUserNames()
+        {
+            const userController = new UserController();
+            const lookups = new Map();
+
+            for (const element of document.querySelectorAll('[data-user-name-for]'))
+            {
+                const userId = element.dataset.userNameFor;
+                if (!lookups.has(userId))
+                {
+                    lookups.set(userId, userController.GetSingleUser(userId).catch(() => null));
+                }
+
+                const user = await lookups.get(userId);
+                if (user && user.fullName)
+                {
+                    element.textContent = user.fullName;
+                }
+            }
+        }
+
+        // =========================
+        // INIT
+        // =========================
+        document.addEventListener('DOMContentLoaded', function() {
+            resolveUserNames();
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && confirmOverlay.classList.contains('is-visible')) closeDeleteConfirm();
+            });
+
+            totpInput.addEventListener('input', function() {
+                totpInput.value = totpInput.value.replace(/\D/g, '').slice(0, 6);
+            });
+
+            totpInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter')
+                {
+                    e.preventDefault();
+                    executeDelete();
+                }
+            });
+
+            confirmOverlay.addEventListener('click', function(e) {
+                if (e.target === this) closeDeleteConfirm();
+            });
+
+            // the portal's "Delete Case" link lands here with #delete
+            if (window.location.hash === '#delete')
+            {
+                document.getElementById('danger-zone').scrollIntoView({ block: 'center' });
+                openDeleteConfirm();
+            }
+        });
+    </script>
+{% endblock %}

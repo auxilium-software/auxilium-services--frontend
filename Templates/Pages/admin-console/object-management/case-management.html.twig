@@ -239,11 +239,11 @@
         {
             if (value === null || value === undefined) return '';
             return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
         }
 
         function badge(map, value)
@@ -326,7 +326,9 @@
 
                 const controlsCell = document.createElement('td');
                 controlsCell.className = 'cell-actions';
-                controlsCell.innerHTML = '<a class="form-btn form-btn--sm" href="/cases/' + encodeURIComponent(caseItem.id) + '"><span class="inline-icon open-icon" aria-hidden="true"></span> {{ "View"|translate }}</a>';
+                controlsCell.innerHTML =
+                        '<a class="form-btn form-btn--sm" href="/admin-console/object-management/case-management/' + encodeURIComponent(caseItem.id) + '"><span class="inline-icon tune-icon" aria-hidden="true"></span> {{ "Manage"|translate }}</a> ' +
+                        '<a class="form-btn form-btn--sm" href="/cases/' + encodeURIComponent(caseItem.id) + '"><span class="inline-icon open-icon" aria-hidden="true"></span> {{ "View"|translate }}</a>';
                 row.appendChild(controlsCell);
 
                 allCasesTableBody.appendChild(row);

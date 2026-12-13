@@ -401,7 +401,7 @@ class CaseManager extends BaseManager {
                 }
                 catch (error) {
                     this.showError(await Localisation.translate('Failed to update description: {error_message}', {
-                        'error_message': error.message,
+                        '{error_message}': error.message,
                     }));
 
                     submitBtn.disabled = false;
@@ -575,7 +575,7 @@ class CaseManager extends BaseManager {
             catch (error)
             {
                 this.showError(await Localisation.translate('Failed to update case details: {error_message}', {
-                    'error_message': error.message,
+                    '{error_message}': error.message,
                 }));
 
                 submitBtn.disabled = false;
@@ -590,12 +590,12 @@ class CaseManager extends BaseManager {
     {
         if (!CaseManager.CASE_STATUSES.includes(newStatus))
         {
-            this.showError(await Localisation.translate('Invalid case status: {status}', { 'status': newStatus }));
+            this.showError(await Localisation.translate('Invalid case status: {status}', { '{status}': newStatus }));
             return false;
         }
 
         if (confirmFirst && !confirm(await Localisation.translate('Change the status of this case to {status}?', {
-            'status': await Localisation.translate(newStatus),
+            '{status}': await Localisation.translate(newStatus),
         })))
         {
             return false;
@@ -616,15 +616,10 @@ class CaseManager extends BaseManager {
         catch (error)
         {
             this.showError(await Localisation.translate('Failed to update case status: {error_message}', {
-                'error_message': error.message,
+                '{error_message}': error.message,
             }));
             return false;
         }
-    }
-
-    async deleteCase(confirmFirst = true)
-    {
-        this.showError(`Not yet implemented - speak to the team about this one`);
     }
 
     async requestCloseCase(confirmFirst = true)

@@ -83,6 +83,7 @@ $routes = [
     "#^/users/" . UUIDUtilities::$Regex . '/files/' . UUIDUtilities::$Regex . '/email(/attachments/[0-9]+)?$#'  => __DIR__ . '/../RoutedPages/FileEmail.php',
 
     "#^/admin-console/object-management/user-management/" . UUIDUtilities::$Regex . "$#"                        => __DIR__ . '/../RoutedPages/AdminConsoleUserOverviewPage.php',
+    "#^/admin-console/object-management/case-management/" . UUIDUtilities::$Regex . "$#"                        => __DIR__ . '/../RoutedPages/AdminConsoleCaseOverviewPage.php',
     "#^/admin-console/object-management/(user|case)-management/merge-tools$#"                                   => __DIR__ . '/../RoutedPages/AdminConsoleObjectMergePage.php',
     "#^/admin-console#"                                                                                         => __DIR__ . '/../RoutedPages/AdminConsoleFallback.php',
 

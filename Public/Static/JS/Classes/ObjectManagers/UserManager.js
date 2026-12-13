@@ -171,7 +171,7 @@ class UserManager extends BaseManager {
             catch (error)
             {
                 this.showError(await Localisation.translate('Failed to update personal details: {error_message}', {
-                    'error_message': error.message,
+                    '{error_message}': error.message,
                 }));
 
                 submitBtn.disabled = false;
