@@ -1,9 +1,13 @@
 <?php
 
 use Auxilium\Enumerators\AdditionalPropertySubject;
+use Auxilium\Enumerators\CaseCapability;
+use Auxilium\Enumerators\CaseOverviewViewMode;
+use Auxilium\Enumerators\QueryParamKey;
 use Auxilium\ServiceInteractions\APIInteractions;
 use Auxilium\TwigHandling\PageBuilder;
 use Auxilium\Utilities\AdditionalPropertyGroupingUtilities;
+use Auxilium\Utilities\ClientCaseViewUtilities;
 use Auxilium\Utilities\EmailParsingUtilities;
 use Auxilium\Utilities\SecurityUtilities;
 use Auxilium\Utilities\URIParsingUtilities;
@@ -69,6 +73,25 @@ function GetCaseClients(array $clientIds, array $userPropertyGroups): array
     return $clients;
 }
 
+function SplitCaseFiles(array $files): array
+{
+    $documentFiles = [];
+    $emailFiles = [];
+    foreach ($files as $file)
+    {
+        if (EmailParsingUtilities::IsEmailFile($file['contentType'] ?? null, $file['filename'] ?? null))
+        {
+            $emailFiles[] = $file;
+        }
+        else
+        {
+            $documentFiles[] = $file;
+        }
+    }
+
+    return [$documentFiles, $emailFiles];
+}
+
 try
 {
 
@@ -92,27 +115,18 @@ try
     }
 
     $propertyGroups = AdditionalPropertyGroupingUtilities::GetGroups(AdditionalPropertySubject::CASES);
-    $properties = is_array($caseData['additionalProperties'] ?? null) ? $caseData['additionalProperties'] : [];
 
-    $documentFiles = [];
-    $emailFiles = [];
-    foreach (GetCaseFiles($caseId, $caseData['files'] ?? []) as $file)
-    {
-        if (EmailParsingUtilities::IsEmailFile($file['contentType'] ?? null, $file['filename'] ?? null))
-        {
-            $emailFiles[] = $file;
-        }
-        else
-        {
-            $documentFiles[] = $file;
-        }
-    }
+    $isCaseWorkerView = SecurityUtilities::IsAdmin()
+        || in_array(needle: SecurityUtilities::GetUserId(), haystack: $caseData['workers'] ?? [], strict: true);
 
-    if(
-        SecurityUtilities::IsAdmin()
-        || in_array(needle: SecurityUtilities::GetUserId(), haystack: $caseData['workers'], strict: true)
-    )
+    $isClientPreview = $isCaseWorkerView
+        && CaseOverviewViewMode::tryFrom($_GET[QueryParamKey::VIEW->value] ?? '') === CaseOverviewViewMode::CLIENT;
+
+    if ($isCaseWorkerView && !$isClientPreview)
     {
+        $properties = is_array($caseData['additionalProperties'] ?? null) ? $caseData['additionalProperties'] : [];
+        [$documentFiles, $emailFiles] = SplitCaseFiles(GetCaseFiles($caseId, $caseData['files'] ?? []));
+
         PageBuilder::Render(
             template: '/VirtualPages/CaseOverviewPage/CaseWorker.html.twig',
             variables: [
@@ -134,6 +148,19 @@ try
         );
     }
 
+    if ($isClientPreview)
+    {
+        $clientCapabilities = ClientCaseViewUtilities::GetClientCapabilities();
+        $caseData = ClientCaseViewUtilities::RedactCase($caseData, $clientCapabilities);
+    }
+
+    $properties = is_array($caseData['additionalProperties'] ?? null) ? $caseData['additionalProperties'] : [];
+    [$documentFiles, $emailFiles] = SplitCaseFiles(
+        ($isClientPreview && !ClientCaseViewUtilities::Has($clientCapabilities, CaseCapability::VIEW_FILES))
+            ? []
+            : GetCaseFiles($caseId, $caseData['files'] ?? [])
+    );
+
     PageBuilder::Render(
         template: '/VirtualPages/CaseOverviewPage/Client.html.twig',
         variables: [
@@ -147,6 +174,7 @@ try
             ),
             "DocumentFiles" => $documentFiles,
             "EmailFiles" => $emailFiles,
+            "ClientPreview" => $isClientPreview,
         ]
     );
 }

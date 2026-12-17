@@ -54,7 +54,7 @@ $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
 $isJson      = str_contains($contentType, 'application/json');
 
 $body = [];
-if (!in_array($method, ['GET', 'HEAD', 'DELETE'], true) && $isJson)
+if (!in_array($method, ['GET', 'HEAD'], true) && $isJson)
 {
     $raw = file_get_contents('php://input');
     if (!empty($raw))
@@ -73,7 +73,7 @@ function dispatchRequest(string $method, string $path, array $body, bool $requir
         'POST'   => APIInteractions::Post($path, $body, requireAuth: $requireAuth),
         'PUT'    => APIInteractions::Put($path, $body, requireAuth: $requireAuth),
         'PATCH'  => APIInteractions::Patch($path, $body, requireAuth: $requireAuth),
-        'DELETE' => APIInteractions::Delete($path, requireAuth: $requireAuth),
+        'DELETE' => APIInteractions::Delete($path, $body, requireAuth: $requireAuth),
         default  => null,
     };
 }

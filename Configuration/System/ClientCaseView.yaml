@@ -1,0 +1,6 @@
+Capabilities:
+  - ViewSummary
+  - ViewFiles
+  - UploadFiles
+  - ViewMessages
+  - PostMessages

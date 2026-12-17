@@ -345,11 +345,12 @@ final class APIInteractions
         return $apiWrapper->executeRequest();
     }
 
-    public static function Delete(string $endpoint, bool $requireAuth = true): APIResponsePayload
+    public static function Delete(string $endpoint, array $payload = [], bool $requireAuth = true): APIResponsePayload
     {
         $apiWrapper = new self($requireAuth);
         $apiWrapper->setTarget($endpoint);
         $apiWrapper->setMethod('DELETE');
+        $apiWrapper->setPayload($payload);
         return $apiWrapper->executeRequest();
     }
 

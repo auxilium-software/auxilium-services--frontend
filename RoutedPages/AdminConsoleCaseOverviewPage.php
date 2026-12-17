@@ -19,16 +19,25 @@ try
         endpoint: '/api/v3/cases/' . $caseId,
     );
 
+    $pendingDeletion = null;
     if ($response->StatusCode === 404)
     {
-        http_response_code(404);
-        PageBuilder::Render(
-            template: '/VirtualPages/AdminConsolePlaceholderPage.html.twig',
-            variables: AdminConsoleUtilities::GrabVariablesToPassIntoTwig()
+        $pendingResponse = APIInteractions::Get(
+            endpoint: '/api/v3/cases/' . $caseId . '/deletion',
         );
-        return;
+
+        if ($pendingResponse->StatusCode !== 200 || !is_array($pendingResponse->Payload))
+        {
+            http_response_code(404);
+            PageBuilder::Render(
+                template: '/VirtualPages/AdminConsolePlaceholderPage.html.twig',
+                variables: AdminConsoleUtilities::GrabVariablesToPassIntoTwig()
+            );
+        }
+
+        $pendingDeletion = $pendingResponse->Payload;
     }
-    if ($response->StatusCode !== 200 || !is_array($response->Payload))
+    else if ($response->StatusCode !== 200 || !is_array($response->Payload))
     {
         throw new RuntimeException("Failed to load case {$caseId} (API returned {$response->StatusCode})");
     }
@@ -38,7 +47,8 @@ try
         variables: [
             ...AdminConsoleUtilities::GrabVariablesToPassIntoTwig(),
             'CaseID' => $caseId,
-            'CaseDetails' => $response->Payload,
+            'CaseDetails' => $pendingDeletion ?? $response->Payload,
+            'PendingDeletion' => $pendingDeletion,
         ]
     );
 }

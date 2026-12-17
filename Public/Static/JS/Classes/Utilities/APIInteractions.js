@@ -4,7 +4,7 @@ class APIInteractions
     {
         const headers = {};
 
-        if (method === 'POST' || method === 'PATCH' || method === 'PUT')
+        if (method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE')
         {
             headers['Content-Type'] = 'application/json';
         }
@@ -91,9 +91,9 @@ class APIInteractions
         return await this.#apiRequest('PUT', target, payload, totpCode);
     }
 
-    async API_DELETE(target, totpCode = null)
+    async API_DELETE(target, totpCode = null, payload = {})
     {
-        return await this.#apiRequest('DELETE', target, {}, totpCode);
+        return await this.#apiRequest('DELETE', target, payload, totpCode);
     }
 
     async API_FILE_UPLOAD(target, file, description = null)

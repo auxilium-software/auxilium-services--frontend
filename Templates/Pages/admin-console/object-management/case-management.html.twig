@@ -31,6 +31,29 @@
         </div>
     </div>
 
+    <div class="panel panel--danger" id="pendingDeletionsPanel" hidden>
+        <div class="panel__header">
+            <span class="inline-icon delete-icon" aria-hidden="true"></span>
+            {{ "Waiting to be Deleted"|translate }}
+        </div>
+        <div class="panel__body">
+            <p style="margin-top: 0; font-size: 0.8rem;">
+                {{ "These cases are hidden from everyone and will be permanently deleted on the date shown, unless an administrator restores them."|translate }}
+            </p>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ "Case"|translate }}</th>
+                        <th scope="col">{{ "Deletion Due"|translate }}</th>
+                        <th scope="col">{{ "Requested At"|translate }}</th>
+                        <th scope="col">{{ "Controls"|translate }}</th>
+                    </tr>
+                </thead>
+                <tbody id="pendingDeletionsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
     <div class="toolbar">
         <div class="toolbar__group">
             <label class="toolbar__label" for="caseSearch">{{ "Search"|translate }}:</label>
@@ -447,8 +470,59 @@
         // ====================================================================================================
         // INIT
         // ====================================================================================================
+        // ====================================================================================================
+        // PENDING DELETIONS
+        // ====================================================================================================
+        async function loadPendingDeletions()
+        {
+            const pending = await caseController.ListPendingCaseDeletions();
+            const panel = document.getElementById('pendingDeletionsPanel');
+            const body = document.getElementById('pendingDeletionsBody');
+
+            body.replaceChildren();
+            if (pending.length === 0)
+            {
+                panel.hidden = true;
+                return;
+            }
+
+            const manageLabel = await Localisation.translate('Manage');
+            const formatDate = (utc) => new Date(utc).toLocaleString(document.documentElement.lang || undefined, {
+                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+            });
+
+            for (const item of pending)
+            {
+                const row = document.createElement('tr');
+
+                const caseCell = document.createElement('td');
+                caseCell.textContent = item.customReference ? `${item.title} (${item.customReference})` : item.title;
+
+                const dueCell = document.createElement('td');
+                dueCell.textContent = formatDate(item.scheduledForUtc);
+
+                const requestedCell = document.createElement('td');
+                requestedCell.textContent = formatDate(item.requestedAtUtc);
+
+                const controlsCell = document.createElement('td');
+                controlsCell.className = 'cell-actions';
+                const manageLink = document.createElement('a');
+                manageLink.className = 'form-btn form-btn--sm';
+                manageLink.href = '/admin-console/object-management/case-management/' + encodeURIComponent(item.caseId);
+                manageLink.innerHTML = '<span class="inline-icon tune-icon" aria-hidden="true"></span> ';
+                manageLink.append(manageLabel);
+                controlsCell.appendChild(manageLink);
+
+                row.append(caseCell, dueCell, requestedCell, controlsCell);
+                body.appendChild(row);
+            }
+
+            panel.hidden = false;
+        }
+
         document.addEventListener('DOMContentLoaded', function()
         {
+            loadPendingDeletions();
             loadStats();
             setupSortableHeaders();
             setupSearchEnter();

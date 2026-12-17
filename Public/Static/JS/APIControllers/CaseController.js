@@ -167,15 +167,41 @@ class CaseController {
         return statusCode === 200 ? payload : false;
     }
 
-    async DeleteCase(caseID, totpCode)
+    static DeletionMode = Object.freeze({
+        Scheduled: 'Scheduled',
+        Immediate: 'Immediate',
+    });
+
+    async DeleteCase(caseID, totpCode, justification, mode = CaseController.DeletionMode.Scheduled)
     {
         const [statusCode, payload] = await this.#APIInstance.API_DELETE(
             `/api/v3/cases/${caseID}`,
             totpCode,
+            { justification: justification, mode: mode },
         );
+
+        if (statusCode === 200 || statusCode === 202)
+        {
+            this.#lastErrorDetail = null;
+            return payload;
+        }
+
+        this.#lastErrorDetail = payload?.detail ?? null;
+        return null;
+    }
+
+    async RestoreCase(caseID)
+    {
+        const [statusCode, payload] = await this.#APIInstance.API_DELETE(`/api/v3/cases/${caseID}/deletion`);
 
         this.#lastErrorDetail = statusCode === 204 ? null : (payload?.detail ?? null);
         return statusCode === 204;
+    }
+
+    async ListPendingCaseDeletions()
+    {
+        const [statusCode, payload] = await this.#APIInstance.API_GET('/api/v3/cases/pending_deletions');
+        return statusCode === 200 && Array.isArray(payload) ? payload : [];
     }
 
     async PreviewCaseMerge(survivorCaseID, duplicateCaseID)

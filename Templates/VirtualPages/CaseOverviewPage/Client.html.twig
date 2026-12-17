@@ -4,17 +4,30 @@
 
 {% block content %}
     {% if _IS_ADMIN_ %}
+        {#
         <code>
             {{ CaseDetails|json_encode }}
         </code>
+        #}
     {% endif %}
 
-    <div>
+    <div{% if ClientPreview %} id="client-preview" class="client-preview"{% endif %}>
         <div class="inner-content">
             <div class="navigation-breadcrumb-container">
                 <a class="navigation-breadcrumb" href="/dashboard">{{ "Home" | translate }}</a>
-                <a class="navigation-breadcrumb" href="/case/{{ CaseID }}">{{ "Case Overview" | translate }}</a>
+                <a class="navigation-breadcrumb" href="/cases/{{ CaseID }}">{{ "Case Overview" | translate }}</a>
             </div>
+
+            {% if ClientPreview %}
+                <div class="info-note side-note client-preview-banner" role="status">
+                    <strong>
+                        <span class="inline-icon-shift-left inline-icon-low-margin account-box-icon" aria-hidden="true"></span>
+                        {{ "Client Preview" | translate }}
+                    </strong>
+                    <p>{{ "This is how this case appears to its clients. Anything that would change the case is switched off while you're previewing." | translate }}</p>
+                    <a class="navigational-link client-preview-exit" href="/cases/{{ CaseID }}">{{ "Back to Case Worker View" | translate }}</a>
+                </div>
+            {% endif %}
 
             <h1>
                 <span class="inline-icon-shift-left inline-icon-low-margin cases-icon" title="User account"></span>
@@ -200,4 +213,40 @@
             </div>
         </div>
     </div>
+
+    {% if ClientPreview %}
+        <style>
+            .client-preview-banner p {
+                margin: 0.5rem 0;
+            }
+            .client-preview-banner .client-preview-exit {
+                color: inherit;
+                font-weight: bold;
+            }
+            .client-preview a[href^="javascript:"][href*="Manager("],
+            .client-preview a[onclick*="Manager("],
+            .client-preview .action-link {
+                opacity: 0.4;
+                cursor: not-allowed;
+            }
+        </style>
+        <script>
+            document.addEventListener('click', async function(e) {
+                const link = e.target.closest('#client-preview a');
+                if (!link) return;
+
+                const href = link.getAttribute('href') ?? '';
+                const onclick = link.getAttribute('onclick') ?? '';
+                const changesTheCase = (href.startsWith('javascript:') && href.includes('Manager('))
+                    || onclick.includes('Manager(')
+                    || link.classList.contains('action-link');
+
+                if (!changesTheCase) return;
+
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                new ToastNotification(await Localisation.translate('This is switched off in the client preview.'), 'lock');
+            }, true);
+        </script>
+    {% endif %}
 {% endblock %}

@@ -15,6 +15,7 @@
         'Confidential': 'badge--warning',
         'Restricted':   'badge--critical',
     } %}
+    {% set _isPendingDeletion = PendingDeletion is not empty %}
 
     {# ===== PAGE TITLE ===== #}
     <div class="page-title">
@@ -29,149 +30,214 @@
             <a href="/admin-console/object-management/case-management" class="form-btn">
                 <span class="inline-icon reverse-internal-link-marker-icon" aria-hidden="true"></span> {{ "Back to Cases"|translate }}
             </a>
-            <a href="/cases/{{ CaseID }}" class="form-btn form-btn--primary">
-                <span class="inline-icon open-icon" aria-hidden="true"></span> {{ "Open in Portal"|translate }}
-            </a>
+            {% if not _isPendingDeletion %}
+                <a href="/cases/{{ CaseID }}" class="form-btn form-btn--primary">
+                    <span class="inline-icon open-icon" aria-hidden="true"></span> {{ "Open in Portal"|translate }}
+                </a>
+            {% endif %}
         </div>
     </div>
 
-    {# ===== MAIN DETAIL GRID ===== #}
-    <div class="detail-grid">
-        {# ---- LEFT COLUMN ---- #}
-        <div>
-            <div class="panel">
-                <div class="panel__header">
-                    <span class="inline-icon content-paste-icon" aria-hidden="true"></span>
-                    {{ "Core Properties"|translate }}
-                </div>
-                <div class="panel__body">
-                    <dl class="detail-list">
-                        <dt>{{ "Title"|translate }}</dt>
-                        <dd>{{ CaseDetails.title }}</dd>
+    {% if _isPendingDeletion %}
+        {# ===== WAITING TO BE DELETED ===== #}
+        <div class="detail-grid">
+            <div>
+                <div class="panel panel--danger" id="pending-deletion">
+                    <div class="panel__header">
+                        <span class="inline-icon delete-icon" aria-hidden="true"></span>
+                        {{ "Waiting to be Deleted"|translate }}
+                    </div>
+                    <div class="panel__body">
+                        <p style="margin-top: 0;">
+                            {{ "This case is hidden from everyone, and will be permanently deleted once its grace period ends. Restoring it brings it back exactly as it was."|translate }}
+                        </p>
+                        <dl class="detail-list">
+                            <dt>{{ "Deletion Due"|translate }}</dt>
+                            <dd><strong>{{ PendingDeletion.scheduledForUtc|date("j M Y, H:i") }}</strong></dd>
 
-                        <dt>{{ "Custom Reference"|translate }}</dt>
-                        <dd>{{ CaseDetails.customReference|default('-') }}</dd>
+                            <dt>{{ "Requested At"|translate }}</dt>
+                            <dd>{{ PendingDeletion.requestedAtUtc|date("j M Y, H:i") }}</dd>
 
-                        <dt>{{ "Status"|translate }}</dt>
-                        <dd>
-                            {% if CaseDetails.status is not empty %}
-                                <span class="badge {{ _statusBadges[CaseDetails.status]|default('badge--user') }}">{{ CaseDetails.status|translate }}</span>
-                            {% else %}
-                                -
-                            {% endif %}
-                        </dd>
+                            <dt>{{ "Requested By"|translate }}</dt>
+                            <dd>
+                                {% if PendingDeletion.requestedByUserId is not empty %}
+                                    <a href="/admin-console/object-management/user-management/{{ PendingDeletion.requestedByUserId }}" data-user-name-for="{{ PendingDeletion.requestedByUserId }}">{{ PendingDeletion.requestedByUserId }}</a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </dd>
 
-                        <dt>{{ "Sensitivity"|translate }}</dt>
-                        <dd>
-                            {% if CaseDetails.sensitivity is not empty %}
-                                <span class="badge {{ _sensitivityBadges[CaseDetails.sensitivity]|default('badge--user') }}">{{ CaseDetails.sensitivity|translate }}</span>
-                            {% else %}
-                                -
-                            {% endif %}
-                        </dd>
-                    </dl>
+                            <dt>{{ "Reason for deletion"|translate }}</dt>
+                            <dd style="white-space: pre-wrap;">{{ PendingDeletion.justification|default('-') }}</dd>
+                        </dl>
+                    </div>
+                    <div class="panel__footer" style="display: flex; justify-content: flex-end; gap: 6px;">
+                        <button class="form-btn form-btn--primary" onclick="openRestoreConfirm()">
+                            <span class="inline-icon restore-from-trash-icon" aria-hidden="true"></span>
+                            {{ "Restore Case"|translate }}
+                        </button>
+                        <button class="form-btn form-btn--danger" onclick="openDeleteConfirm()">
+                            <span class="inline-icon delete-icon" aria-hidden="true"></span>
+                            {{ "Delete Now"|translate }}
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div class="panel">
-                <div class="panel__header">
-                    <span class="inline-icon group-icon" aria-hidden="true"></span>
-                    {{ "People"|translate }}
-                </div>
-                <div class="panel__body">
-                    <dl class="detail-list">
-                        <dt>{{ "Clients"|translate }}</dt>
-                        <dd>
-                            {% for clientId in CaseDetails.clients|default([]) %}
-                                <a href="/admin-console/object-management/user-management/{{ clientId }}" data-user-name-for="{{ clientId }}">{{ clientId }}</a>{% if not loop.last %}<br>{% endif %}
-                            {% else %}
-                                -
-                            {% endfor %}
-                        </dd>
-
-                        <dt>{{ "Case Workers"|translate }}</dt>
-                        <dd>
-                            {% for workerId in CaseDetails.workers|default([]) %}
-                                <a href="/admin-console/object-management/user-management/{{ workerId }}" data-user-name-for="{{ workerId }}">{{ workerId }}</a>{% if not loop.last %}<br>{% endif %}
-                            {% else %}
-                                -
-                            {% endfor %}
-                        </dd>
-                    </dl>
+            <div>
+                <div class="panel">
+                    <div class="panel__header">
+                        <span class="inline-icon key-icon" aria-hidden="true"></span>
+                        {{ "Record Information"|translate }}
+                    </div>
+                    <div class="panel__body">
+                        <dl class="detail-list">
+                            <dt>{{ "Case ID"|translate }}</dt>
+                            <dd style="font-family: monospace; font-size: 0.75rem;">{{ CaseID }}</dd>
+                        </dl>
+                    </div>
                 </div>
             </div>
         </div>
+    {% else %}
+        {# ===== MAIN DETAIL GRID ===== #}
+        <div class="detail-grid">
+            {# ---- LEFT COLUMN ---- #}
+            <div>
+                <div class="panel">
+                    <div class="panel__header">
+                        <span class="inline-icon content-paste-icon" aria-hidden="true"></span>
+                        {{ "Core Properties"|translate }}
+                    </div>
+                    <div class="panel__body">
+                        <dl class="detail-list">
+                            <dt>{{ "Title"|translate }}</dt>
+                            <dd>{{ CaseDetails.title }}</dd>
 
-        {# ---- RIGHT COLUMN ---- #}
-        <div>
-            <div class="panel">
-                <div class="panel__header">
-                    <span class="inline-icon key-icon" aria-hidden="true"></span>
-                    {{ "Record Information"|translate }}
+                            <dt>{{ "Custom Reference"|translate }}</dt>
+                            <dd>{{ CaseDetails.customReference|default('-') }}</dd>
+
+                            <dt>{{ "Status"|translate }}</dt>
+                            <dd>
+                                {% if CaseDetails.status is not empty %}
+                                    <span class="badge {{ _statusBadges[CaseDetails.status]|default('badge--user') }}">{{ CaseDetails.status|translate }}</span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </dd>
+
+                            <dt>{{ "Sensitivity"|translate }}</dt>
+                            <dd>
+                                {% if CaseDetails.sensitivity is not empty %}
+                                    <span class="badge {{ _sensitivityBadges[CaseDetails.sensitivity]|default('badge--user') }}">{{ CaseDetails.sensitivity|translate }}</span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </div>
                 </div>
-                <div class="panel__body">
-                    <dl class="detail-list">
-                        <dt>{{ "Case ID"|translate }}</dt>
-                        <dd style="font-family: monospace; font-size: 0.75rem;">{{ CaseID }}</dd>
 
-                        <dt>{{ "Created At"|translate }}</dt>
-                        <dd>{{ CaseDetails.createdAt is not empty ? CaseDetails.createdAt|date("j M Y, H:i") : '-' }}</dd>
+                <div class="panel">
+                    <div class="panel__header">
+                        <span class="inline-icon group-icon" aria-hidden="true"></span>
+                        {{ "People"|translate }}
+                    </div>
+                    <div class="panel__body">
+                        <dl class="detail-list">
+                            <dt>{{ "Clients"|translate }}</dt>
+                            <dd>
+                                {% for clientId in CaseDetails.clients|default([]) %}
+                                    <a href="/admin-console/object-management/user-management/{{ clientId }}" data-user-name-for="{{ clientId }}">{{ clientId }}</a>{% if not loop.last %}<br>{% endif %}
+                                {% else %}
+                                    -
+                                {% endfor %}
+                            </dd>
 
-                        <dt>{{ "Created By"|translate }}</dt>
-                        <dd>
-                            {% if CaseDetails.createdBy is not empty %}
-                                <a href="/admin-console/object-management/user-management/{{ CaseDetails.createdBy }}" data-user-name-for="{{ CaseDetails.createdBy }}">{{ CaseDetails.createdBy }}</a>
-                            {% else %}
-                                {{ "System"|translate }}
-                            {% endif %}
-                        </dd>
-
-                        <dt>{{ "Last Updated"|translate }}</dt>
-                        <dd>{{ CaseDetails.lastUpdatedAt is not empty ? CaseDetails.lastUpdatedAt|date("j M Y, H:i") : "Never"|translate }}</dd>
-
-                        <dt>{{ "Updated By"|translate }}</dt>
-                        <dd>
-                            {% if CaseDetails.lastUpdatedBy is not empty %}
-                                <a href="/admin-console/object-management/user-management/{{ CaseDetails.lastUpdatedBy }}" data-user-name-for="{{ CaseDetails.lastUpdatedBy }}">{{ CaseDetails.lastUpdatedBy }}</a>
-                            {% else %}
-                                -
-                            {% endif %}
-                        </dd>
-
-                        <dt>{{ "Files"|translate }}</dt>
-                        <dd>{{ CaseDetails.files|default([])|length }}</dd>
-
-                        <dt>{{ "Messages"|translate }}</dt>
-                        <dd>{{ CaseDetails.messages|default([])|length }}</dd>
-                    </dl>
+                            <dt>{{ "Case Workers"|translate }}</dt>
+                            <dd>
+                                {% for workerId in CaseDetails.workers|default([]) %}
+                                    <a href="/admin-console/object-management/user-management/{{ workerId }}" data-user-name-for="{{ workerId }}">{{ workerId }}</a>{% if not loop.last %}<br>{% endif %}
+                                {% else %}
+                                    -
+                                {% endfor %}
+                            </dd>
+                        </dl>
+                    </div>
                 </div>
             </div>
 
-            {# Danger Zone #}
-            <div class="panel panel--danger" id="danger-zone">
-                <div class="panel__header">
-                    <span class="inline-icon dangerous-icon" aria-hidden="true"></span>
-                    {{ "Danger Zone"|translate }}
+            {# ---- RIGHT COLUMN ---- #}
+            <div>
+                <div class="panel">
+                    <div class="panel__header">
+                        <span class="inline-icon key-icon" aria-hidden="true"></span>
+                        {{ "Record Information"|translate }}
+                    </div>
+                    <div class="panel__body">
+                        <dl class="detail-list">
+                            <dt>{{ "Case ID"|translate }}</dt>
+                            <dd style="font-family: monospace; font-size: 0.75rem;">{{ CaseID }}</dd>
+
+                            <dt>{{ "Created At"|translate }}</dt>
+                            <dd>{{ CaseDetails.createdAt is not empty ? CaseDetails.createdAt|date("j M Y, H:i") : '-' }}</dd>
+
+                            <dt>{{ "Created By"|translate }}</dt>
+                            <dd>
+                                {% if CaseDetails.createdBy is not empty %}
+                                    <a href="/admin-console/object-management/user-management/{{ CaseDetails.createdBy }}" data-user-name-for="{{ CaseDetails.createdBy }}">{{ CaseDetails.createdBy }}</a>
+                                {% else %}
+                                    {{ "System"|translate }}
+                                {% endif %}
+                            </dd>
+
+                            <dt>{{ "Last Updated"|translate }}</dt>
+                            <dd>{{ CaseDetails.lastUpdatedAt is not empty ? CaseDetails.lastUpdatedAt|date("j M Y, H:i") : "Never"|translate }}</dd>
+
+                            <dt>{{ "Updated By"|translate }}</dt>
+                            <dd>
+                                {% if CaseDetails.lastUpdatedBy is not empty %}
+                                    <a href="/admin-console/object-management/user-management/{{ CaseDetails.lastUpdatedBy }}" data-user-name-for="{{ CaseDetails.lastUpdatedBy }}">{{ CaseDetails.lastUpdatedBy }}</a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </dd>
+
+                            <dt>{{ "Files"|translate }}</dt>
+                            <dd>{{ CaseDetails.files|default([])|length }}</dd>
+
+                            <dt>{{ "Messages"|translate }}</dt>
+                            <dd>{{ CaseDetails.messages|default([])|length }}</dd>
+                        </dl>
+                    </div>
                 </div>
-                <div class="panel__body">
-                    <div class="action-card" style="border-color: var(--admin-hairline);">
-                        <div class="action-card__info">
-                            <div class="action-card__title" style="color: var(--negative-badge-color);">{{ "Delete Case"|translate }}</div>
-                            <div class="action-card__desc">{{ "This will permanently delete this case and everything attached to it. This cannot be undone."|translate }}</div>
-                        </div>
-                        <div class="action-card__control">
-                            <button class="form-btn form-btn--danger form-btn--sm" onclick="openDeleteConfirm()">
-                                <span class="inline-icon delete-icon" aria-hidden="true"></span>
-                                {{ "Delete"|translate }}
-                            </button>
+
+                {# Danger Zone #}
+                <div class="panel panel--danger" id="danger-zone">
+                    <div class="panel__header">
+                        <span class="inline-icon dangerous-icon" aria-hidden="true"></span>
+                        {{ "Danger Zone"|translate }}
+                    </div>
+                    <div class="panel__body">
+                        <div class="action-card" style="border-color: var(--admin-hairline);">
+                            <div class="action-card__info">
+                                <div class="action-card__title" style="color: var(--negative-badge-color);">{{ "Delete Case"|translate }}</div>
+                                <div class="action-card__desc">{{ "Hides this case straight away, then permanently deletes it and everything attached to it once the grace period ends. It can be restored until then."|translate }}</div>
+                            </div>
+                            <div class="action-card__control">
+                                <button class="form-btn form-btn--danger form-btn--sm" onclick="openDeleteConfirm()">
+                                    <span class="inline-icon delete-icon" aria-hidden="true"></span>
+                                    {{ "Delete"|translate }}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    {% endif %}
 
-    {# ===== CONFIRMATION DIALOG ===== #}
+    {# ===== DELETE DIALOG ===== #}
     <div class="confirm-overlay" id="confirmOverlay">
         <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
             <div class="panel">
@@ -185,10 +251,40 @@
                             {{ CaseDetails.title }}
                             {% if CaseDetails.customReference is not empty %}({{ CaseDetails.customReference }}){% endif %}
                         </div>
-                        <div style="font-size: 0.75rem; color: var(--admin-muted);">
-                            {{ "This will permanently delete this case and everything attached to it. This cannot be undone."|translate }}
-                        </div>
                     </div>
+
+                    {% if not _isPendingDeletion %}
+                        <fieldset style="border: none; padding: 0; margin: 0 0 12px 0;">
+                            <legend style="font-weight: bold; margin-bottom: 4px;">{{ "When"|translate }}:</legend>
+                            <label style="display: block; font-size: 0.8rem; margin-bottom: 6px;">
+                                <input type="radio" name="deletionMode" value="Scheduled" checked>
+                                {{ "After the grace period"|translate }}
+                                <span style="display: block; margin-left: 22px; color: var(--admin-muted); font-size: 0.75rem;">{{ "The case is hidden now and can be restored until it's permanently deleted."|translate }}</span>
+                            </label>
+                            <label style="display: block; font-size: 0.8rem;">
+                                <input type="radio" name="deletionMode" value="Immediate">
+                                {{ "Immediately"|translate }}
+                                <span style="display: block; margin-left: 22px; color: var(--admin-muted); font-size: 0.75rem;">{{ "For example, to complete an erasure request. This cannot be undone."|translate }}</span>
+                            </label>
+                        </fieldset>
+
+                        <div style="margin-bottom: 12px;">
+                            <label for="reasonInput" style="display: block; font-weight: bold; margin-bottom: 4px;">{{ "Reason for deletion"|translate }}:</label>
+                            <textarea id="reasonInput"
+                                      class="form-input"
+                                      rows="3"
+                                      maxlength="1000"
+                                      style="width: 100%; resize: vertical;"></textarea>
+                            <div style="font-size: 0.75rem; color: var(--admin-muted); margin-top: 4px;">
+                                {{ "Kept in the deletion log after the case is gone, along with who deleted it and when. Don't include personal details."|translate }}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div style="font-size: 0.75rem; color: var(--admin-muted); margin-bottom: 12px;">
+                            {{ "This skips the rest of the grace period and permanently deletes the case and everything attached to it now. This cannot be undone."|translate }}
+                        </div>
+                    {% endif %}
+
                     <div style="background: var(--admin-warning-wash); border: 1px solid var(--neutral-badge-color); padding: 8px 10px; margin-bottom: 10px; font-size: 0.75rem;">
                         <span class="inline-icon key-icon" aria-hidden="true"></span>
                         {{ "This action requires two-factor authentication."|translate }}
@@ -205,43 +301,96 @@
                                pattern="[0-9]{6}"
                                style="width: 100px; font-size: 1rem; text-align: center; letter-spacing: 4px; font-family: monospace;">
                     </div>
-                    <div id="totpError" role="alert" style="color: var(--negative-badge-color); font-size: 0.75rem; margin-top: 4px; display: none;"></div>
+                    <div id="deleteError" role="alert" style="color: var(--negative-badge-color); font-size: 0.75rem; margin-top: 4px; display: none;"></div>
                 </div>
                 <div class="panel__footer" style="display: flex; justify-content: flex-end; gap: 6px;">
                     <button class="form-btn" onclick="closeDeleteConfirm()">{{ "Cancel"|translate }}</button>
-                    <button class="form-btn form-btn--danger" id="confirmBtn" onclick="executeDelete()">{{ "Delete Permanently"|translate }}</button>
+                    <button class="form-btn form-btn--danger" id="confirmBtn" onclick="executeDelete()">{{ _isPendingDeletion ? "Delete Permanently"|translate : "Delete"|translate }}</button>
                 </div>
             </div>
         </div>
     </div>
+
+    {% if _isPendingDeletion %}
+        {# ===== RESTORE DIALOG ===== #}
+        <div class="confirm-overlay" id="restoreOverlay">
+            <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="restoreTitle">
+                <div class="panel">
+                    <div class="panel__header">
+                        <span class="inline-icon restore-from-trash-icon" aria-hidden="true"></span>
+                        <span id="restoreTitle">{{ "Restore Case"|translate }}</span>
+                    </div>
+                    <div class="panel__body">
+                        <div style="font-weight: bold; margin-bottom: 6px;">
+                            {{ CaseDetails.title }}
+                            {% if CaseDetails.customReference is not empty %}({{ CaseDetails.customReference }}){% endif %}
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--admin-muted);">
+                            {{ "The case will no longer be deleted, and everyone who had access to it will be able to see it again."|translate }}
+                        </div>
+                        <div id="restoreError" role="alert" style="color: var(--negative-badge-color); font-size: 0.75rem; margin-top: 8px; display: none;"></div>
+                    </div>
+                    <div class="panel__footer" style="display: flex; justify-content: flex-end; gap: 6px;">
+                        <button class="form-btn" onclick="closeRestoreConfirm()">{{ "Cancel"|translate }}</button>
+                        <button class="form-btn form-btn--primary" id="restoreBtn" onclick="executeRestore()">{{ "Restore Case"|translate }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}
 
 {% block scripts %}
     <script>
         const caseId = {{ CaseID|json_encode|raw }};
+        // (set separately from _isPendingDeletion: Twig variables set in one block aren't visible in another)
+        const isPendingDeletion = {{ PendingDeletion is not empty ? 'true' : 'false' }};
         const caseController = new CaseController();
 
         const confirmOverlay = document.getElementById('confirmOverlay');
+        const reasonInput = document.getElementById('reasonInput');   // only when not pending
         const totpInput = document.getElementById('totpInput');
-        const totpError = document.getElementById('totpError');
+        const deleteError = document.getElementById('deleteError');
         const confirmBtn = document.getElementById('confirmBtn');
+
+        const restoreOverlay = document.getElementById('restoreOverlay');   // only when pending
+        const restoreError = document.getElementById('restoreError');
+        const restoreBtn = document.getElementById('restoreBtn');
+
+        function formatDate(utcString)
+        {
+            return new Date(utcString).toLocaleString(document.documentElement.lang || undefined, {
+                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+            });
+        }
+
+        function selectedDeletionMode()
+        {
+            if (isPendingDeletion) return CaseController.DeletionMode.Immediate;
+            const checked = document.querySelector('input[name="deletionMode"]:checked');
+            return checked ? checked.value : CaseController.DeletionMode.Scheduled;
+        }
 
         // =========================
         // DELETE
         // =========================
         function openDeleteConfirm()
         {
+            if (reasonInput) reasonInput.value = '';
             totpInput.value = '';
-            totpError.style.display = 'none';
+            deleteError.style.display = 'none';
+            const scheduled = document.querySelector('input[name="deletionMode"][value="Scheduled"]');
+            if (scheduled) scheduled.checked = true;
             confirmOverlay.classList.add('is-visible');
-            setTimeout(function() { totpInput.focus(); }, 100);
+            setTimeout(function() { (reasonInput ?? totpInput).focus(); }, 100);
         }
 
         function closeDeleteConfirm()
         {
             confirmOverlay.classList.remove('is-visible');
+            if (reasonInput) reasonInput.value = '';
             totpInput.value = '';
-            totpError.style.display = 'none';
+            deleteError.style.display = 'none';
 
             // don't reopen the dialog on refresh after cancelling
             if (window.location.hash === '#delete')
@@ -250,22 +399,34 @@
             }
         }
 
-        function showTotpError(message)
+        function showError(element, message, field)
         {
-            totpError.textContent = message;
-            totpError.style.display = 'block';
-            totpInput.focus();
-            totpInput.select();
+            element.textContent = message;
+            element.style.display = 'block';
+            if (field)
+            {
+                field.focus();
+                field.select();
+            }
         }
 
         async function executeDelete()
         {
             if (confirmBtn.disabled) return;
 
+            const mode = selectedDeletionMode();
+
+            const reason = reasonInput ? reasonInput.value.trim() : null;
+            if (reasonInput && reason === '')
+            {
+                showError(deleteError, await Localisation.translate('Please give a reason for deleting this case.'), reasonInput);
+                return;
+            }
+
             const totpCode = totpInput.value.replace(/\s/g, '');
             if (!/^\d{6}$/.test(totpCode))
             {
-                showTotpError(await Localisation.translate('Please enter your 6-digit authenticator code.'));
+                showError(deleteError, await Localisation.translate('Please enter your 6-digit authenticator code.'), totpInput);
                 return;
             }
 
@@ -273,20 +434,69 @@
             confirmBtn.disabled = true;
             confirmBtn.textContent = await Localisation.translate('Deleting...');
 
-            if (await caseController.DeleteCase(caseId, totpCode))
+            const result = await caseController.DeleteCase(caseId, totpCode, reason, mode);
+            if (result)
             {
-                new ToastNotification(await Localisation.translate('Case deleted.'), 'check-circle', 'success');
-                setTimeout(function() { window.location.href = '/admin-console/object-management/case-management'; }, 800);
+                if (mode === CaseController.DeletionMode.Scheduled)
+                {
+                    new ToastNotification(await Localisation.translate('Case hidden. It will be permanently deleted on {date}.', {
+                        '{date}': formatDate(result.scheduledForUtc),
+                    }), 'check-circle', 'success');
+                    setTimeout(function() { window.location.href = window.location.pathname; }, 1200);
+                }
+                else
+                {
+                    new ToastNotification(await Localisation.translate('Case deleted.'), 'check-circle', 'success');
+                    setTimeout(function() { window.location.href = '/admin-console/object-management/case-management'; }, 800);
+                }
                 return;
             }
 
-            // keep the dialog open so a mistyped code can be retried
+            // keep the dialog (and the reason) so a mistyped code can be retried
             confirmBtn.disabled = false;
             confirmBtn.textContent = originalText;
             totpInput.value = '';
-            showTotpError(await Localisation.translate('Failed to delete case: {error_message}', {
+            showError(deleteError, await Localisation.translate('Failed to delete case: {error_message}', {
                 '{error_message}': caseController.LastErrorDetail ?? await Localisation.translate('Request failed'),
-            }));
+            }), totpInput);
+        }
+
+        // =========================
+        // RESTORE
+        // =========================
+        function openRestoreConfirm()
+        {
+            restoreError.style.display = 'none';
+            restoreOverlay.classList.add('is-visible');
+            setTimeout(function() { restoreBtn.focus(); }, 100);
+        }
+
+        function closeRestoreConfirm()
+        {
+            restoreOverlay.classList.remove('is-visible');
+            restoreError.style.display = 'none';
+        }
+
+        async function executeRestore()
+        {
+            if (restoreBtn.disabled) return;
+
+            const originalText = restoreBtn.textContent;
+            restoreBtn.disabled = true;
+            restoreBtn.textContent = await Localisation.translate('Restoring...');
+
+            if (await caseController.RestoreCase(caseId))
+            {
+                new ToastNotification(await Localisation.translate('Case restored.'), 'check-circle', 'success');
+                setTimeout(function() { window.location.href = window.location.pathname; }, 800);
+                return;
+            }
+
+            restoreBtn.disabled = false;
+            restoreBtn.textContent = originalText;
+            showError(restoreError, await Localisation.translate('Failed to restore case: {error_message}', {
+                '{error_message}': caseController.LastErrorDetail ?? await Localisation.translate('Request failed'),
+            }), null);
         }
 
         // =========================
@@ -320,7 +530,9 @@
             resolveUserNames();
 
             document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && confirmOverlay.classList.contains('is-visible')) closeDeleteConfirm();
+                if (e.key !== 'Escape') return;
+                if (confirmOverlay.classList.contains('is-visible')) closeDeleteConfirm();
+                if (restoreOverlay && restoreOverlay.classList.contains('is-visible')) closeRestoreConfirm();
             });
 
             totpInput.addEventListener('input', function() {
@@ -338,12 +550,27 @@
             confirmOverlay.addEventListener('click', function(e) {
                 if (e.target === this) closeDeleteConfirm();
             });
+            if (restoreOverlay)
+            {
+                restoreOverlay.addEventListener('click', function(e) {
+                    if (e.target === this) closeRestoreConfirm();
+                });
+            }
 
             // the portal's "Delete Case" link lands here with #delete
             if (window.location.hash === '#delete')
             {
-                document.getElementById('danger-zone').scrollIntoView({ block: 'center' });
-                openDeleteConfirm();
+                if (isPendingDeletion)
+                {
+                    // already on its way out: just show that, rather than a dialog
+                    document.getElementById('pending-deletion').scrollIntoView({ block: 'center' });
+                    history.replaceState(null, '', window.location.pathname);
+                }
+                else
+                {
+                    document.getElementById('danger-zone').scrollIntoView({ block: 'center' });
+                    openDeleteConfirm();
+                }
             }
         });
     </script>

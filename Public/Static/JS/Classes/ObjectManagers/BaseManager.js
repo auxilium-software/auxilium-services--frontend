@@ -37,23 +37,23 @@ class BaseManager {
         return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
     }
 
-    async makeRequest(method, endpoint, data = null)
+    async makeRequest(method, endpoint, data = null, totpCode = null)
     {
         try {
             let status, response;
 
             switch(method) {
                 case 'GET':
-                    [status, response] = await this.apiClient.API_GET(endpoint);
+                    [status, response] = await this.apiClient.API_GET(endpoint, totpCode);
                     break;
                 case 'POST':
-                    [status, response] = await this.apiClient.API_POST(endpoint, data);
+                    [status, response] = await this.apiClient.API_POST(endpoint, data, totpCode);
                     break;
                 case 'PATCH':
-                    [status, response] = await this.apiClient.API_PATCH(endpoint, data);
+                    [status, response] = await this.apiClient.API_PATCH(endpoint, data, totpCode);
                     break;
                 case 'DELETE':
-                    [status, response] = await this.apiClient.API_DELETE(endpoint);
+                    [status, response] = await this.apiClient.API_DELETE(endpoint, totpCode);
                     break;
                 default:
                     throw new Error(`Unsupported method: ${method}`);
@@ -61,7 +61,14 @@ class BaseManager {
 
             if (status === null || status >= 400)
             {
-                throw new Error(response?.message || response || 'Request failed');
+                const reason = response?.detail
+                    || response?.message
+                    || (typeof response === 'string' ? response : null)
+                    || 'Request failed';
+
+                const requestError = new Error(reason);
+                requestError.status = status;
+                throw requestError;
             }
 
             return response;

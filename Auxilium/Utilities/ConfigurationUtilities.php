@@ -148,6 +148,12 @@ final class ConfigurationUtilities
         $fileContents = file_get_contents($filePath);
         return Yaml::parse($fileContents);
     }
+    public static function GetClientCaseViewConfiguration(): array
+    {
+        $filePath = __DIR__ . '/../../Configuration/System/ClientCaseView.yaml';
+        $fileContents = file_get_contents($filePath);
+        return Yaml::parse($fileContents);
+    }
 
     public static function GetMergeSubjects(): array
     {
