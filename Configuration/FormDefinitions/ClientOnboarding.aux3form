@@ -1141,10 +1141,10 @@
                         </option>
                         <option>
                             <primaryLabel>
-                                <translation xml:lang="en-GB">Jobseekers Allowance</translation>
+                                <translation xml:lang="en-GB">Universal Credit</translation>
                                 <translation xml:lang="cy-GB"></translation>
                             </primaryLabel>
-                            <value>jobseekers_allowance</value>
+                            <value>universal_credit</value>
                         </option>
                         <option>
                             <primaryLabel>
