@@ -4,3 +4,10 @@ Development:
 
 Security:
   UserDetailsCacheTTL: 60  # seconds
+
+Cases:
+  NewCaseIndicator:
+    MaximumAgeInDays: 7
+    Statuses:
+      - Staging
+      - Open

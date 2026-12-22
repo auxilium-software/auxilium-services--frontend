@@ -17,12 +17,12 @@ class TimelineManager extends BaseManager
         });
     }
 
-    async showEditModal(entryId, title, description)
+    async showEditModal(entryId, title, description, occurredAtUtc)
     {
         await this._showModal({
             heading: await Localisation.translate("Edit Timeline Entry"),
             submitLabel: await Localisation.translate("Save Changes"),
-            entry: { title, description },
+            entry: { title, description, occurredAtUtc },
             onSubmit: (e) => this.handleEdit(e, entryId)
         });
     }
@@ -54,16 +54,16 @@ class TimelineManager extends BaseManager
                     </label>
                     <div class="timestamp-input-box" id="timeline-occurredAt">
                         <div class="logical-box">
-                            <input id="ts_y" name="ts_y" class="ts-box-year" title="Year" type="number" min="1800" max="3000" placeholder="YYYY" value="2026">
+                            <input id="ts_y" name="ts_y" class="ts-box-year" title="Year" type="number" min="1800" max="3000" placeholder="YYYY" required>
                             <span>-</span>
-                            <input id="ts_m" name="ts_m" class="ts-box-month" title="Month (1-12)" type="number" min="1" max="12" placeholder="MM" value="06">
+                            <input id="ts_m" name="ts_m" class="ts-box-month" title="Month (1-12)" type="number" min="1" max="12" placeholder="MM" required>
                             <span>-</span>
-                            <input id="ts_d" name="ts_d" class="ts-box-day" title="Day of month" type="number" min="1" max="31" placeholder="DD" value="20">
+                            <input id="ts_d" name="ts_d" class="ts-box-day" title="Day of month" type="number" min="1" max="31" placeholder="DD" required>
                         </div>
                         <div class="logical-box">
-                            <input id="ts_hr" name="ts_hr" class="ts-box-hour" title="Hour (24 hour time)" type="number" min="0" max="23" placeholder="HH" value="22">
+                            <input id="ts_hr" name="ts_hr" class="ts-box-hour" title="Hour (24 hour time)" type="number" min="0" max="23" placeholder="HH" required>
                             <span>:</span>
-                            <input id="ts_min" name="ts_min" class="ts-box-minute" title="Minute" type="number" min="0" max="59" placeholder="MM" value="30">
+                            <input id="ts_min" name="ts_min" class="ts-box-minute" title="Minute" type="number" min="0" max="59" placeholder="MM" required>
                         </div>
                     </div>
                 </div>
@@ -91,9 +91,11 @@ class TimelineManager extends BaseManager
         if (entry)
         {
             document.getElementById('timeline-title').value = entry.title || '';
-            document.getElementById('timeline-occurredAt').value = entry.occurredAtUtc || '';
             document.getElementById('timeline-description').value = entry.description || '';
         }
+
+        // new entries start at the current time, existing ones keep the time they already have
+        this._fillOccurredAt(entry ? new Date(entry.occurredAtUtc) : new Date());
 
         document.getElementById('timeline-cancel-btn').onclick = () => this.closeModal();
         document.getElementById('timeline-form').onsubmit = onSubmit;
@@ -104,20 +106,44 @@ class TimelineManager extends BaseManager
         document.getElementById('timeline-title').focus();
     }
 
+    /**
+     * The boxes show the user's local time, the API stores UTC.
+     */
+    _fillOccurredAt(date)
+    {
+        if (isNaN(date.getTime()))
+        {
+            return;
+        }
+
+        const pad = (v) => String(v).padStart(2, '0');
+        document.getElementById('ts_y').value   = date.getFullYear();
+        document.getElementById('ts_m').value   = pad(date.getMonth() + 1);
+        document.getElementById('ts_d').value   = pad(date.getDate());
+        document.getElementById('ts_hr').value  = pad(date.getHours());
+        document.getElementById('ts_min').value = pad(date.getMinutes());
+    }
+
+    /**
+     * @returns {string|null} The entered local time as a UTC ISO string, or null if it isn't a real date.
+     */
+    _readOccurredAt()
+    {
+        const [y, mo, d, hr, min] = ['ts_y', 'ts_m', 'ts_d', 'ts_hr', 'ts_min']
+            .map(id => document.getElementById(id).valueAsNumber);
+
+        const date = new Date(y, mo - 1, d, hr, min);
+
+        // Date rolls impossible dates over (31 Feb becomes 3 Mar), so make sure we got back what was typed
+        const isRealDate = date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d;
+        return isRealDate ? date.toISOString() : null;
+    }
+
     _collectFormData()
     {
-        const pad = (v) => String(v).padStart(2, '0');
-        const y   = document.getElementById('ts_y').value;
-        const mo  = document.getElementById('ts_m').value;
-        const d   = document.getElementById('ts_d').value;
-        const hr  = document.getElementById('ts_hr').value;
-        const min = document.getElementById('ts_min').value;
-
-        const occurredAtUtc = `${y}-${pad(mo)}-${pad(d)}T${pad(hr)}:${pad(min)}`;
-
         return {
             title: document.getElementById('timeline-title').value.trim(),
-            occurredAtUtc,
+            occurredAtUtc: this._readOccurredAt(),
             description: document.getElementById('timeline-description').value.trim() || null
         };
     }
@@ -132,7 +158,7 @@ class TimelineManager extends BaseManager
             this.showError(await Localisation.translate("Title is required"));
             return;
         }
-        if (!formData.occurredAtUtc || isNaN(new Date(formData.occurredAtUtc).getTime()))
+        if (!formData.occurredAtUtc)
         {
             this.showError(await Localisation.translate("A valid date and time is required"));
             return;
@@ -175,6 +201,11 @@ class TimelineManager extends BaseManager
         if (!formData.title)
         {
             this.showError('Title is required');
+            return;
+        }
+        if (!formData.occurredAtUtc)
+        {
+            this.showError(await Localisation.translate("A valid date and time is required"));
             return;
         }
 

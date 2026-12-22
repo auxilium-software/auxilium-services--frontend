@@ -40,6 +40,11 @@
     margin: 0 1rem 0 0;
 }
 
+.new-case-badge {
+    background-color: var(--brand-color-ui-highlight);
+    color: #000000;
+}
+
 .case-closed-badge, .negative-badge {
     background-color: var(--negative-badge-color) !important;
     color: var(--negative-badge-color-contrast) !important;

@@ -13,6 +13,11 @@
 
     {% set systemTimelineEntryTypes = ['note.system', 'note_system'] %}
 
+    {% set NewCaseIndicator = GetSystemConfiguration("Cases", "NewCaseIndicator") %}
+    {% set isNewCase = CaseDetails.createdAt is not empty
+        and CaseDetails.status in NewCaseIndicator.Statuses
+        and date(CaseDetails.createdAt) > date("-" ~ NewCaseIndicator.MaximumAgeInDays ~ " days") %}
+
     <div>
         <div class="inner-content">
             <div class="navigation-breadcrumb-container">
@@ -26,6 +31,9 @@
                 {{ CaseDetails.title }}
                 {% if CaseDetails.customReference is not empty %}
                     <span class="case-custom-reference">({{ CaseDetails.customReference }})</span>
+                {% endif %}
+                {% if isNewCase %}
+                    <span class="tag-badge-inline new-case-badge" title="{{ "Created At" | translate }}: {{ CaseDetails.createdAt | date("j M Y, H:i") }}">{{ "NEW" | translate }}</span>
                 {% endif %}
                 <a href="javascript:{const cm = new CaseManager('{{ CaseDetails.id }}'); cm.modifyCoreProperties();}"
                    class="inline-icon edit-icon"
@@ -249,7 +257,7 @@
 
                                         {% if not isSystemEntry %}
                                             <span class="timeline-entry-actions">
-                                            <a href="javascript:{const tm = new TimelineManager('{{ CaseDetails.id }}'); tm.showEditModal('{{ item.id|e('js') }}', '{{ item.title|e('js') }}', '{{ item.description|e('js') }}');}"
+                                            <a href="javascript:{const tm = new TimelineManager('{{ CaseDetails.id }}'); tm.showEditModal('{{ item.id|e('js') }}', '{{ item.title|e('js') }}', '{{ item.description|e('js') }}', '{{ item.occurredAtUtc|e('js') }}');}"
                                                class="action-link action-link-edit">{{ "Edit" | translate }}</a>
                                             <a href="javascript:{const tm = new TimelineManager('{{ CaseDetails.id }}'); tm.deleteEntry('{{ item.id|e('js') }}').then((deleted) => { if (deleted) window.location.reload(); });}"
                                                class="action-link action-link-delete">{{ "Delete" | translate }}</a>

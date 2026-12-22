@@ -219,6 +219,10 @@
     border-color: var(--result-card-brand-edge);
     color: var(--brand-color-alternate-contrast);
 }
+.result-badge[data-tone="highlight"] {
+    background-color: var(--brand-color-ui-highlight);
+    color: #000000;
+}
 .result-badge[data-tone="outline"] {
     border-color: currentColor;
 }
@@ -283,6 +287,13 @@
 
 .result-card__meta dd {
     font-weight: bold;
+}
+
+
+
+.result-card--new,
+.result-card--new:hover {
+    background-color: color-mix(in srgb, var(--brand-color-ui-highlight) 12%, var(--background-color));
 }
 
 
