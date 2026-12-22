@@ -6,6 +6,30 @@
 
 ##################################################
 # SPECIAL CHARACTERS
+"(empty)":
+  cy-GB: "(gwag)"
+
+"-- Select --":
+  cy-GB: "-- Dewis --"
+
+"100 entries":
+  cy-GB: "100 o gofnodion"
+
+"200 entries":
+  cy-GB: "200 o gofnodion"
+
+"404":
+  cy-GB: "404"
+
+"50 entries":
+  cy-GB: "50 o gofnodion"
+
+"{count} blocked by WAF":
+  cy-GB: "{count} wedi eu rhwystro gan WAF"
+
+"{date}: {totalAttempts} total":
+  cy-GB: "{date}: cyfanswm o {totalAttempts}"
+
 "{greeting}, {username}":
   cy-GB: "{greeting}, {username}"
 
@@ -25,14 +49,32 @@ AAC Dashboard:
 Account Management:
   cy-GB: Rheoli Cyfrif
 
+Accounts to Merge:
+  cy-GB: Cyfrifon i'w Cyfuno
+
+Action failed:
+  cy-GB: Gweithred aflwyddiannus
+
+Actions:
+  cy-GB: Gweithredoedd
+
 Activate:
   cy-GB: Ysgogi
 
 Active:
   cy-GB: Gweithredol
 
+Active Alerts:
+  cy-GB: Rhybuddion Gweithredol
+
+Active Bulletins:
+  cy-GB: Bwletinau Gweithredol
+
 Add:
   cy-GB: Ychwanegu
+
+Add a translation for another language:
+  cy-GB: Ychwanegu cyfieithiad ar gyfer iaith arall
 
 Add Case Worker:
   cy-GB: Ychwanegu Gweithiwr Achos
@@ -46,6 +88,12 @@ Add Client:
 Add Entry:
   cy-GB: Ychwanegu Cofnod
 
+Add New User:
+  cy-GB: Ychwanegu Defnyddiwr Newydd
+
+Add to Whitelist:
+  cy-GB: Ychwanegu at y Rhestr Ganiatáu
+
 Add translation:
   cy-GB: Ychwanegu cyfieithiad
 
@@ -55,11 +103,29 @@ Add value:
 "Adding property to: {path}":
   cy-GB: "Ychwanegu eiddo at: {path}"
 
+Additional properties:
+  cy-GB: Priodweddau ychwanegol
+
+Address:
+  cy-GB: Cyfeiriad
+
+Admin:
+  cy-GB: Gweinyddwr
+
+Administration Tools:
+  cy-GB: Offer Gweinyddol
+
+Administrator:
+  cy-GB: Gweinyddwr
+
 Administrator Mode:
   cy-GB: Modd Gweinyddwr
 
 All:
   cy-GB: Y cyfan
+
+All Attempts:
+  cy-GB: Pob Ymgais
 
 All Cases:
   cy-GB: Pob Achos
@@ -70,8 +136,26 @@ all cases:
 All cases:
   cy-GB: Pob achos
 
+All day:
+  cy-GB: Drwy'r dydd
+
+All Roles:
+  cy-GB: Pob Rôl
+
+All Time:
+  cy-GB: Erioed
+
+all time:
+  cy-GB: erioed
+
 All Users:
   cy-GB: Pob Defnyddiwr
+
+Allow Login?:
+  cy-GB: Caniatáu Mewngofnodi?
+
+Allowed:
+  cy-GB: Caniateir
 
 An administrator has required you to set a new password before continuing.:
   cy-GB: Mae gweinyddwr wedi gofyn i chi osod cyfrinair newydd cyn parhau.
@@ -79,8 +163,47 @@ An administrator has required you to set a new password before continuing.:
 An unexpected error occurred. Please try again.:
   cy-GB: Bu gwall annisgwyl. Rhowch gynnig arall arni
 
+API - CPU:
+  cy-GB: API - CPU
+
+API - Memory:
+  cy-GB: API - Cof
+
+API Error:
+  cy-GB: Gwall API
+
+API Server:
+  cy-GB: Gweinydd API
+
 apply filters:
   cy-GB: defnyddio hidlwyr
+
+Are you sure you want to deactivate this bulletin?:
+  cy-GB: Ydych chi'n siŵr eich bod am ddadactifadu'r bwletin hwn?
+
+Are you sure?:
+  cy-GB: Ydych chi’n siŵr?
+
+Assessments:
+  cy-GB: Asesiadau
+
+"Authenticator Code:":
+  cy-GB: "Cod Dilysydd:"
+
+Auto-refresh:
+  cy-GB: Adnewyddu'n awtomatig
+
+Aux::API:
+  cy-GB: Aux::API
+
+Aux::LFS:
+  cy-GB: Aux::LFS
+
+Aux::TaskRunner:
+  cy-GB: Aux::TaskRunner
+
+Auxilium 3 Fatal Error:
+  cy-GB: Gwall Angheuol Auxilium 3
 
 Auxilium Administration Console:
   cy-GB: Consol Gweinyddu Auxilium
@@ -88,15 +211,66 @@ Auxilium Administration Console:
 Auxilium Home:
   cy-GB: Hafan Auxilium
 
+Average Score:
+  cy-GB: Sgôr Gyfartalog
+
+Average Score by Item:
+  cy-GB: Sgôr Cyfartalog fesul Eitem
+
+Average Score over Time:
+  cy-GB: Sgôr Gyfartalog dros Amser
+
 
 
 ##################################################
 # B
+Back:
+  cy-GB: Nôl
+
 Back to Edit:
   cy-GB: Yn ôl i Golygu
 
 Back to login:
   cy-GB: Yn ôl i fewngofnodi
+
+Block:
+  cy-GB: Blocio
+
+Block IP:
+  cy-GB: Rhwystro IP
+
+"Block Type:":
+  cy-GB: "Math o Flocio:"
+
+BLOCKED:
+  cy-GB: RHWYSTRWYD
+
+Blocked:
+  cy-GB: Rhwystrwyd
+
+Blocked At:
+  cy-GB: Wedi'i Rhwystro Ar
+
+Blocked Attempts:
+  cy-GB: Ymgeisiau a Rwystrwyd
+
+Blocked by WAF:
+  cy-GB: Wedi'i rwystro gan WAF
+
+Blocked from WAF monitor:
+  cy-GB: Wedi'i rwystro o'r monitor WAF
+
+Blocked IP Addresses:
+  cy-GB: Cyfeiriadau IP wedi'u Rhwystro
+
+Both accounts can sign in. Only the kept account's password and two-factor setup will keep working; the other account is signed out everywhere.:
+  cy-GB: Gall y ddau gyfrif fewngofnodi. Dim ond cyfrinair a gosodiad dau-ffactor y cyfrif a gadwyd fydd yn dal i weithio; bydd yr ail gyfrif wedi'i allgofnodi ym mhobman.
+
+British English:
+  cy-GB: Saesneg Prydain
+
+Bulletin Management:
+  cy-GB: Rheoli Hysbysiadau
 
 By completing these questions you consent to us processing your data, opening a case and considering the information that you have provided.\n\nPlease confirm that you are happy for your data to be used for these purposes, and that you consent to us contacting you once your form has been received.\n\nAlternatively, confirm that your service user or beneficiary consents to the above.:
   cy-GB: Trwy ateb y cwestiynau hyn rydych yn rhoi caniatâd i ni brosesu eich data, agor achos ac ystyried y wybodaeth rydych chi wedi'i darparu.\n\nCadarnhewch eich bod yn hapus i'ch data gael ei ddefnyddio at y dibenion hyn, a'ch bod yn caniatáu i ni gysylltu â chi ar ôl inni dderbyn eich ffurflen.\n\nFel arall, cadarnhewch fod eich defnyddiwr gwasanaeth neu'ch buddiolwr yn cydsynio i'r uchod.
@@ -107,8 +281,23 @@ By completing these questions you consent to us processing your data, opening a 
 
 ##################################################
 # C
+Calendar:
+  cy-GB: Calendr
+
+calendar:
+  cy-GB: calendr
+
+Can sign in:
+  cy-GB: Gallu mewngofnodi
+
+Can Sign In?:
+  cy-GB: Gallu Mewngofnodi?
+
 Cancel:
   cy-GB: Canslo
+
+Cannot sign in:
+  cy-GB: Methu mewngofnodi
 
 Canonical Name:
   cy-GB: Enw Canonaidd
@@ -134,11 +323,29 @@ Case Overview:
 Case Portal:
   cy-GB: Porth Achosion
 
+Case Property Groups:
+  cy-GB: Grwpiau Eiddo Achos
+
 Case Title:
   cy-GB: Teitl yr Achos
 
+Case Worker:
+  cy-GB: Gweithiwr Achos
+
+Case Worker Manager:
+  cy-GB: Rheolwr Gweithwyr Achos
+
 Case Workers:
   cy-GB: Gweithwyr Achos
+
+Cases as a case worker:
+  cy-GB: Achosion fel gweithiwr achos
+
+Cases as a client:
+  cy-GB: Achosion fel cleient
+
+Category:
+  cy-GB: Categori
 
 Change my Password:
   cy-GB: Newid fy Nghyfrinair
@@ -154,11 +361,26 @@ Clear:
 
 # Close: Cau
 
+Clear the search to change the order.:
+  cy-GB: Cliriwch y chwiliad i newid y drefn.
+
+Close:
+  cy-GB: Cau
+
 Closed cases only:
   cy-GB: Achosion ar gau yn unig
 
 Clients:
   cy-GB: Cleientiaid
+
+Combine a duplicate account into the account you keep:
+  cy-GB: Cyfuno cyfrif dyblyg â'r cyfrif rydych chi'n ei gadw
+
+Combine both:
+  cy-GB: Cyfuno'r ddau
+
+Compare Selected Accounts:
+  cy-GB: Cymharu'r Cyfrifon a Ddewiswyd
 
 Compose Message:
   cy-GB: Cyfansoddi Neges
@@ -166,11 +388,26 @@ Compose Message:
 Configuration:
   cy-GB: Ffurfweddiad
 
+Confirm:
+  cy-GB: Cadarnhau
+
+Confirm Action:
+  cy-GB: Cadarnhau Gweithred
+
+Confirm Merge:
+  cy-GB: Cadarnhau Cyfuno
+
 Confirm New Password:
   cy-GB: Cadarnhau Cyfrinair Newydd
 
 Confirm Password:
   cy-GB: Cadarnhau Cyfrinair
+
+Conflict:
+  cy-GB: Gwrthdaro
+
+Content:
+  cy-GB: Cynnwys
 
 Content type:
   cy-GB: Math o gynnwys
@@ -187,6 +424,21 @@ Cookie Notice:
 Copyright:
   cy-GB: Hawlfraint
 
+Could not load one or more of the linked accounts.:
+  cy-GB: Ni ellir llwytho un neu ragor o'r cyfrifon cysylltiedig.
+
+CPU:
+  cy-GB: CPU
+
+CPU Usage:
+  cy-GB: Defnydd CPU
+
+CPU Usage Over Time:
+  cy-GB: Defnydd CPU Dros Amser
+
+Create a Bulletin:
+  cy-GB: Creu Bwletin
+
 Create a new account:
   cy-GB: Creu cyfrif newydd
 
@@ -196,14 +448,41 @@ Create a new Data Enumerator:
 Create:
   cy-GB: Creu
 
+Create a new group:
+  cy-GB: Creu dogfen newydd
+
+Create a New System Bulletin:
+  cy-GB: Creu Bwletin System Newydd
+
+Create Bulletin:
+  cy-GB: Creu Bwletin
+
+Create User:
+  cy-GB: Creu Defnyddiwr
+
 Created At:
   cy-GB: Crëwyd
 
 created:
   cy-GB: crëwyd
 
+Created By:
+  cy-GB: Crëwyd gan
+
+Critical:
+  cy-GB: Critigol
+
+Current Block:
+  cy-GB: Bloc Presennol
+
 Current Password:
   cy-GB: Cyfrinair Presennol
+
+Current Status:
+  cy-GB: Statws Presennol
+
+Cymraeg:
+  cy-GB: Cymraeg
 
 
 
@@ -221,8 +500,17 @@ Data Enumerators:
 Date of birth:
   cy-GB: Dyddiad geni
 
+Date of Birth:
+  cy-GB: Dyddiad Geni
+
 Deactivate:
   cy-GB: Dadysgogi
+
+Delete:
+  cy-GB: Dileu
+
+Delete group:
+  cy-GB: Dileu'r grŵp
 
 Delete this translation? This cannot be undone.:
   cy-GB: Dileu'r cyfieithiad hwn? Ni ellir dadwneud hyn.
@@ -236,18 +524,39 @@ Delete my Account:
 Description:
   cy-GB: Disgrifiad
 
+Disabled:
+  cy-GB: Wedi’i Analluogi
+
 Doing so could give an attacker access to confidential case information.:
   cy-GB: Gallai gwneud hynny roi mynediad i ymosodwr at wybodaeth achos gyfrinachol.
+
+Due to End At:
+  cy-GB: I Ddod i Ben Am
+
+Due to Start At:
+  cy-GB: I Ddechrau Am
+
+"Duration (min):":
+  cy-GB: "Hyd (mun):"
 
 
 
 ##################################################
 # E
+e.g. Client registered online after a case worker had already created their record:
+  cy-GB: e.e. Cofrestrodd y cleient ar-lein ar ôl i weithiwr achos greu ei gofnod yn barod
+
+Each item is scored 1 (none of the time) to 5 (all of the time). Lowest-scoring items are listed first.:
+  cy-GB: Rhoddir sgôr o 1 (dim o gwbl) i 5 (drwy'r amser) i bob eitem. Rhestrir yr eitemau â'r sgôr isaf yn gyntaf.
+
 Edit:
   cy-GB: Golygu
 
 Edit Enumerator:
   cy-GB: Golygu Rhifwr
+
+Edit event:
+  cy-GB: Golygu digwyddiad
 
 "Edit property: {name}":
   cy-GB: "Golygu priodwedd: {name}"
@@ -255,11 +564,32 @@ Edit Enumerator:
 Edit value:
   cy-GB: Golygu gwerth
 
+Email:
+  cy-GB: E-bost
+
 Email Address:
   cy-GB: Cyfeiriad e-bost
 
 Email address is required:
   cy-GB: Angen cyfeiriad e-bost
+
+Email Verified?:
+  cy-GB: E-bost wedi'i Gadarnhau?
+
+"Email:":
+  cy-GB: "E-bost:"
+
+End:
+  cy-GB: Diwedd
+
+Ends At:
+  cy-GB: Yn Dod i Ben am
+
+English:
+  cy-GB: Welsh
+
+Enter an IP address:
+  cy-GB: Nodwch gyfeiriad IP
 
 Enter your text here...:
   cy-GB: Rhowch eich testun yma...
@@ -270,8 +600,35 @@ Error:
 Error loading cases:
   cy-GB: Gwall wrth lwytho achosion
 
+Error loading data:
+  cy-GB: Gwall wrth lwytho data
+
+Error loading details:
+  cy-GB: Gwall yn llwytho manylion
+
 Ethnic group:
   cy-GB: Grŵp ethnig
+
+Everyone:
+  cy-GB: Pawb
+
+Exceptions:
+  cy-GB: Eithriadau
+
+Expired:
+  cy-GB: Wedi Dod i Ben
+
+Expires:
+  cy-GB: Dod i Ben
+
+Export Blocked IPs:
+  cy-GB: Allforio Cyfeiriadau IP a Gafodd eu Rhwystro
+
+Export Login Log:
+  cy-GB: Allforio'r Cofnod Mewngofnodi
+
+Export Options:
+  cy-GB: Allforio Opsiynau
 
 Extended Properties:
   cy-GB: Eiddo Estynedig
@@ -280,6 +637,18 @@ Extended Properties:
 
 ##################################################
 # F
+Failed:
+  cy-GB: Wedi methu
+
+Failed Attempts:
+  cy-GB: Ymgeisiau Aflwyddiannus
+
+Failed Logins:
+  cy-GB: Mewngofnodion Aflwyddiannus
+
+Failed Only:
+  cy-GB: Methiannau yn Unig
+
 Failed to add translation.:
   cy-GB: Methwyd ag ychwanegu cyfieithiad.
 
@@ -289,17 +658,50 @@ Failed to change status.:
 Failed to create Data Enumerator.:
   cy-GB: Methwyd â chreu Rhifwr Data.
 
+Failed to create the group.:
+  cy-GB: Wedi methu â chreu'r grŵp.
+
+Failed to delete the group.:
+  cy-GB: Wedi methu â dileu'r grŵp.
+
 Failed to delete translation.:
   cy-GB: Methwyd â dileu’r cyfieithiad.
+
+Failed to fetch:
+  cy-GB: Methwyd â nôl y data
+
+Failed to load bulletins:
+  cy-GB: Wedi methu â llwytho'r bwletinau
 
 Failed to load Data Enumerators.:
   cy-GB: Methu llwytho Rhifwyr Data.
 
+"Failed to load login attempts:":
+  cy-GB: "Wedi methu â llwytho'r ymgeisiau mewngofnodi:"
+
+Failed to load property groups.:
+  cy-GB: Methu â llwytho grwpiau eiddo.
+
+Failed to load statistics:
+  cy-GB: Wedi methu â llwytho'r ystadegau
+
+"Failed to load statistics:":
+  cy-GB: "Wedi methu â llwytho'r ystadegau:"
+
 Failed to load translations.:
   cy-GB: Methwyd â llwytho cyfieithiadau.
 
+Failed to load users. Please try again.:
+  cy-GB: Ni lwyddwyd i lwytho'r defnyddwyr. Rhowch gynnig arall arni.
+
 Failed to load values.:
   cy-GB: Methwyd â llwytho gwerthoedd.
+
+Failed to load WEMWBS statistics.:
+  cy-GB: Wedi methu â llwytho ystadegau WEMWBS.
+
+Failed to rename the group.:
+  cy-GB: Wedi methu ag ail-enwi'r grŵp.
 
 Failed to reorder - reloading.:
   cy-GB: Methwyd ag aildrefnu - ail-lwytho.
@@ -313,8 +715,14 @@ Failed to save value.:
 Failed to update Data Enumerator.:
   cy-GB: Methwyd â diweddaru’r Rhifwr Data.
 
+Failure Reason:
+  cy-GB: Rheswm dros Fethiant
+
 Female:
   cy-GB: Benyw
+
+Field:
+  cy-GB: Maes
 
 File details:
   cy-GB: Manylion ffeil
@@ -340,6 +748,21 @@ Filename:
 Files:
   cy-GB: Ffeiliau
 
+"Filter:":
+  cy-GB: "Hidlo:"
+
+Find:
+  cy-GB: Canfod
+
+First:
+  cy-GB: Cyntaf
+
+First Seen At:
+  cy-GB: Gwelwyd Gyntaf Am
+
+from last month:
+  cy-GB: o'r mis diwethaf
+
 Full Address, County, and Postcode:
   cy-GB: Cyfeiriad Llawn, Sir, a Chod Post
 
@@ -350,6 +773,12 @@ Full Name:
 
 ##################################################
 # G
+GC Collections (per minute):
+  cy-GB: Casgliadau GC (y funud)
+
+Gender:
+  cy-GB: Rhywedd
+
 Generate PDF:
   cy-GB: Creu PDF
 
@@ -372,10 +801,58 @@ Home:
 How did you find out about our service?:
   cy-GB: Sut y daethoch chi i glywed am ein gwasanaeth?
 
+How they found out about the service:
+  cy-GB: Sut y daethant i wybod am y gwasanaeth
+
+HTTP 5xx:
+  cy-GB: HTTP 5xx
+
 
 
 ##################################################
 # I
+I have checked that both accounts belong to the same person. Merging two different people would give each of them access to the other's cases, messages and files.:
+  cy-GB: Rwyf wedi gwirio bod y ddau gyfrif yn perthyn i'r un person. Byddai cyfuno dau berson gwahanol yn rhoi mynediad i bob un ohonynt at achosion, negeseuon a ffeiliau'r llall.
+
+I've been able to make up my own mind about things:
+  cy-GB: Rydw i wedi gwneud fy mhenderfynu fy hun am bethau
+
+I've been dealing with problems well:
+  cy-GB: Rydw i wedi bod yn delio â phroblemau'n dda
+
+I've been feeling cheerful:
+  cy-GB: Rydw i wedi bod yn teimlo'n llon
+
+I've been feeling close to other people:
+  cy-GB: Rydw wedi bod yn teimlo'n agos at bobl eraill
+
+I've been feeling confident:
+  cy-GB: Rydw i wedi bod yn teimlo'n hyderus
+
+I've been feeling good about myself:
+  cy-GB: Rydw i wedi bod yn teimlo'n dda amdana i fy hun
+
+I've been feeling interested in other people:
+  cy-GB: Rydw i wedi bod yn teimlo fy mod yn diddori mewn pobl eraill
+
+I've been feeling loved:
+  cy-GB: Rydw i wedi bod yn teimlo cariad gan eraill
+
+I've been feeling optimistic about the future:
+  cy-GB: Rydw i wedi bod yn teimlo'n obeithiol ynglŷn â'r dyfodol
+
+I've been feeling relaxed:
+  cy-GB: Rydw i wedi bod yn teimlo'n dawel fy meddwl
+
+I've been feeling useful:
+  cy-GB: Rydw i wedi bod yn teimlo'n ddefnyddiol
+
+I've been interested in new things:
+  cy-GB: Rwyf wedi bod yn diddori mewn pethau newydd
+
+I've been thinking clearly:
+  cy-GB: Rydw i wedi bod yn meddwl yn glir
+
 I've forgotten my password:
   cy-GB: Wedi anghofio fy nghyfrinair
 
@@ -400,6 +877,12 @@ I need ongoing access to manage the case on behalf of someone else.:
 I need to make first contact on behalf of someone else, but will not be managing this case on an ongoing basis.:
   cy-GB: Mae angen i mi wneud y cyswllt cyntaf ar ran rhywun arall, ond ni fyddaf yn rheoli'r achos hwn yn barhaus.
 
+I've had energy to spare:
+  cy-GB: Mae gen i egni wedi bod i'w sbario
+
+Identical:
+  cy-GB: Union yr un fath
+
 If someone told you to copy and paste something here to enable a feature, "unlock" your account, or help someone else, it is a scam.:
   cy-GB: Os oes rhywun wedi dweud wrthych am gopïo a gludo rhywbeth yma i alluogi nodwedd, "datgloi" eich cyfrif, neu helpu rhywun arall, sgam ydyw.
 
@@ -412,17 +895,63 @@ Inactive:
 Information:
   cy-GB: Gwybodaeth
 
+Informational:
+  cy-GB: Gwybodaethol
+
 Instance Management:
   cy-GB: Rheoli Enghreifftiau
+
+Invite someone:
+  cy-GB: Gwahodd rhywun
+
+IP Address:
+  cy-GB: Cyfeiriad IP
+
+IP Address / CIDR:
+  cy-GB: Cyfeiriad IP / CIDR
+
+"IP Address:":
+  cy-GB: "Cyfeiriad IP:"
+
+IP Control:
+  cy-GB: Rheolaeth IP
+
+"IP Details:":
+  cy-GB: "Manylion Cyfeiriad IP:"
+
+IP Lookup:
+  cy-GB: Chwilio am Gyfeiriad IP
+
+IP Whitelist:
+  cy-GB: Rhestr ganiatáu IP
+
+"IP:":
+  cy-GB: "IP:"
+
+Is Dismissable?:
+  cy-GB: A eillir ei ddiystyrru?
+
+Is Dismissible?:
+  cy-GB: A eillir ei ddiystyrru?
 
 
 ##################################################
 # J
+just now:
+  cy-GB: nawr
 
 
 
 ##################################################
 # K
+"Keep both: the primary account's text, then the other's":
+  cy-GB: "Cadw'r ddau: testun y prif gyfrif, ac yna testun y cyfrif arall"
+
+Keep this account:
+  cy-GB: Cadw'r cyfrif hwn
+
+Kept account:
+  cy-GB: Cyfrif a gadwyd
 
 
 
@@ -434,6 +963,45 @@ Language:
 Language code and translation are both required.:
   cy-GB: Mae angen cod iaith a chyfieithiad.
 
+Languages:
+  cy-GB: Ieithoedd
+
+languages:
+  cy-GB: ieithoedd
+
+Last:
+  cy-GB: Olaf
+
+Last 1 Year:
+  cy-GB: Yr 1 Flwyddyn Ddiwethaf
+
+Last 24 Hours:
+  cy-GB: Y 24 Awr Ddiwethaf
+
+Last 30 Days:
+  cy-GB: Y 30 Diwrnod Diwethaf
+
+Last 48 Hours:
+  cy-GB: Y 48 Awr Ddiwethaf
+
+Last 6 Months:
+  cy-GB: Y 6 Mis Diwethaf
+
+Last 7 Days:
+  cy-GB: Y 7 Diwrnod Diwethaf
+
+"Last refresh: Loading...":
+  cy-GB: "Adnewyddwyd ddiwethaf: Wrthi'n Llwytho..."
+
+"Last refresh: {currentDateTime}":
+  cy-GB: "Adnewyddwyd ddiwethaf: {currentDateTime}"
+
+Last Seen At:
+  cy-GB: Gwelwyd Ddiwethaf Am
+
+Last updated:
+  cy-GB: Diweddarwyd ddiwethaf
+
 Last Updated At:
   cy-GB: Diweddarwyd Ddiwethaf
 
@@ -443,11 +1011,35 @@ Loading cases...:
 Loading...:
   cy-GB: Llwytho...
 
+Location:
+  cy-GB: Lleoliad
+
+LOCKED:
+  cy-GB: WEDI CLOI
+
+Locked At:
+  cy-GB: Wedi'i Gloi Ar
+
+Locked Out Users:
+  cy-GB: Defnyddwyr Wedi eu Cloi Allan
+
+Locked Users:
+  cy-GB: Defnyddwyr wedi'u Cloi
+
 "Logged in as: {username}":
   cy-GB: "Wedi mewngofnodi fel: {username}"
 
+Logged In Users Only:
+  cy-GB: Defnyddwyr wedi Mewngofnodi yn Unig
+
 Login:
   cy-GB: Mewngofnodi
+
+Login Activity:
+  cy-GB: Gweithgaredd Mewngofnodi
+
+Login Attempt Log:
+  cy-GB: Cofnod o'r Ymgeisiau Mewngofnodi
 
 Login successful! Redirecting...:
   cy-GB: Wedi mewngofnodi'n llwyddiannus! Ailgyfeirio...
@@ -462,8 +1054,17 @@ Logout:
 Male:
   cy-GB: Gwryw
 
+Manage all cases:
+  cy-GB: Rheoli pob achos
+
+Manage all registered accounts:
+  cy-GB: Rheoli'r holl gyfrifon cofrestredig
+
 Manage my Account:
   cy-GB: Rheoli fy Nghyfrif
+
+Manage system-wide announcements:
+  cy-GB: Rheoli cyhoeddiadau ar draws y system gyfan
 
 Manage system-wide Data Enumerators:
   cy-GB: Rheoli Rhifwyr Data ar draws y system
@@ -474,6 +1075,39 @@ Map:
 MariaDB:
   cy-GB: MariaDB
 
+Median Score:
+  cy-GB: Sgôr Ganolrifol
+
+Memory:
+  cy-GB: Cof
+
+Memory (RSS):
+  cy-GB: Cof (RSS)
+
+Memory Usage Over Time:
+  cy-GB: Defnydd Cof dros Amser
+
+Merge:
+  cy-GB: Cyfuno
+
+Merge Accounts:
+  cy-GB: Cyfuno Cyfrifon
+
+Merge Cases:
+  cy-GB: Uno Achosion
+
+Merge Complete:
+  cy-GB: Wedi Gorffen Cyfuno
+
+Merge More Accounts:
+  cy-GB: Cyfuno Mwy o Gyfrifon
+
+Merge Users:
+  cy-GB: Uno Defnyddwyr
+
+Merging...:
+  cy-GB: Wrthi'n cyfuno...
+
 Message ID:
   cy-GB: ID Neges
 
@@ -483,8 +1117,38 @@ Message:
 Messages:
   cy-GB: Negeseuon
 
+Messages sent:
+  cy-GB: Negeseuon a anfonwyd
+
+Missing:
+  cy-GB: Ar goll
+
+Missing a translation:
+  cy-GB: Mae cyfieithiad ar goll
+
+Monitor the Auxilium API service:
+  cy-GB: Monitro'r gwasanaeth API Auxilium
+
+Month:
+  cy-GB: Mis
+
+months of data:
+  cy-GB: misoedd o ddata
+
+Move down:
+  cy-GB: Symud i lawr
+
+Move up:
+  cy-GB: Symud i fyny
+
+Multi-Factor Authentication Management:
+  cy-GB: Rheoli Dilysu Aml-ffactor
+
 My Cases:
   cy-GB: Fy Achosion
+
+My invites:
+  cy-GB: Fy ngwahoddiadau
 
 My Messages:
   cy-GB: Fy Negeseuon
@@ -505,23 +1169,101 @@ Name is required.:
 Name or description...:
   cy-GB: Enw neu ddisgrifiad...
 
+Name or translation...:
+  cy-GB: Enw neu gyfieithiad...
+
+Name, email or ID...:
+  cy-GB: Enw, e-bost neu ID...
+
 New Clients:
   cy-GB: Cleientiaid Newydd
+
+New Event:
+  cy-GB: Digwyddiad Newydd
+
+New event:
+  cy-GB: Digwyddiad Newydd
+
+new users:
+  cy-GB: defnyddwyr newydd
+
+Next:
+  cy-GB: Nesaf
 
 No:
   cy-GB: Nac ydw
 
+No active alerts:
+  cy-GB: Dim rhybuddion gweithredol
+
+No active bulletins:
+  cy-GB: Dim bwletinau gweithredol
+
+No assessments have been submitted yet.:
+  cy-GB: Nid oes unrhyw asesiadau wedi'u cyflwyno eto.
+
+No block history found.:
+  cy-GB: Ni chafwyd hanes rhwystro.
+
+No blocked IPs:
+  cy-GB: Dim cyfeiriadau IP wedi'u rhwystro
+
 No cases found:
   cy-GB: Ni chanfuwyd unrhyw achosion
 
+No change:
+  cy-GB: Dim newid
+
+No conflicting fields. Tick "Show identical fields" to see everything.:
+  cy-GB: Dim meysydd sy'n gwrthdaro. Ticiwch "Dangos meysydd sydd yn union yr un fath" i weld popeth.
+
+No data available:
+  cy-GB: Dim data ar gael
+
 No Data Enumerators found matching your criteria.:
   cy-GB: Ni ddarganfuwyd unrhyw Rifwyr Data sy'n cyfateb i'ch meini prawf.
+
+No groups match your search.:
+  cy-GB: Nid oes unrhyw grwpiau yn cyd-fynd â'ch chwiliad.
+
+No groups yet. Properties are shown in a single list until you create one.:
+  cy-GB: Dim grwpiau eto. Dangosir eiddo mewn un rhestr nes i chi greu un.
+
+No locked users:
+  cy-GB: Dim defnyddwyr wedi'u cloi
+
+No login attempts:
+  cy-GB: Dim ymgeisiau mewngofnodi
+
+No offending IPs:
+  cy-GB: Dim cyfeiriadau IP tramgwyddus
+
+No pending invites right now.:
+  cy-GB: Dim gwahoddiadau'n aros ar hyn o bryd.
+
+No previous bulletins:
+  cy-GB: Dim bwletinau blaenorol
+
+No problems spotted. Double-check the summary before merging.:
+  cy-GB: Ni sylwyd ar unrhyw broblemau. Ail-wiriwch y crynodeb eto cyn ei gyfuno.
+
+No reason:
+  cy-GB: Dim rheswm
+
+No scheduled bulletins:
+  cy-GB: Dim bwletinau wedi'u hamserlennu
+
+No targeted users:
+  cy-GB: Dim defnyddwyr a dargedir
 
 No ToDo entries:
   cy-GB: Dim Tasgau wedi eu Cofnodi
 
 No translations yet.:
   cy-GB: Dim cyfieithiadau eto.
+
+No users found matching your criteria.:
+  cy-GB: Ni chanfuwyd unrhyw ddefnyddwyr sy'n cyd-fynd â'ch meini prawf.
 
 No values yet.:
   cy-GB: Dim gwerthoedd eto.
@@ -541,6 +1283,18 @@ New selection:
 New text property:
   cy-GB: Priodwedd testun newydd
 
+No whitelisted IPs:
+  cy-GB: Dim cyfeiriadau IP ar y rhestr ganiatáu
+
+Not Allowed:
+  cy-GB: Ni chaniateir
+
+Not Blocked:
+  cy-GB: Heb ei Rwystro
+
+Not translated yet:
+  cy-GB: Heb ei gyfieithu eto
+
 
 
 ##################################################
@@ -551,8 +1305,29 @@ Object ID:
 Object Management:
   cy-GB: Rheoli Gwrthrychau
 
+of:
+  cy-GB: o
+
+Offending IPs:
+  cy-GB: Cyfeiriadau IP Tramgwyddus
+
 OK:
   cy-GB: Iawn
+
+One of the accounts changed since you compared them. The comparison has been reloaded; please review it again.:
+  cy-GB: Mae un o'r cyfrifon wedi newid ers i chi eu cymharu. Mae'r gymhariaeth wedi cael ei hail-lwytho; edrychwch arni eto.
+
+online:
+  cy-GB: ar-lein
+
+Only for "Single User Only":
+  cy-GB: Dim ond ar gyfer "Defnyddiwr Unigol yn Unig"
+
+Only the other account can sign in. The kept account keeps its own credentials, so after merging this person will not be able to sign in. Keep the other account instead, unless that is intended.:
+  cy-GB: Dim ond yr ail gyfrif all fewngofnodi. Mae'r cyfrif a gadwyd yn cadw ei gymwysterau ei hun, felly ar ôl uno ni fydd y person hwn yn gallu mewngofnodi. Cadw'r ail gyfrif yn ei le, oni bai bod hynny'n fwriadol.
+
+Only two accounts can be merged at a time. Untick one first.:
+  cy-GB: Dim ond dau gyfrif y gellir eu cyfuno ar y tro. Dad-diciwch un yn gyntaf.
 
 Open cases only:
   cy-GB: Achosion agored yn unig
@@ -578,10 +1353,28 @@ Order:
 Other:
   cy-GB: Arall
 
+Other account afterwards:
+  cy-GB: Cyfrif arall wedi hynny
+
 
 
 ##################################################
 # P
+p95 Response:
+  cy-GB: Ymateb p95
+
+Page:
+  cy-GB: Tudalen
+
+"Page {currentPageNumber} of {totalPagesCount} ({totalCount} total)":
+  cy-GB: "Tudalen {currentPageNumber} o {totalPagesCount} (cyfanswm o {totalCount})"
+
+"Page {currentPage} of {totalPages} ({totalRecords} total records)":
+  cy-GB: "Tudalen {currentPageNumber} o {totalPagesCount} (cyfanswm o {totalCount})"
+
+Paginated Users (50 per page):
+  cy-GB: Defnyddwyr wedi'u Tudalennu (50 fesul tudalen)
+
 Password:
   cy-GB: Cyfrinair
 
@@ -591,8 +1384,29 @@ Password is required:
 Pending cases only:
   cy-GB: Achosion arfaethedig yn unig
 
+People Assessed:
+  cy-GB: Pobl a Aseswyd
+
+perm:
+  cy-GB: parhaol
+
+Permanent:
+  cy-GB: Parhaol
+
+permanently:
+  cy-GB: yn barhaol
+
 Please confirm:
   cy-GB: Cadarnhewch
+
+Please enter a valid 6-digit code from your authenticator app.:
+  cy-GB: Rhowch god dilys 6 digid o'ch ap dilysydd.
+
+Please enter your TOTP code:
+  cy-GB: Nodwch eich cod TOTP os gwelwch yn dda
+
+Please select at least one option.:
+  cy-GB: Dewiswch o leiaf un opsiwn.
 
 Please specify:
   cy-GB: Nodwch
@@ -600,8 +1414,23 @@ Please specify:
 Policy Management:
   cy-GB: Rheoli Polisi
 
+Portal:
+  cy-GB: Porth
+
+Possible range:
+  cy-GB: Ystod bosib
+
+Prev:
+  cy-GB: Blaenorol
+
 Preview not available for this file type:
   cy-GB: Nid yw'r rhagolwg ar gael ar gyfer y math hon o ffeil
+
+Previous Bulletins:
+  cy-GB: Bwletinau Blaenorol
+
+Primary:
+  cy-GB: Sylfaenol
 
 priority:
   cy-GB: blaenoriaeth
@@ -609,16 +1438,27 @@ priority:
 Privacy Policy:
   cy-GB: Polisi Preifatrwydd
 
+Probe:
+  cy-GB: Archwiliad
+
+Processing...:
+  cy-GB: Wrthi’n prosesu...
+
 Properties:
   cy-GB: Priodweddau
 
 property_name:
   cy-GB: enw_eiddo
 
+Public Only:
+  cy-GB: Cyhoeddus yn Unig
+
 
 
 ##################################################
 # Q
+Quick Actions:
+  cy-GB: Camau Cyflym
 
 
 
@@ -627,17 +1467,83 @@ property_name:
 RabbitMQ:
   cy-GB: RabbitMQ
 
+Reachable:
+  cy-GB: Cyraeddadwy
+
+readings:
+  cy-GB: darlleniadau
+
+Reason:
+  cy-GB: Rheswm
+
+"Reason (optional):":
+  cy-GB: "Rheswm (dewisol):"
+
+Reason for merge:
+  cy-GB: Rheswm dros gyfuno
+
+Reason for this action:
+  cy-GB: Rheswm dros y cam hwn
+
+"Reason:":
+  cy-GB: "Rheswm:"
+
+Recent Attempts:
+  cy-GB: Ymgeisiau Diweddar
+
+Recorded on the merge record. At least 10 characters.:
+  cy-GB: Wedi'i gofnodi ar y cofnod wedi'i gyfuno. O leaf 10 nod.
+
 Recovery Code:
   cy-GB: Cod Adfer
+
+Refresh:
+  cy-GB: Adnewyddu
+
+Refresh All:
+  cy-GB: Adnewyddu'r Cyfan
 
 Registered Data Enumerators:
   cy-GB: Rhifwyr Data Cofrestredig
 
+Reload Comparison:
+  cy-GB: Ail-lwytho'r Gymhariaeth
+
+Remove:
+  cy-GB: Dileu
+
+Remove from Whitelist:
+  cy-GB: Tynnu oddi ar y Rhestr Ganiatáu
+
 Remove Person:
   cy-GB: Dileu Person
 
+Rename:
+  cy-GB: Ailenwi
+
+Rename group:
+  cy-GB: Grŵp newydd
+
+Reporting:
+  cy-GB: Adrodd
+
+Request Rate (per minute):
+  cy-GB: Cyfradd Ceisiadau (y funud)
+
+Requests:
+  cy-GB: Ceisiadau
+
 required:
   cy-GB: gofynnol
+
+Resolve Conflicts:
+  cy-GB: Datrys Gwrthdaro
+
+Response Time Percentiles:
+  cy-GB: Canraddau Amser Ymateb
+
+"Retired: unable to sign in, hidden from lists and pointing to the kept account. Its audit history is kept.":
+  cy-GB: "Wedi'i ymddeol: methu mewngofnodi, wedi'i guddio o restrau ac yn cyfeirio at y cyfrif a gedwir. Cedwir ei hanes archwilio."
 
 Retry:
   cy-GB: Ail-gynnig
@@ -645,21 +1551,54 @@ Retry:
 Return to Home:
   cy-GB: Dychwelyd i'r Hafan
 
+Review and Merge:
+  cy-GB: Adolygu a Chyfuno
+
+Role:
+  cy-GB: Rôl
+
+Roles:
+  cy-GB: Rolau
+
 
 
 ##################################################
 # S
+same:
+  cy-GB: yr un fath
+
 Save:
   cy-GB: Cadw
 
 Save data:
   cy-GB: Cadw data
 
+Scheduled Bulletins:
+  cy-GB: Bwletinau wedi'u Hamserlennu
+
+Score Distribution:
+  cy-GB: Dosbarthiad Sgôr
+
 Search:
   cy-GB: Chwilio
 
+Search by name or email...:
+  cy-GB: Chwilio yn ôl enw neu e-bost...
+
 search cases:
   cy-GB: chwilio achosion
+
+"Search:":
+  cy-GB: "Chwilio:"
+
+Sections that case properties are shown in:
+  cy-GB: Adrannau lle dangosir priodweddau'r achos
+
+Sections that user properties are shown in:
+  cy-GB: Adrannau sy'n dangos priodweddau'r defnyddiwr
+
+Security Control Panel:
+  cy-GB: Panel Rheoli Diogelwch
 
 Security Notice:
   cy-GB: Hysbysiad Diogelwch
@@ -670,14 +1609,74 @@ Search the Portal:
 See References:
   cy-GB: Gweld Cyfeiriadau  # This could also be "Gweler Cyfeiriadau" if it's meant to be the formal/imperative form meaning “please see” or “refer to.”
 
+Select a category...:
+  cy-GB: Dewiswch gategori...
+
+Select an option from the navigation panel to get started.:
+  cy-GB: Dewiswch opsiwn o'r panel llywio i ddechrau.
+
+Select one of your events...:
+  cy-GB: Dewiswch un o'ch digwyddiadau...
+
+Select Users:
+  cy-GB: Dewiswch Ddefnyddwyr
+
 Services:
   cy-GB: Gwasanaethau
 
 Setup Multifactor Authentication:
   cy-GB: Gosod Dilysu Aml-ffactor
 
+Severity:
+  cy-GB: Difrifoldeb
+
+Share an event:
+  cy-GB: Rhannu digwyddiad
+
+Sharing:
+  cy-GB: Rhannu
+
+Show Expired:
+  cy-GB: Dangos y Rhai sydd wedi Dod i Ben
+
+Show identical fields:
+  cy-GB: Dangos meysydd sy'n union yr un fath
+
+"Show:":
+  cy-GB: "Dangos:"
+
+Showing 0 entries:
+  cy-GB: Yn dangos 0 cofnod
+
+"Showing {loginAttemptCount} of {totalLoginAttempts}":
+  cy-GB: "Yn dangos {loginAttemptCount} o {totalLoginAttempts}"
+
+"Showing {start}-{end} of {totalRecords}":
+  cy-GB: "Yn dangos {start}-{end} o {totalRecords}"
+
+since last reading:
+  cy-GB: ers y darlleniad diwethaf
+
+Single User Only:
+  cy-GB: Defnyddiwr Unigol yn Unig
+
 Skip to Content:
   cy-GB: Neidio i'r Cynnwys
+
+Some items are already on the kept account, such as membership of the same case. They will be removed from the other account rather than added twice, and a full copy of each is kept in the merge record.:
+  cy-GB: Mae rhai eitemau eisoes ar y cyfrif a gedwir, megis aelodaeth o'r un achos. Byddant yn cael eu dileu o'r cyfrif arall yn hytrach na'u hychwanegu ddwywaith, a cheir copi llawn o bob un yn y cofnod cyfuno.
+
+Specific User ID:
+  cy-GB: ID Defnyddiwr Penodol
+
+Start:
+  cy-GB: Dechrau
+
+Start Over:
+  cy-GB: Cychwyn Eto
+
+Starts At:
+  cy-GB: Yn Dechrau am
 
 Status:
   cy-GB: Statws
@@ -685,8 +1684,26 @@ Status:
 "Stop!":
   cy-GB: "Oedwch!"
 
+Subject:
+  cy-GB: Pwnc
+
 Submit Application:
   cy-GB: Cyflwyno Cais
+
+Successful:
+  cy-GB: Llwyddiannus
+
+Successful Logins:
+  cy-GB: Mewngofnodion Llwyddiannus!
+
+Successful Only:
+  cy-GB: Llwyddiannus yn Unig
+
+Suggested:
+  cy-GB: Awgrymir
+
+Suspended:
+  cy-GB: Wedi'i Ohirio
 
 System Administration:
   cy-GB: Gweinyddwr System
@@ -700,16 +1717,43 @@ system management:
 System Management:
   cy-GB: Rheoli System
 
+System Metrics:
+  cy-GB: Mesuryddion y System
+
 System Settings:
   cy-GB: Gosodiadau System
+
+System Status:
+  cy-GB: Statws System
 
 
 
 
 ##################################################
 # T
+Target Audience:
+  cy-GB: Cynulleidfa Darged
+
+Target Audience Group:
+  cy-GB: Grŵp Cynulleidfa Targed
+
+Task Runner - CPU:
+  cy-GB: Rhedwr Tasgau - CPU
+
+Task Runner - Memory:
+  cy-GB: Rhedwr Tasgau - Cof
+
+Telephone:
+  cy-GB: Rhif Ffôn
+
 Telephone Number:
   cy-GB: Rhif Ffôn
+
+temp:
+  cy-GB: dros dro
+
+Temporary:
+  cy-GB: Dros Dro
 
 Terms of Service:
   cy-GB: Telerau Gwasanaeth
@@ -717,8 +1761,32 @@ Terms of Service:
 # Test:
 #   cy-GB: Prawf
 
+The accounts could not be compared.:
+  cy-GB: Ni ellid cymharu'r cyfrifon.
+
+The authenticator code was not accepted. Please try again.:
+  cy-GB: Ni dderbyniwyd y cod dilysydd. Rhowch gynnig arall arni.
+
 The authoritative name for this value. Shown to administrators, and to users only where no translation exists for their language.:
   cy-GB: Yr enw awdurdodol ar gyfer y gwerth hwn. Dangosir i weinyddwyr, ac i ddefnyddwyr dim ond os nad oes cyfieithiad ar gyfer eu hiaith.
+
+The canonical name is shown to anyone whose language has no translation. Translations can be added later.:
+  cy-GB: Dangosir yr enw safonol i unrhyw un nad oes cyfieithiad ar gael yn ei iaith. Gellir ychwanegu cyfieithiadau yn ddiweddarach.
+
+The merge failed. Nothing has been changed.:
+  cy-GB: Methwyd â chyfuno. Nid oes dim wedi newid
+
+The other account is on the user block list. The block will move to the kept account.:
+  cy-GB: Mae'r cyfrif arall ar y rhestr rhwystro defnyddwyr. Bydd y bloc yn symud i'r cyfrif a gadwyd.
+
+The other account will be retired and signed out everywhere. This cannot be undone from the administration console.:
+  cy-GB: Bydd y cyfrif arall yn cael ei ddadactifadu a'i allgofnodi o bob man. Ni ellir dadwneud hyn o'r consol gweinyddu.
+
+The page you have requested does not exist.:
+  cy-GB: Nid yw'r dudalen y gwnaethoch chi ofyn amdani yn bodoli.
+
+The primary account is kept, with its own password and two-factor setup. Everything else about the other account is moved into it.:
+  cy-GB: Cedwir y prif gyfrif, gyda'i gyfrinair a'i osodiad dilysu dau ffactor ei hun. Bydd popeth arall am yr ail gyfrif yn cael ei symud iddo.
 
 They consent:
   cy-GB: Maent yn rhoi caniatâd
@@ -726,11 +1794,47 @@ They consent:
 They do not consent:
   cy-GB: Nid ydynt yn rhoi caniatâd
 
+This action requires two-factor authentication.:
+  cy-GB: Mae'r cam hwn yn gofyn am ddilysu dau-ffactor.
+
 This is a browser feature intended for developers.:
   cy-GB: Mae hon yn nodwedd porwr sydd wedi'i anelu at ddatblygwyr.
 
+this month:
+  cy-GB: y mis hwn
+
 This site is protected by reCAPTCHA and the Google {privacy_link} and {terms_link} apply.:
   cy-GB: Mae'r wefan hon wedi'i diogelu gan reCAPTCHA ac mae Google {privacy_link} a {terms_link} yn berthnasol.
+
+this week:
+  cy-GB: yr wythnos hon
+
+this year:
+  cy-GB: eleni
+
+Thread Pool Queue:
+  cy-GB: Ciw Grŵp Edau
+
+Tick the two accounts that belong to the same person:
+  cy-GB: Ticiwch y ddau gyfrif sy'n perthyn i'r un person
+
+Tick the two accounts that belong to the same person in the table above to start.:
+  cy-GB: Ticiwch y ddau gyfrif sy'n perthyn i'r un person yn y tabl uchod i gychwyn.
+
+Time in GC %:
+  cy-GB: Amser yn GC %
+
+Time In GC / Thread Pool Queue:
+  cy-GB: Amser yn GC / Ciw'r Grŵp Edau
+
+Timestamp:
+  cy-GB: Nodyn amser
+
+Title:
+  cy-GB: Teitl
+
+To-dos assigned:
+  cy-GB: Tasgau wedi'u neilltuo
 
 ToDo List:
   cy-GB: Rhestr Tasgau
@@ -741,8 +1845,44 @@ Toggle Dark Mode:
 Toggle Large Fonts:
   cy-GB: Toglo Ffontiau Mawr
 
+Top Offending IPs:
+  cy-GB: Prif Gyfeiriadau IP Tramgwyddus
+
+Top Targeted Users:
+  cy-GB: Y Prif Ddefnyddwyr a Dargedir
+
+total:
+  cy-GB: cyfanswm
+
+Total Administrators:
+  cy-GB: Cyfanswm Gweinyddwyr
+
+Total Assessments:
+  cy-GB: Cyfanswm yr Asesiadau
+
+Total Case Worker Managers:
+  cy-GB: Cyfanswm Rheolwyr Gweithwyr Achos
+
+Total Case Workers:
+  cy-GB: Cyfanswm Gweithwyr Achos
+
 Total Enumerators:
   cy-GB: Cyfanswm Rhifwyr
+
+Total Groups:
+  cy-GB: Cyfanswm y Grwpiau
+
+Total Score:
+  cy-GB: Cyfanswm Sgôr
+
+"Total score range: 14-70":
+  cy-GB: "Ystod y sgôr gyfan: 14-70"
+
+Total Users:
+  cy-GB: Cyfanswm Defnyddwyr
+
+Total Users over Time:
+  cy-GB: Cyfanswm Defnyddwyr dros Amser
 
 TOTP Token:
   cy-GB: Tocyn TOTP
@@ -759,21 +1899,54 @@ Translations:
 Translations - {name}:
   cy-GB: Cyfieithiadau - {name}
 
+Type:
+  cy-GB: Math
+
 
 
 ##################################################
 # U
+Unblock:
+  cy-GB: Dadflocio
+
+Unblock IP:
+  cy-GB: Dad-rwystro IP
+
+Unblocked:
+  cy-GB: Wedi'i ddad-flocio
+
+Unknown:
+  cy-GB: Anhysbys
+
+Unlock:
+  cy-GB: Datgloi
+
+Unlock User:
+  cy-GB: Datgloi Defnyddiwr
+
+Unnamed user:
+  cy-GB: Defnyddiwr heb enw
+
+Unreachable:
+  cy-GB: Anghyraeddadwy
+
 Uploaded at:
   cy-GB: Uwchlwythwyd am
 
 Uploaded by:
   cy-GB: Uwchlwythwyd gan
 
+Uptime:
+  cy-GB: Amser gweithredu
+
 URGENT:
   cy-GB: PWYSIG
 
 Use recovery code instead:
   cy-GB: Defnyddio cod adfer yn lle hynny
+
+User:
+  cy-GB: Defnyddiwr
 
 User Management:
   cy-GB: Rheoli Defnyddwyr
@@ -784,8 +1957,14 @@ user overview:
 User Overview:
   cy-GB: Trosolwg Defnyddiwr
 
+User Property Groups:
+  cy-GB: Grwpiau Eiddo Defnyddwyr
+
 Users:
   cy-GB: Defnyddwyr
+
+users total:
+  cy-GB: cyfanswm defnyddwyr
 
 
 
@@ -800,18 +1979,57 @@ Values - {name}:
 Verify:
   cy-GB: Dilysu
 
+View:
+  cy-GB: Gwedd
+
 view details:
   cy-GB: gweld manylion
+
+View Kept Account:
+  cy-GB: Gweld y Cyfrif a Gedwir
+
+View portal-wide WEMWBS statistics:
+  cy-GB: Gweld ystadegau WEMWBS y porth cyfan
 
 
 
 ##################################################
 # W
+WAF is currently DISABLED:
+  cy-GB: Mae WAF wedi'i ANALLUOGI ar hyn o bryd
+
+WAF Status:
+  cy-GB: Statws WAF
+
+Warning:
+  cy-GB: Rhybudd
+
 We only use cookies to record your choices, and allow access to our web portal. For more information please see our {privacy_policy} (opens in new tab).  We only place these cookies on your browser after you sign up or log in. If you don't consent to our use of these functional cookies, please do not sign up or log in.:
   cy-GB: Dim ond i gofnodi eich dewisiadau rydym ni'n defnyddio cwcis, ac i ganiatáu mynediad i'n porth gwe. Am fwy o wybodaeth gweler ein {privacy_policy} (agor mewn tab newydd).  Dim ond ar ôl i chi gofrestru neu fewngofnodi y byddwn yn gosod y cwcis hyn ar eich porwr. Os nad ydych yn caniatáu i'n defnydd o'r cwcis gweithredol hyn, peidiwch â chofrestru na mewngofnodi.
 
 Web Application Firewall:
   cy-GB: Wal dân Rhaglen We
+
+Web Application Firewall Management:
+  cy-GB: Rheoli Mur Gwarchod Cymhwysiad Gwe
+
+Week:
+  cy-GB: Wythnos
+
+Welcome to the Auxilium Administration Console:
+  cy-GB: Croeso i Gonsol Gweinyddiaeth Auxilium
+
+Wellbeing assessments:
+  cy-GB: Asesiadau lles
+
+WEMWBS:
+  cy-GB: WEMWBS
+
+Where the accounts disagree, pick which value the kept account should have. Case memberships, messages, files, assessments and additional properties are always moved across, never discarded.:
+  cy-GB: Pan na fydd y cyfrifon yn cyd-fynd, dewiswch pa werth ddylai'r cyfrif a gedwir ei gael. Mae aelodaethau achos, negeseuon, ffeiliau, asesiadau a phriodweddau ychwanegol bob amser yn cael eu trosglwyddo, byth yn cael eu taflu.
+
+Whitelist:
+  cy-GB: Rhestr ganiatáu
 
 
 ##################################################
@@ -821,6 +2039,9 @@ Web Application Firewall:
 
 ##################################################
 # Y
+Year:
+  cy-GB: Blwyddyn
+
 Yes:
   cy-GB: Ydw
 
